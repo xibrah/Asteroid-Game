@@ -1,6 +1,17 @@
 {
   "locations": [
     {
+      "id": "crash_site",
+      "name": "Crash Site",
+      "type": "wreck",
+      "faction": "neutral",
+      "map_file": "crash_site.csv",
+      "description": "A broken ship on the surface of Psyche, within sight of the township lights. You woke up here.",
+      "connected_locations": {
+        "psyche_township": 1
+      }
+    },
+    {
       "id": "psyche_township",
       "name": "Psyche Township",
       "type": "settlement",
@@ -146,7 +157,7 @@
       "type": "headquarters",
       "faction": "pallas",
       "controlling_character": "volger",
-      "map_file": "wardenhouse.csv",
+      "map_file": "pallas_wardenhouse.csv",
       "background_image": "wardenhouse_bg.png",
       "music": "pallas_theme.mp3",
       "description": "The palace built for the warden of Pallas prison, now serving as the headquarters for Volger, the syndicalist revolutionary leader. A symbol of the Pallas rebellion's success.",
@@ -185,7 +196,7 @@
       "type": "museum",
       "faction": "pallas",
       "controlling_character": "museum_curator",
-      "map_file": "core_museum.csv",
+      "map_file": "the_core_museum.csv",
       "background_image": "core_museum_bg.png",
       "music": "solemn_theme.mp3",
       "description": "Formerly a classified detention facility known as 'The Core,' now repurposed as a museum and memorial documenting Earth's controversial operations on Pallas.",

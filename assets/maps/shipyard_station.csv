@@ -2,6 +2,7 @@
 # Legend:
 # W = Wall/Bulkhead
 # F = Floor
+# Z = Charging station
 # D = Door/Airlock
 # T = Table
 # C = Chair
@@ -18,24 +19,24 @@ WHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHW
 WHHHHHHHHHHHHHMMMMMMHHHHHHHHHHHHHHHW
 WHHHHHHHHHHHHMM    MMHHHHHHHHHHHHHW
 WHHHHHHHHHHHMM      MMHHHHHHHHHHHHW
-WMMMMMMMDMMMM  MMMM  MMMMDMMMMMMMMW
-WM     M     MM    MM     M       W
+WMMMMMMMDDMMM  MMMM  MMMDDMMMMMMMMW
+WM     M     MM    MM     D       W
 WM     M                  D       W
 WM  MMMM                  MMMMM   W
 WM  M                         M   W
-WM  M            @            M   W
+WM  M         Z  @            M   W
 WM  M                         M   W
 WM  M                   3     M   W
 WM  MMMMMMM             MMMMMMM   W
 WM        M             M         W
 WM        M             M         W
-WMMMDMMMMMM             MMMMMMMDMMW
+WMMMDDMMMMM             MMMMMMDDMMW
 WM                               MW
 WM                               MW
 WM           1  2                MW
 WM  MMMMMM                 MMMM  MW
 WM  M    M                 M  M  MW
-WM  MMMMDM                 M  M  MW
+WM  MMMDDM                 M  M  MW
 WM  M    M                 M  M  MW
 WM  MMMMMM                 MMMM  MW
 WM                               MW

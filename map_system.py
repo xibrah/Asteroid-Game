@@ -44,7 +44,13 @@ class Map:
             'H': (105, 105, 105),  # Hangar/Helm - Dim Gray
             'X': (192, 192, 192),  # Exhibit - Silver
             'R': (128, 128, 128),  # Robot - Gray
-            'E': (0, 128, 0)       # Exit - Green
+            'E': (0, 128, 0),      # Exit - Green
+            'Z': (70, 220, 255),   # Charging station - Bright Cyan
+            'I': (150, 95, 75),    # Iron vein - Rust
+            'U': (200, 125, 55),   # Copper vein - Orange
+            'N': (205, 205, 225),  # Titanium vein - Pale
+            'J': (170, 45, 45),    # Hull breach - Red
+            'Q': (190, 160, 40)    # Broken power coupling - Yellow
         }
         
         # Load the map data

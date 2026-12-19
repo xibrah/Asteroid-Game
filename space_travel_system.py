@@ -144,7 +144,7 @@ class SystemMap:
         
             # Draw location circle - highlight current location
             radius = 8 if loc_id == self.player_location else 5
-            pygame.draw.circle(screen, color, loc_pos, int(radius * scale))
+            pygame.draw.circle(screen, color, loc_pos, max(radius - 1, int(radius * scale)))
         
             # Add a pulsing highlight for the current location
             if loc_id == self.player_location:

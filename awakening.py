@@ -1,0 +1,309 @@
+# Asteroid Frontier RPG
+# Awakening: the opening chapter. New_Droid wakes in a wreck with a low battery.
+#
+# This file looks after: the battery, charging, digging ore on foot, and repairing the wreck.
+# The words the player reads are in assets/dialogues/awakening.json.
+
+import json
+import math
+import os
+import pygame
+
+# ---- Things to tune ----
+START_BATTERY = 40         # Percent, when you wake.
+TILES_PER_PERCENT = 6      # How far you can walk on 1% of battery.
+IDLE_SECONDS = 30          # Standing still this long also uses 1%.
+
+DIG_BATTERY = 1            # Percent used each time you dig.
+DIG_ORE = 2                # Ore you get each time you dig.
+VEIN_REST = 20             # Seconds before the same vein can be dug again.
+
+TOW_FEE = 25               # Credits you owe if you go dark and have to be carried.
+TOW_BATTERY = 30           # Percent you wake up with afterwards.
+NAV_CORE_PRICE = 120       # What Leo charges for a navigation core.
+
+# Credits for 1% of charge. How each place feels about robots, in numbers.
+CHARGE_PRICE = {
+    "psyche_township": 1.0,
+    "shipyard_station": 1.5,
+    "ceres_port": 2.0,
+    "rusty_rocket": 0.5,
+    "pallas_wardenhouse": 0.25,
+    "the_core_museum": 0.25,
+}
+
+# What each repair takes: (ore, amount). The helm needs the navigation core instead.
+REPAIRS = {
+    "hull": ("iron", 8),
+    "power": ("copper", 6),
+    "helm": None,
+}
+
+# ---- Letters on the maps ----
+VEINS = {"i": "iron", "u": "copper", "n": "titanium"}        # I, U, N
+BROKEN = {"j": "hull", "q": "power", "helm": "helm"}         # J, Q, H
+CHARGER = "z"                                                # Z
+
+TILE = 32
+REACH = TILE * 1.5                           # How close you must be to use something.
+SHIP_POWER = ("ship_cabin", "ship_eva")      # The battery doesn't drain here.
+FIXED_COLOR = (60, 130, 90)
+RESTING_COLOR = (60, 55, 50)
+CARGO_LIMIT = 100
+
+
+class Awakening:
+    def __init__(self, game):
+        self.game = game
+        with open(os.path.join("assets", "dialogues", "awakening.json"), encoding="utf-8") as file:
+            self.words = json.load(file)
+
+        self.battery = START_BATTERY
+        self.fixed = []                      # Which of REPAIRS are done.
+        self.has_nav_core = False
+
+        self.story = list(self.words["boot"])    # Pages waiting to be read. The game waits too.
+        self.notice = ""                         # A short line that fades by itself.
+        self.notice_time = 0
+        self.resting = {}                        # Vein tile -> seconds until it can be dug.
+        self.last_spot = None                    # Where the player was last frame.
+
+    # ---- The state of things ----
+
+    def ship_flies(self):
+        return len(self.fixed) == len(REPAIRS)
+
+    def place(self):
+        return self.game.current_level["name"]
+
+    def ore(self):
+        return self.game.collected_resources
+
+    def goal(self):
+        """The next thing to do, shown at the top of the screen."""
+        goals = self.words["goals"]
+        if self.ship_flies():
+            return self.game.chapter_two.goal()
+        if self.battery < 15:
+            return goals["charge"]
+        for part, cost in REPAIRS.items():
+            if part in self.fixed:
+                continue
+            if cost:
+                kind, amount = cost
+                have = self.ore().get(kind, 0)
+                return goals[part if have >= amount else part + "_ore"].format(have=have, amount=amount)
+            if not self.has_nav_core:
+                return goals["nav_core"].format(price=NAV_CORE_PRICE)
+            # You're in town anyway: meet people there before walking back to the wreck
+            return self.game.chapter_two.goal() or goals["helm"]
+
+    # ---- Time passing ----
+
+    def update(self, dt):
+        """Called every frame while you are walking around."""
+        self.notice_time -= dt
+        for tile in list(self.resting):
+            self.resting[tile] -= dt
+            if self.resting[tile] <= 0:
+                tile.image.fill(tile.color)
+                del self.resting[tile]
+
+        spot = self.game.player.rect.center
+        walked = math.dist(spot, self.last_spot) if self.last_spot else 0
+        self.last_spot = spot
+        if self.place() in SHIP_POWER:
+            return
+
+        self.battery -= walked / TILE / TILES_PER_PERCENT + dt / IDLE_SECONDS
+        if self.battery <= 0:
+            self.go_dark()
+
+    def go_dark(self):
+        """Out of power. Somebody carries you to a charger, and sends you the bill."""
+        if self.place() == "crash_site" and not self.ship_flies():
+            # A miner has now seen a robot beside a broken ship. The insurance man will ask.
+            self.game.dialogue_manager.game_flags["miner_saw_wreck"] = True
+        self.game.player.credits -= TOW_FEE
+        self.battery = TOW_BATTERY
+        if self.ship_flies():
+            self.game.load_location("ship_cabin")
+            self.story = [line.format(fee=TOW_FEE) for line in self.words["dark_ship"]]
+        else:
+            self.game.load_location("psyche_township")
+            self.game.docked_location = "psyche_township"
+            self.story = [line.format(fee=TOW_FEE) for line in self.words["dark_township"]]
+
+    def arrive(self):
+        """Called whenever a new map has loaded."""
+        self.last_spot = None
+        self.resting = {}
+        for tile in self.game.current_level["objects"]:
+            tile.color = tuple(tile.image.get_at((0, 0)))[:3]
+            if self.place() == "crash_site" and BROKEN.get(tile.tile_type) in self.fixed:
+                tile.image.fill(FIXED_COLOR)
+
+    # ---- Using things with E ----
+
+    def nearest(self):
+        """The closest thing within reach that this file looks after, or None."""
+        kinds = [CHARGER] + list(VEINS)
+        if self.place() == "crash_site":
+            kinds += list(BROKEN)
+        best, best_distance = None, REACH
+        for tile in self.game.current_level["objects"]:
+            if getattr(tile, "tile_type", None) in kinds:
+                distance = math.dist(tile.rect.center, self.game.player.rect.center)
+                if distance < best_distance:
+                    best, best_distance = tile, distance
+        return best
+
+    def prompt(self):
+        """What pressing E would do here."""
+        tile = self.nearest()
+        if not tile:
+            return ""
+        if tile.tile_type == CHARGER:
+            return f"Press E to charge ({self.price():g} cr per 1%)"
+        if tile.tile_type in VEINS:
+            return "" if tile in self.resting else f"Press E to dig {VEINS[tile.tile_type]}"
+        part = BROKEN[tile.tile_type]
+        if part in self.fixed:
+            return "Press E to launch" if part == "helm" and self.ship_flies() else ""
+        return f"Press E to repair: {self.needs(part)}"
+
+    def use(self):
+        """E was pressed. Returns True if there was something here to use."""
+        tile = self.nearest()
+        if not tile:
+            return False
+        if tile.tile_type == CHARGER:
+            self.charge()
+        elif tile.tile_type in VEINS:
+            self.dig(tile)
+        else:
+            self.repair(tile)
+        return True
+
+    def price(self):
+        return CHARGE_PRICE.get(self.place(), 1.0)
+
+    def charge(self):
+        """Fill up, or buy as much as you can afford."""
+        credits = self.game.player.credits
+        percent = min(100 - self.battery, max(0, credits) / self.price())
+        if self.battery > 99:
+            self.say("Battery full.")
+        elif percent < 1:
+            self.say("You can't afford any charge.")
+        else:
+            cost = min(credits, math.ceil(percent * self.price()))
+            self.battery += percent
+            self.game.player.credits -= cost
+            self.say(f"Charged to {self.battery:.0f}% for {cost} credits.")
+
+    def dig(self, vein):
+        if vein in self.resting:
+            return
+        if sum(self.ore().values()) + DIG_ORE > CARGO_LIMIT:
+            self.say("You can't carry any more.")
+            return
+        kind = VEINS[vein.tile_type]
+        self.ore()[kind] = self.ore().get(kind, 0) + DIG_ORE
+        self.battery -= DIG_BATTERY
+        self.resting[vein] = VEIN_REST
+        vein.image.fill(RESTING_COLOR)
+        self.say(f"+{DIG_ORE} {kind} ({self.ore()[kind]} carried)")
+
+    def needs(self, part):
+        if REPAIRS[part] is None:
+            return "navigation core" + (" (you have it)" if self.has_nav_core else f" (Leo, {NAV_CORE_PRICE} credits)")
+        kind, amount = REPAIRS[part]
+        return f"{amount} {kind} (you have {self.ore().get(kind, 0)})"
+
+    def repair(self, tile):
+        part = BROKEN[tile.tile_type]
+        if part in self.fixed:
+            if part == "helm" and self.ship_flies():
+                self.game.enter_ship_cabin()
+                self.game.enter_space()
+            return
+
+        if REPAIRS[part] is None:
+            if not self.has_nav_core:
+                self.say(f"This needs a {self.needs(part)}.")
+                return
+        else:
+            kind, amount = REPAIRS[part]
+            if self.ore().get(kind, 0) < amount:
+                self.say(f"This needs {self.needs(part)}.")
+                return
+            self.ore()[kind] -= amount
+            if self.ore()[kind] == 0:
+                del self.ore()[kind]
+
+        self.fixed.append(part)
+        tile.image.fill(FIXED_COLOR)
+        self.story = list(self.words["fixed_" + part])
+        if self.ship_flies():
+            self.story += self.words["ship_flies"]
+
+    # ---- Telling the player ----
+
+    def say(self, text):
+        self.notice, self.notice_time = text, 3
+
+    def next_page(self):
+        self.story.pop(0)
+
+    def draw(self, screen):
+        """Battery, goal, prompt and messages, on top of the walking-around view."""
+        font = pygame.font.Font(None, 24)
+        width, height = screen.get_size()
+
+        def line(text, y, color=(255, 255, 255)):
+            """Centred text on a dark strip, so it reads over any map."""
+            label = font.render(text, True, color)
+            box = label.get_rect(center=(width // 2, y))
+            pygame.draw.rect(screen, (0, 0, 0), box.inflate(16, 8))
+            screen.blit(label, box)
+
+        # Battery, under the credits
+        color = (90, 220, 120) if self.battery > 30 else (240, 200, 60) if self.battery > 15 else (240, 80, 70)
+        screen.blit(font.render(f"Battery: {math.ceil(self.battery)}%", True, color), (10, 70))
+        pygame.draw.rect(screen, (40, 40, 40), (130, 70, 104, 16))
+        pygame.draw.rect(screen, color, (132, 72, int(self.battery), 12))
+
+        if self.story:
+            self.draw_story(screen, font)
+            return
+        if self.goal():
+            line(self.goal(), 50, (255, 220, 130))
+        if self.prompt():
+            line(self.prompt(), height - 90, (0, 255, 0))
+        if self.notice_time > 0:
+            line(self.notice, height - 125)
+
+    def draw_story(self, screen, font):
+        width, height = screen.get_size()
+        box = pygame.Rect(80, height - 220, width - 160, 160)
+        pygame.draw.rect(screen, (10, 14, 24), box)
+        pygame.draw.rect(screen, (110, 170, 200), box, 2)
+        for i, text in enumerate(self.story[0].split("\n")):
+            screen.blit(font.render(text, True, (220, 235, 240)), (box.x + 20, box.y + 18 + i * 26))
+        more = font.render("E / Enter", True, (120, 140, 150))
+        screen.blit(more, (box.right - more.get_width() - 15, box.bottom - 25))
+
+    # ---- Saving ----
+
+    def save(self):
+        return {"battery": self.battery, "fixed": self.fixed, "has_nav_core": self.has_nav_core}
+
+    def load(self, data):
+        """Saves from before this chapter existed have no data: their ship already flies."""
+        data = data or {"battery": 100, "fixed": list(REPAIRS), "has_nav_core": True}
+        self.battery = data["battery"]
+        self.fixed = list(data["fixed"])
+        self.has_nav_core = data["has_nav_core"]
+        self.story = []
+        self.notice_time = 0

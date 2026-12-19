@@ -108,6 +108,7 @@ class DialogueManager:
         self.current_npc = None
         self.player = None
         self.game_flags = {}  # Store game state flags here
+        self.story = None     # Looks after one-time story scenes (chapter_two.py)
         self.font = pygame.font.Font(None, 28)
         self.name_font = pygame.font.Font(None, 32)
     
@@ -116,6 +117,13 @@ class DialogueManager:
         self.current_npc = npc
         self.player = player
     
+        # A story scene comes before everyday talk
+        scene = self.story.conversation(npc) if self.story else None
+        if scene:
+            self.dialogue_tree = scene
+            self.active_dialogue = scene.get_node("start")
+            return self.active_dialogue
+
         # Check if NPC has full dialogue data from JSON
         if hasattr(npc, 'full_dialogue') and npc.full_dialogue:
             print(f"Using full dialogue data for {npc.name}")
@@ -334,8 +342,10 @@ class DialogueManager:
                     self.player.reputation[faction] += amount
                     
         if "set_flag" in actions:
-            flag_name = actions["set_flag"]
-            self.game_flags[flag_name] = True
+            # One flag name, or a list of them
+            flags = actions["set_flag"]
+            for flag_name in [flags] if isinstance(flags, str) else flags:
+                self.game_flags[flag_name] = True
             
         if "check_flag" in actions:
             flag_check = actions["check_flag"]
@@ -376,8 +386,7 @@ class DialogueManager:
         
         # Create dialogue box
         box_width = self.screen_width - 100
-        text_height = self.font.get_height() * len(node.responses)
-        box_height = 150 + text_height
+        box_height = self._box_height(node, box_width)
         
         box_x = 50
         box_y = self.screen_height - box_height - 20
@@ -420,8 +429,7 @@ class DialogueManager:
             
         node = self.active_dialogue
         box_width = self.screen_width - 100
-        text_height = self.font.get_height() * len(node.responses)
-        box_height = 150 + text_height
+        box_height = self._box_height(node, box_width)
         
         box_x = 50
         box_y = self.screen_height - box_height - 20
@@ -452,6 +460,11 @@ class DialogueManager:
                 return True
         
         return False
+    
+    def _box_height(self, node, box_width):
+        """Tall enough for the name, every line of text and every answer"""
+        lines = len(self._wrap_text(node.text, box_width - 40))
+        return 50 + lines * 30 + 20 + len(node.responses) * 30 + 15
     
     def _wrap_text(self, text, max_width):
         """Wrap text to fit within width"""

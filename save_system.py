@@ -70,6 +70,15 @@ class SaveSystem:
                 # Add other flags
             },
             
+            # Where the planets and the ship are
+            "navigation": self.game.nav.save(),
+
+            # Battery and repairs
+            "awakening": self.game.awakening.save(),
+
+            # What has happened in the story, such as who you've met
+            "story_flags": self.game.dialogue_manager.game_flags,
+
             # Visited locations
             "visited_locations": getattr(self.game, 'visited_locations', []),
             
@@ -143,6 +152,10 @@ class SaveSystem:
 
     def apply_save_data(self, save_data):
         """Apply loaded save data to the game state"""
+        # Restore battery and repairs first: the maps show what's been fixed
+        self.game.awakening.load(save_data.get("awakening"))
+        self.game.dialogue_manager.game_flags = dict(save_data.get("story_flags", {}))
+
         # Restore player data
         if "player" in save_data:
             # Position
@@ -224,6 +237,11 @@ class SaveSystem:
             for flag, value in save_data["game_flags"].items():
                 setattr(self.game, flag, value)
         
+        # Restore where the planets and the ship are (older saves don't have this)
+        if "navigation" in save_data:
+            self.game.nav.load(save_data["navigation"])
+            self.game.docked_location = save_data["current_location"]["docked_location"]
+
         # Restore visited locations
         if "visited_locations" in save_data:
             self.game.visited_locations = save_data["visited_locations"]

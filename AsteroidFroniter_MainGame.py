@@ -14,6 +14,9 @@ from item_inventory import Inventory, ItemFactory
 from space_travel_system import SystemMap, Location
 from save_system import SaveSystem, SaveLoadMenu
 from merchant_system import MerchantSystem
+from navigation import Navigation
+from awakening import Awakening
+from chapter_two import ChapterTwo
 
 # Initialize Pygame
 pygame.init()
@@ -71,17 +74,24 @@ class AsteroidFrontier:
         
         # Create solar system map
         self.system_map = self.create_system_map()
+        self.nav = Navigation(self.system_map.locations, self.map_locations)
         
-        # Space travel initialization
-        self.space_travel = None  # Will be created when entering space
+        # The ship, its cargo and the space around it
+        self.create_space_travel()
         self.in_space_mode = False
         
         # Create locations
         self.locations = self.create_locations()
-        self.docked_location = "psyche_township"
-        
+
+        # A new game opens in the wreck, with nothing
+        self.awakening = Awakening(self)
+        self.chapter_two = ChapterTwo(self)
+        self.dialogue_manager.story = self.chapter_two
+        self.player.credits = 0
+        self.docked_location = "crash_site"
+
         # Try to load initial player location - use a fallback to ensure we have a valid current_level
-        success = self.load_location("psyche_township")
+        success = self.load_location("crash_site")
         if not success or not self.current_level:
             # Create a minimal default level if loading failed
             self.create_default_level()
@@ -104,9 +114,18 @@ class AsteroidFrontier:
         self.show_map = False
         self.show_quest_log = False
 
-        # Initialize resource tracking
-        self.collected_resources = {}
+        # Turn on saving/loading (F5/F6/F7/F9); this was written but never called
+        self.add_save_system()
     
+    @property
+    def collected_resources(self):
+        """The ore you're carrying. There is only one pile, kept by the asteroid field."""
+        return self.space_travel.asteroid_field.collected_resources
+
+    @collected_resources.setter
+    def collected_resources(self, resources):
+        self.space_travel.asteroid_field.collected_resources = resources
+
     def load_npcs(self):
         """Load NPC data from JSON file"""
         try:
@@ -248,10 +267,9 @@ class AsteroidFrontier:
             # Store reference for space travel - scale up coordinates for the space mode
             self.map_locations[loc["id"]] = {
                 "name": loc["name"],
-                "pos": [x * 6, y * 6],  # Scale up for space travel
                 "color": self.get_faction_color(loc["faction"]),
                 "faction": loc["faction"],
-                "radius": loc["radius"],  # Store orbital data for possible animations
+                "radius": loc["radius"],  # Orbit, used by navigation.py
                 "angle": loc["angle"]
             }
     
@@ -429,14 +447,15 @@ class AsteroidFrontier:
         
             # Update camera with map size
             self.camera.set_map_size(self.current_level["width"], self.current_level["height"])
-        
+            self.awakening.arrive()
+
             return True
-        
+
         except Exception as e:
             print(f"ERROR in load_location: {e}")
             self.create_default_level()
             return False  # Still return False to indicate failure
-    
+
     def create_default_level(self):
         """Create a simple default level as fallback"""
         print("Creating default level")
@@ -585,7 +604,11 @@ class AsteroidFrontier:
             print("No valid destinations found - adding psyche_township as failsafe")
     
         # Add ship cabin as an option if not already there (player can return to ship)
-        if "ship_cabin" not in valid_destinations and current_location_id != "ship_cabin":
+        if not self.awakening.ship_flies():
+            # Until it's repaired, your ship is the wreck outside the township
+            if current_location_id == "psyche_township":
+                valid_destinations.append("crash_site")
+        elif "ship_cabin" not in valid_destinations and current_location_id != "ship_cabin":
             valid_destinations.append("ship_cabin")
             print("Added ship_cabin as destination")
     
@@ -623,8 +646,7 @@ class AsteroidFrontier:
                 # Store the destination before we load the location
                 destination = self.docked_location
             
-                # Clear the docked location since we're leaving the ship
-                self.docked_location = None
+                # The ship stays docked here while we're away
             
                 # Load the location
                 success = self.load_location(destination)
@@ -676,6 +698,15 @@ class AsteroidFrontier:
     
         return True
     
+    def update_hints(self):
+        """Notice when an exit or the helm is close enough to use"""
+        def close(kind):
+            return any(getattr(tile, "tile_type", None) == kind and
+                       math.dist(tile.rect.center, self.player.rect.center) < TILE_SIZE * 1.5
+                       for tile in self.current_level["objects"])
+        self.near_exit = close("exit")
+        self.near_helm = self.current_level["name"] == "ship_cabin" and close("helm")
+
     def check_ship_interactions(self):
         """Check for interactions with ship components like the helm"""
         # Make sure we're in the ship cabin
@@ -745,44 +776,30 @@ class AsteroidFrontier:
         if hasattr(self, 'docked_location') and self.docked_location:
             # If docked, undock and enter space
             print(f"Undocking from {self.docked_location}")
-            self.docked_location = None
             return self.enter_space()
         else:
             # If already in space, just enter space mode
             print("Returning to space flight")
             return self.enter_space()
     
+    def create_space_travel(self):
+        """Set up the ship and the places it can fly to"""
+        from space_travel import SpaceTravel
+        self.space_travel = SpaceTravel(SCREEN_WIDTH, SCREEN_HEIGHT)
+        self.space_travel.nav = self.nav
+        for loc_id, loc_data in self.map_locations.items():
+            self.space_travel.add_location(loc_id, loc_data["name"], loc_data["color"])
+
     def enter_space(self):
         """Transition to space mode"""
         print("Entering space travel mode")
     
         try:
-            # Initialize space travel system if needed
-            if not hasattr(self, 'space_travel') or self.space_travel is None:
-                from space_travel import SpaceTravel, AsteroidField
-                self.space_travel = SpaceTravel(SCREEN_WIDTH, SCREEN_HEIGHT)
-            
-                # Add locations to space travel
-                for loc_id, loc_data in self.map_locations.items():
-                    self.space_travel.add_location(
-                        loc_id,
-                        loc_data["name"],
-                        loc_data["pos"][0],
-                        loc_data["pos"][1],
-                        loc_data["color"]
-                    )
-        
-            # If we're docked somewhere, position the ship near that location
-            if hasattr(self, 'docked_location') and self.docked_location and self.docked_location in self.map_locations:
-                # Position ship near the docked location
-                dock_loc = self.map_locations[self.docked_location]
-                self.space_travel.ship_pos[0] = dock_loc["pos"][0] + random.randint(-50, 50)
-                self.space_travel.ship_pos[1] = dock_loc["pos"][1] + random.randint(-50, 50)
-                print(f"Positioning ship near {self.docked_location}")
-            
-                # Clear docked location since we're now in space
-                self.docked_location = None
-            
+            # Start beside the place we were docked at, or where we left the ship
+            self.space_travel.ship_pos = self.nav.launch_position(self.docked_location)
+            self.space_travel.ship_velocity = [0, 0]
+            self.docked_location = None
+
             # Set game state
             self.game_state = GameState.SPACE_TRAVEL
             print("Space travel mode activated successfully")
@@ -1141,22 +1158,6 @@ class AsteroidFrontier:
         if hasattr(self.space_travel, 'near_location') and self.space_travel.near_location:
             return self.space_travel.near_location
         
-        # Fallback method if near_location isn't being set
-        # Check proximity to all locations manually
-        if hasattr(self.space_travel, 'locations'):
-            for loc_id, location in self.space_travel.locations.items():
-                # Calculate distance to this location
-                dx = self.space_travel.ship_pos[0] - location['pos'][0]
-                dy = self.space_travel.ship_pos[1] - location['pos'][1]
-                distance = math.sqrt(dx*dx + dy*dy)
-            
-                # If close enough to dock (within 100 units)
-                if distance < 100:
-                    print(f"Near location: {loc_id} at distance {distance}")
-                    # Cache this for display
-                    self.space_travel.near_location = loc_id
-                    return loc_id
-                
         return None
 
     def dock_at_location(self, location_id):
@@ -1167,7 +1168,7 @@ class AsteroidFrontier:
         success = self.enter_ship_cabin()
     
         # Store the destination for when player uses the exit
-        self.docked_location = location_id
+        self.docked_location = self.nav.landing_place(location_id)
     
         return success
         
@@ -1365,6 +1366,11 @@ class AsteroidFrontier:
             # Draw space travel view
             if hasattr(self, 'space_travel') and self.space_travel:
                 self.space_travel.draw(screen)
+                top_speed = self.space_travel.max_speed * self.space_travel.friction * FPS
+                self.nav.draw_arrow(screen, self.space_travel.ship_pos, top_speed)
+
+                if self.show_inventory or self.show_map or self.show_quest_log:
+                    self.draw_menu_screen()
                 
         elif self.game_state == GameState.MERCHANT:
             # First draw the game underneath
@@ -1496,6 +1502,9 @@ class AsteroidFrontier:
             if helm_text:
                 screen.blit(helm_text, (SCREEN_WIDTH//2 - helm_text.get_width()//2, SCREEN_HEIGHT - 90))
     
+        # Battery, goal, and what E does here
+        self.awakening.draw(screen)
+
         # Controls hint
         controls = font.render("Q: Menu | E: Interact | T: Trade", True, WHITE)
         screen.blit(controls, (SCREEN_WIDTH//2 - controls.get_width()//2, SCREEN_HEIGHT - 30))
@@ -1681,6 +1690,8 @@ class AsteroidFrontier:
         # Display stats like health, level, experience
         stats_y += 40
         stats = [
+            "Name: unknown",
+            f"Battery: {self.awakening.battery:.0f}%",
             f"Health: {self.player.health}/{self.player.max_health}",
             f"Level: {getattr(self.player, 'level', 1)}",
             f"Credits: {self.player.credits}"
@@ -1753,10 +1764,7 @@ class AsteroidFrontier:
                         (content_rect.right - 20, title_y + 30), 1)
 
         # Map instructions
-        if self.game_state == GameState.SPACE_TRAVEL:
-            instructions = "Current ship position shown in white"
-        else:
-            instructions = "Arrow keys: Move view | Home: Reset view"
+        instructions = f"Arrow keys: Move view | Home: Reset view | N: Next destination (now: {self.nav.destination_name()})"
 
         instr_text = item_font.render(instructions, True, WHITE)
         screen.blit(instr_text, (content_rect.x + 40, title_y + 40))
@@ -1775,18 +1783,26 @@ class AsteroidFrontier:
         # Calculate scale for drawing
         map_scale = min(map_area.width/2000, map_area.height/2000)
     
+        # Highlight where the ship is docked
+        self.system_map.player_location = self.nav.place_for(self.docked_location)
+
         # Draw the system map
         self.system_map.draw(screen, 
                            offset=(map_area.x + 10 + self.map_offset[0], 
                                   map_area.y + 10 + self.map_offset[1]), 
                            scale=map_scale)
 
-        # If in space mode, draw player's current position
-        if self.game_state == GameState.SPACE_TRAVEL and hasattr(self, 'space_travel'):
-            # Convert from space coordinates to map coordinates
-            space_x = self.space_travel.ship_pos[0] / 10
-            space_y = self.space_travel.ship_pos[1] / 10
-        
+        # Circle the chosen destination
+        if self.nav.destination:
+            dest_x, dest_y = self.system_map.locations[self.nav.destination].position
+            pygame.draw.circle(screen, (0, 255, 255),
+                               (int(map_area.x + 10 + self.map_offset[0] + dest_x * map_scale),
+                                int(map_area.y + 10 + self.map_offset[1] + dest_y * map_scale)), 9, 2)
+
+        # If the ship is out in space, show where it is
+        if self.space_travel and not self.docked_location:
+            space_x, space_y = self.nav.map_position(self.space_travel.ship_pos)
+
             # Convert to screen coordinates including the map offset
             screen_x = map_area.x + 10 + self.map_offset[0] + space_x * map_scale
             screen_y = map_area.y + 10 + self.map_offset[1] + space_y * map_scale
@@ -1997,6 +2013,11 @@ class AsteroidFrontier:
                         self.show_quest_log = (self.active_tab == 3)
                         return True
             
+                    # N to pick the next destination on the map
+                    elif event.key == pygame.K_n and self.active_tab == 2:
+                        self.nav.next_destination()
+                        return True
+
                     # Q to close menu
                     elif event.key == pygame.K_q:
                         self.show_inventory = False
@@ -2028,7 +2049,7 @@ class AsteroidFrontier:
                             self.map_offset = [0, 0]
                             return True
             
-                return True  # Return from event handling if menu is open
+                continue  # Menu is open, so skip the normal game keys
         
             # Regular event handling for game when menu is not open
             if event.type == pygame.KEYDOWN:
@@ -2073,6 +2094,12 @@ class AsteroidFrontier:
                     print("Enter key pressed at main menu, transitioning to OVERWORLD")
                     self.game_state = GameState.OVERWORLD
                     return True
+
+                # Story pages: E, Enter or Space turns the page
+                if self.game_state == GameState.OVERWORLD and self.awakening.story:
+                    if event.key in (pygame.K_e, pygame.K_RETURN, pygame.K_SPACE):
+                        self.awakening.next_page()
+                        return True
 
                 # Handle escape key safely
                 if event.key == pygame.K_ESCAPE:
@@ -2127,6 +2154,16 @@ class AsteroidFrontier:
                         self.game_state = GameState.OVERWORLD  # Recover gracefully
                     return True
         
+                # In space: Q opens the map, N picks the next destination
+                if self.game_state == GameState.SPACE_TRAVEL:
+                    if event.key == pygame.K_q:
+                        self.active_tab = 2
+                        self.show_map = True
+                        return True
+                    if event.key == pygame.K_n:
+                        self.nav.next_destination()
+                        return True
+
                 # Open menu with Q key
                 if event.key == pygame.K_q and self.game_state == GameState.OVERWORLD:
                     self.show_inventory = not self.show_inventory
@@ -2154,6 +2191,10 @@ class AsteroidFrontier:
                             self.game_state = GameState.DIALOGUE
                             return True
                         
+                    # Chargers, ore veins and the wreck
+                    if self.awakening.use():
+                        return True
+
                     # Check for helm interaction in ship cabin
                     if self.current_level and self.current_level.get("name") == "ship_cabin":
                         self.check_ship_interactions()
@@ -2177,24 +2218,33 @@ class AsteroidFrontier:
                                 self.game_state = GameState.DIALOGUE
                                 return True
     
-            return True
+        return True
     
     def update(self, dt):
         """Update game state"""
+        # Planets keep moving unless the game is paused by a menu
+        paused = self.show_inventory or self.show_map or self.show_quest_log
+        if not paused and self.game_state not in [GameState.MAIN_MENU, GameState.SAVE_MENU, GameState.LOAD_MENU]:
+            self.nav.update(dt)
+
         if self.game_state == GameState.OVERWORLD:
             # Update player (only if menu is not open)
             keys = pygame.key.get_pressed()
         
             # Check if any UI menu is open before processing movement input
             menu_open = self.show_inventory or self.show_map or self.show_quest_log
-        
-            if not menu_open:
+
+            if self.awakening.story:
+                pass  # Wait while the player reads
+            elif not menu_open:
                 # Only update player position if no menu is open
                 if self.current_level and "walls" in self.current_level:
                     self.player.update(keys, dt, self.current_level["walls"])
                 else:
                     # Fallback if no current level or walls
                     self.player.update(keys, dt, None)
+                self.awakening.update(dt)
+                self.update_hints()
             else:
                 # Handle map navigation if map tab is open and arrow keys are pressed
                 if self.show_map and self.active_tab == 2:  # Map tab is active
@@ -2228,11 +2278,14 @@ class AsteroidFrontier:
 
         elif self.game_state == GameState.SPACE_TRAVEL:
             # Update space travel
+            if paused:
+                return
 
             keys = pygame.key.get_pressed()  # Get current keys
             
             # Handle ship movement
             self.space_travel.update(keys, dt)
+            self.nav.ship_pos = list(self.space_travel.ship_pos)
     
             # Check for location proximity - both for display and docking
             near_location = self.check_docking_proximity()

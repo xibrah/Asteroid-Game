@@ -2,6 +2,7 @@
 # Legend:
 # W = Wall
 # F = Floor
+# Z = Charging station
 # D = Door
 # T = Table
 # C = Chair
@@ -14,8 +15,8 @@
 WWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWW
 WSSSWW      BBBBB      WWWWWWWWWWWWW
 WSSSWW      B   B      WWBBBBBBBBBWW
-WSSSWW    1 B   B      WWWWWWWWWDWWW
-WWWDWW      BBBBB        WWWWWW   WW
+WSSSWW    1 B   B      WWWWWWWWDDWWW
+WWDDWW      BBBBB        WWWWWW   WW
 WF              F        WWWWWW   WW
 WF  TTTT        F  TTTT  WWWWWW   WW
 WF  CCCC        F  CCCC  WWWWWW   WW
@@ -24,8 +25,8 @@ WF  TTTT        F  TTTT  WWWW  B  WW
 WF  CCCC        F  CCCC  WWWW  B  WW
 WF              F            B  B  W
 WF  TTTT        F        BBB    B  W
-WF  CCCC        F  @    2    BBBBBEW
-WF              F        BBB    B  W
+WF  CCCC        F  @    2Z   BBBBBEW
+WF              F        BBB    B EW
 WF  TTTT        F            B  B  W
 WF  CCCC        F  TTTT  WWWW  B  WW
 WF              F  CCCC  WWWW  B  WW
