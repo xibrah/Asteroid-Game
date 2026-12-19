@@ -28,10 +28,11 @@ class SpaceTravel:
         
         # Background stars
         self.stars = []
-        self.generate_stars(1500)  # Generate 1500 stars
+        self.generate_stars(160)
         
         # Locations 
         self.locations = {}
+        self.nav = None  # Set by the main game; knows where every location is
         
         # Camera properties (camera is centered on ship)
         self.camera_offset = [0, 0]
@@ -53,8 +54,8 @@ class SpaceTravel:
         self.stars = []
         for _ in range(count):
             # Stars are positioned in world space
-            x = random.randint(-5000, 5000)
-            y = random.randint(-5000, 5000)
+            x = random.randint(0, 1999)
+            y = random.randint(0, 1999)
             size = random.randint(1, 3)
             brightness = random.randint(100, 255)
             self.stars.append({
@@ -64,11 +65,10 @@ class SpaceTravel:
             })
         print(f"Generated {count} stars for space background")
     
-    def add_location(self, location_id, name, x, y, color=(200, 200, 200)):
+    def add_location(self, location_id, name, color=(200, 200, 200)):
         """Add a location that can be visited"""
         self.locations[location_id] = {
             'name': name,
-            'pos': [x, y],
             'color': color,
             'radius': 20  # Size of location marker
         }
@@ -139,11 +139,12 @@ class SpaceTravel:
         # Check for nearby locations
         self.near_location = None
         for loc_id, location in self.locations.items():
-            dx = self.ship_pos[0] - location['pos'][0]
-            dy = self.ship_pos[1] - location['pos'][1]
+            x, y = self.nav.space_position(loc_id)
+            dx = self.ship_pos[0] - x
+            dy = self.ship_pos[1] - y
             distance = math.sqrt(dx**2 + dy**2)
             
-            if distance < 50:  # Close enough to dock
+            if distance < 100:  # Close enough to dock
                 self.near_location = loc_id
                 break
     
@@ -155,8 +156,9 @@ class SpaceTravel:
         # Draw stars
         for star in self.stars:
             # Convert world position to screen position
-            screen_x = int(star['pos'][0] - self.camera_offset[0])
-            screen_y = int(star['pos'][1] - self.camera_offset[1])
+            # The star field is 2000 wide and repeats, so there are stars everywhere
+            screen_x = int(star['pos'][0] - self.camera_offset[0]) % 2000
+            screen_y = int(star['pos'][1] - self.camera_offset[1]) % 2000
         
             # Only draw if on screen
             if (0 <= screen_x < self.screen_width and 
@@ -170,8 +172,9 @@ class SpaceTravel:
         # Draw locations
         for loc_id, location in self.locations.items():
             # Convert world position to screen position
-            screen_x = int(location['pos'][0] - self.camera_offset[0])
-            screen_y = int(location['pos'][1] - self.camera_offset[1])
+            x, y = self.nav.space_position(loc_id)
+            screen_x = int(x - self.camera_offset[0])
+            screen_y = int(y - self.camera_offset[1])
         
             # Only draw if on or near screen
             if (-100 <= screen_x < self.screen_width + 100 and 
@@ -320,7 +323,7 @@ class SpaceTravel:
    
         # Draw controls info
         font = pygame.font.Font(None, 24)
-        controls = font.render("Arrow Keys: Steer/Thrust | SPACE: Fire | ESC: Exit Space", True, (200, 200, 200))
+        controls = font.render("Arrow Keys: Steer/Thrust | SPACE: Fire | N: Next Destination | Q: Map | ESC: Exit Space", True, (200, 200, 200))
         screen.blit(controls, (20, self.screen_height - 30))
     
         # Draw speed indicator

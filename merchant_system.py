@@ -1,5 +1,6 @@
 ﻿import pygame
 import math
+from awakening import NAV_CORE_PRICE
 
 # Add this to GameState
 # GameState.MERCHANT = 11 
@@ -175,6 +176,15 @@ class CargoUpgrade(ShipUpgrade):
         
         return True
 
+class NavigationCore(ShipUpgrade):
+    """The one part of the wreck you can't make yourself. Only sold until you have it."""
+    def __init__(self):
+        super().__init__("nav_core", "Navigation Core", "No ship finds its way without one", NAV_CORE_PRICE, 1)
+
+    def apply_upgrade(self, game, current_level):
+        game.awakening.has_nav_core = True
+        return True
+
 class MerchantSystem:
     """System for managing merchants and trading"""
     def __init__(self, screen_width, screen_height):
@@ -186,6 +196,7 @@ class MerchantSystem:
         
         # Initialize available upgrades
         self.available_upgrades = [
+            NavigationCore(),
             WeaponUpgrade(),
             EngineUpgrade(),
             ShieldUpgrade(),
@@ -236,7 +247,7 @@ class MerchantSystem:
         
         if not resource_registry:
             # Create a temporary registry if needed
-            from asteroid_resources import ResourceRegistry
+            from asteroid import ResourceRegistry
             resource_registry = ResourceRegistry()
 
         resource = resource_registry.get_resource(resource_id)
@@ -258,6 +269,8 @@ class MerchantSystem:
         upgrade_list = []
         
         for upgrade in self.available_upgrades:
+            if upgrade.id == "nav_core" and game.awakening.has_nav_core:
+                continue
             # Get current level from game state
             current_level = self.get_upgrade_level(game, upgrade.id)
             

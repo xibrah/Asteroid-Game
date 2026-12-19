@@ -1,0 +1,36 @@
+{
+  "boot": [
+    "POWER 40%\nMEMORY  no records found\nOWNER   no records found\nPURPOSE no records found",
+    "You are in a ship. The ship is in pieces.\nYou do not know whose it was, or why you were aboard.",
+    "There are lights further along the rock, past the broken hull.\nWalking costs power. So does standing still.\nKeep your lights on."
+  ],
+  "goals": {
+    "charge": "Battery low: sell ore to Leo in Psyche Township, then find the charging station",
+    "hull_ore": "Dig iron to patch the hull ({have}/{amount})",
+    "hull": "Patch the hull breach in the wreck",
+    "power_ore": "Dig copper to rewire the power coupling ({have}/{amount})",
+    "power": "Rewire the power coupling in the wreck",
+    "nav_core": "Buy a navigation core from Leo in the township ({price} credits). He buys ore, too.",
+    "helm": "Fit the navigation core at the helm of the wreck"
+  },
+  "fixed_hull": [
+    "The patch is ugly. It holds."
+  ],
+  "fixed_power": [
+    "Somewhere under the deck, a hum starts.\nIt is not a sound you remember. It is a sound you like."
+  ],
+  "fixed_helm": [
+    "The core seats with a click.\nThe helm lights up, and asks where you want to go."
+  ],
+  "ship_flies": [
+    "She'll fly.\nPress E at the helm to launch. In space, Q opens the map and N picks a destination."
+  ],
+  "dark_township": [
+    "...",
+    "POWER restored.\nYou are beside the township charger. Another miner carried you here.\nThey left a bill: {fee} credits."
+  ],
+  "dark_ship": [
+    "...",
+    "POWER restored.\nYou are aboard your ship. Somebody carried you back.\nThey left a bill: {fee} credits."
+  ]
+}

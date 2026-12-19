@@ -1,0 +1,37 @@
+# Crash Site Map (where New_Droid wakes)
+# Legend:
+# W = Rock, or the wreck's hull
+# H = Helm (needs a navigation core)
+# J = Hull breach (needs iron)
+# Q = Power coupling (needs copper)
+# I = Iron vein   U = Copper vein   N = Titanium vein
+# S = Storage     M = Machinery
+# E = Exit (to Psyche Township)
+# @ = Player starting position
+
+WWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWW
+WWWW        WWW           WWWWW    WWW
+WW            W                     WW
+W                  II                W
+W    WWWWWW  W     I                 W
+W   W      W                    UU   W
+W   W  H       W                 U   W
+W   W                                W
+W   W      J       W                 W
+W   W   @  J             WW          W
+W   W      J            WWWW         W
+W   W                    WW         EW
+W   WW  WWW                         EW
+W   W     W                         EW
+W   W  Q  W    I                     W
+W   W     W   II                     W
+W   WSS MMW                          W
+W    WWWWW                           W
+W  S                  WWW            W
+W                   WWWWWW     NN    W
+W                     WWW       N    W
+W   II                               W
+W    I       UU                 WW   W
+WW            U               WWWWWWWW
+WWWW        WWWW         WWWWWWWWWWWWW
+WWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWW

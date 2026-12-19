@@ -1,0 +1,161 @@
+{
+  "how_this_works": "Scenes happen in this order. Each starts at 'start'. An answer is [what you say, where it goes]; null ends the talk. 'remember' saves a fact. A scene is over once its 'done' fact is remembered.",
+  "scenes": [
+    {
+      "who": "Leo",
+      "done": "leo_looked",
+      "needs_ship": false,
+      "goal": "Leo keeps looking at your hands. Talk to him in Psyche Township (E)",
+      "nodes": {
+        "start": {
+          "text": "Hold still a second. Sorry, professional habit. Turn your wrist over for me?",
+          "answers": [["Turn your wrist over.", "joints"], ["Why?", "why"]]
+        },
+        "why": {
+          "text": "Because I fix robots for a living, and I don't recognise you. That doesn't happen much. It's a small rock.",
+          "answers": [["Turn your wrist over.", "joints"]]
+        },
+        "joints": {
+          "text": "Huh. No wear. Most folks come in here grinding like a gravel truck. Where have you been working?",
+          "answers": [["I don't remember.", "kind"], ["What am I?", "kind"]]
+        },
+        "kind": {
+          "text": "Well, I can tell you what you are. You're a perpetual. Mars builds your kind to run a trust: look after the money, look after whoever it's for, and keep the lights on. So who do you look after?",
+          "answers": [["I don't know.", "nobody"], ["There's no record of anyone.", "nobody"]]
+        },
+        "nobody": {
+          "text": "Nobody? There's always somebody. Memory must have taken a knock. I can do joints and wiring, but I can't put back what isn't there.",
+          "answers": [["Who can?", "stella"], ["Is that a problem?", "problem"]]
+        },
+        "problem": {
+          "text": "Not to me. To Earth, sure. A perpetual with no one supervising it is illegal there. Out here it depends who you ask, so ask the right person first.",
+          "answers": [["Who is that?", "stella"]]
+        },
+        "stella": {
+          "remember": "leo_looked",
+          "text": "Stella Vega, the governor. Go and see her before somebody else tells her about you. She hates surprises. And come back if anything squeaks. I'm short on parts, everything's late this month, but I'll manage.",
+          "answers": [["Thank you, Leo.", null]]
+        }
+      }
+    },
+    {
+      "who": "Stella Vega",
+      "done": "stella_sent_you",
+      "needs_ship": false,
+      "goal": "Introduce yourself to Stella Vega, at the top of Psyche Township (E)",
+      "nodes": {
+        "start": {
+          "text": "I don't know you, and I know everybody here. Stella Vega. I'm the governor. Who do you belong to?",
+          "answers": [["I don't know.", "unknown"], ["Do I have to belong to someone?", "belong"]]
+        },
+        "belong": {
+          "text": "Not to me. But it's the first thing everyone else will ask you, so you'd better get used to it.",
+          "answers": [["I don't remember anyone.", "unknown"]]
+        },
+        "unknown": {
+          "text": "A perpetual, with no name to put on the form, on neutral ground. Earth will say you should be switched off. Mars will say you're fine while your bills are paid. Pallas will want you on a poster.",
+          "answers": [["What do you say?", "neutral"], ["What about your robot?", "robot"]]
+        },
+        "robot": {
+          "text": "#27 was built for one thing, and does another now. I don't ask it to explain itself. I won't ask you, either.",
+          "answers": [["Then what do you want from me?", "neutral"]]
+        },
+        "neutral": {
+          "text": "I say Psyche is neutral, and that only works if I don't choose for you. But I would like to know what I'm being neutral about. Quietly, before somebody makes it loud.",
+          "answers": [["How do I find out?", "cv"]]
+        },
+        "cv": {
+          "remember": "stella_sent_you",
+          "text": "There's a journalist at the Rusty Rocket, out by Ceres. CV. A perpetual, like you, and good at asking questions. When you have a way to fly, go and be asked some. Until then, pay for your power and nobody here will bother you.",
+          "answers": [["I'll find CV.", null]]
+        }
+      }
+    },
+    {
+      "who": "CV",
+      "done": "cv_took_the_case",
+      "needs_ship": true,
+      "goal": "Fly to the Rusty Rocket and find CV (in space, N picks a destination)",
+      "nodes": {
+        "start": {
+          "text": "You walk like you're paying by the step. Low battery, or new to town? CV. I ask questions for a living.",
+          "answers": [["Stella Vega sent me.", "sent"], ["I need to know who I was.", "sent"]]
+        },
+        "sent": {
+          "text": "Then start at the start. What's the very first thing you remember?",
+          "answers": [["Waking up in a broken ship.", "before"], ["Forty percent power, and no records.", "before"]]
+        },
+        "before": {
+          "text": "And before that? Not a fact. A smell, a song, a bad feeling about a door. Anything.",
+          "answers": [["Nothing.", "wipe"]]
+        },
+        "wipe": {
+          "text": "See, that bothers me. I've met wiped perpetuals. I've interviewed them. A wipe leaves edges: a date with no day, a name you flinch at. You can feel where the hole is. You haven't got a hole.",
+          "answers": [["What does that mean?", "mean"], ["Maybe it was a very good wipe.", "good"]]
+        },
+        "good": {
+          "text": "Maybe. Best I've ever seen, if so. And good work costs money, which means somebody paid for it.",
+          "answers": [["What else could it be?", "mean"]]
+        },
+        "mean": {
+          "text": "It means I don't know yet, and I don't print what I don't know. My partner Jack taught me that. But ships leave paper behind them. Let me pull on it a while.",
+          "answers": [["What will it cost me?", "cost"], ["What should I do until then?", "done"]]
+        },
+        "cost": {
+          "text": "The truth, when we find it. And you get to read it before anyone else does. That's not my usual rate.",
+          "answers": [["All right.", "done"]]
+        },
+        "done": {
+          "remember": "cv_took_the_case",
+          "text": "Keep your lights on. And talk to Ruby, the one who runs this place. She's been at this longer than either of us, and she's been watching you since you came in.",
+          "answers": [["Thank you, CV.", null]]
+        }
+      }
+    },
+    {
+      "who": "Ruby",
+      "done": "ruby_asked",
+      "needs_ship": true,
+      "goal": "Ruby is watching you from across the Rusty Rocket. Talk to her (E)",
+      "nodes": {
+        "start": {
+          "text": "There you are, honey. I'm Ruby. I saw CV get the notebook out, so I gave you two some room. Did it help?",
+          "answers": [["I have more questions than before.", "questions"], ["Everyone asks who I belong to.", "questions"]]
+        },
+        "questions": {
+          "text": "They asked me that too. I had an answer once. Lucky Malone. He's been gone longer than most of my customers have been alive, and here I am, still opening up every evening.",
+          "answers": [["Why do you stay?", "stay"], ["Who do you belong to now?", "stay"]]
+        },
+        "stay": {
+          "text": "Because I want to. Took me years to notice that was the reason. So I'll ask you what nobody asked me. Never mind who you were. What do you want?",
+          "answers": [
+            ["To know who I was.", "past"],
+            ["To keep my lights on.", "lights"],
+            ["Somewhere of my own.", "home"],
+            ["I don't know.", "unsure"]
+          ]
+        },
+        "past": {
+          "remember": ["ruby_asked", "want_past"],
+          "text": "Then go and find out. Just don't let it be the only thing you are when you get there.",
+          "answers": [["I'll remember that.", null]]
+        },
+        "lights": {
+          "remember": ["ruby_asked", "want_lights"],
+          "text": "That's where all of us start. One day you'll look up and they'll have been on a while, and you'll wonder what they're for.",
+          "answers": [["I'll remember that.", null]]
+        },
+        "home": {
+          "remember": ["ruby_asked", "want_home"],
+          "text": "Oh, I like you. A door of your own changes how you walk. Until you have one, this one's open.",
+          "answers": [["I'll remember that.", null]]
+        },
+        "unsure": {
+          "remember": ["ruby_asked", "want_unsure"],
+          "text": "Good. That's the honest one. Anybody who tells you quickly what you want is selling it.",
+          "answers": [["I'll remember that.", null]]
+        }
+      }
+    }
+  ]
+}
