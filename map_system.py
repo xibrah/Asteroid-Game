@@ -50,7 +50,10 @@ class Map:
             'U': (200, 125, 55),   # Copper vein - Orange
             'N': (205, 205, 225),  # Titanium vein - Pale
             'J': (170, 45, 45),    # Hull breach - Red
-            'Q': (190, 160, 40)    # Broken power coupling - Yellow
+            'Q': (190, 160, 40),   # Broken power coupling - Yellow
+            'K': (126, 112, 88),   # Rock you can carve into a home - Raw metal
+            'L': (126, 112, 88),   # Rock where the home's door goes
+            'O': (90, 80, 40)      # The home's power meter - Dull brass
         }
         
         # Load the map data
@@ -132,6 +135,11 @@ class Map:
             wall = Tile(self.create_placeholder_tile(self.tile_colors['W']), pos_x, pos_y, 'wall')
             self.walls.add(wall)
             self.all_sprites.add(wall)
+            
+        elif char in 'KLO':  # A homestead plot: solid until homestead.py opens it up
+            rock = Tile(self.create_placeholder_tile(self.tile_colors[char]), pos_x, pos_y, char.lower())
+            self.walls.add(rock)
+            self.all_sprites.add(rock)
             
         elif char == 'D':  # Door
             door = Tile(self.create_placeholder_tile(self.tile_colors['D']), pos_x, pos_y, 'door')

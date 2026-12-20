@@ -10,7 +10,7 @@ import pygame
 # ---- Things to tune ----
 EARTH_YEAR = 1200        # Seconds for Earth to circle the Sun. Smaller = everything moves faster.
 LAUNCH_DISTANCE = 150    # How far from a place the ship appears when you undock.
-ARROW_DISTANCE = 230     # How far from the ship the destination arrow is drawn.
+ARROW_DISTANCE = 160     # How far from the ship the destination arrow is drawn.
 
 # ---- Facts about the world ----
 SPACE_SCALE = 6          # 1 step on the system map = 6 steps in space.
@@ -132,11 +132,16 @@ class Navigation:
             point(ARROW_DISTANCE, 0.05),
             point(ARROW_DISTANCE, -0.05)])
 
+        # Two short lines just past the tip, whichever way it points.
+        # Keeping them small and close stops them running into the banners and the cargo list.
         font = pygame.font.Font(None, 24)
-        label = font.render(
-            f"{self.destination_name()}  {distance:.0f}  ({distance / ship_speed:.0f}s)",
-            True, (0, 255, 255))
-        screen.blit(label, label.get_rect(center=point(ARROW_DISTANCE + 80)))
+        lines = [font.render(text, True, (0, 255, 255)) for text in (
+            self.destination_name(), f"{distance:.0f}  ({distance / ship_speed:.0f}s)")]
+        half_width, line_height = max(line.get_width() for line in lines) / 2, lines[0].get_height()
+        gap = 50 + abs(math.cos(angle)) * half_width + abs(math.sin(angle)) * line_height
+        x, y = point(ARROW_DISTANCE + gap)
+        screen.blit(lines[0], lines[0].get_rect(midbottom=(x, y)))
+        screen.blit(lines[1], lines[1].get_rect(midtop=(x, y)))
 
     # ---- Saving ----
 

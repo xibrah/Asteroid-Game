@@ -1,0 +1,41 @@
+{
+  "how_this_works": "The quest log, in story order. 'about' is what the right-hand pane says. 'steps' are the sub-points, in order: 'id' ties a step to the game (see quest_log.py), 'text' is yours to rewrite. 'surprise': true hides the steps that are still to come.",
+  "quests": [
+    {
+      "id": "awakening",
+      "title": "Keep your lights on",
+      "about": "You woke in a wrecked ship with a low battery and no memory. Get the ship flying before your power runs out.",
+      "steps": [
+        {"id": "hull", "text": "Patch the hull"},
+        {"id": "power", "text": "Rewire the power coupling"},
+        {"id": "nav_core", "text": "Buy a navigation core from Leo"},
+        {"id": "helm", "text": "Fit the core at the helm"}
+      ]
+    },
+    {
+      "id": "what_am_i",
+      "title": "What am I?",
+      "about": "Everybody asks who you belong to, and you don't know. Somebody out here might.",
+      "surprise": true,
+      "steps": [
+        {"id": "leo_looked", "text": "Let Leo look at your hands"},
+        {"id": "stella_sent_you", "text": "Introduce yourself to Stella Vega"},
+        {"id": "cv_took_the_case", "text": "Find CV at the Rusty Rocket"},
+        {"id": "ruby_asked", "text": "Talk to Ruby"}
+      ]
+    },
+    {
+      "id": "homestead",
+      "title": "A home of your own",
+      "about": "There is raw metal at the south end of Psyche Township. Claim it, carve it out, hang a door and join the power. Same price, same rock as everybody else.",
+      "steps": [
+        {"id": "gus_offered_claim", "text": "Ask Mayor Gus for a plot"},
+        {"id": "earn", "text": "Earn the price of the claim"},
+        {"id": "claim", "text": "Stake your claim"},
+        {"id": "carve", "text": "Carve out the plot"},
+        {"id": "door", "text": "Make and fit a door"},
+        {"id": "connect", "text": "Join the township's power"}
+      ]
+    }
+  ]
+}

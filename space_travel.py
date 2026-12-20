@@ -236,7 +236,15 @@ class SpaceTravel:
         # Check for asteroid hits
         destroyed_asteroids = []
         if hasattr(self, 'asteroid_field'):
-            destroyed_asteroids = self.asteroid_field.handle_weapon_hit(end_x, end_y, 15, self.weapon_damage)
+            # The beam stops at the first asteroid it touches, not only at its far end
+            for distance in range(0, laser_length + 1, 10):
+                hit_x = x + math.sin(angle_rad) * distance
+                hit_y = y - math.cos(angle_rad) * distance
+                asteroid = self.asteroid_field.check_player_collision(hit_x, hit_y, 0)
+                if asteroid:
+                    destroyed_asteroids = self.asteroid_field.handle_weapon_hit(
+                        asteroid.x, asteroid.y, 15, self.weapon_damage)
+                    break
             if destroyed_asteroids:
                 print(f"Hit {len(destroyed_asteroids)} asteroids!")
         else:
@@ -350,10 +358,10 @@ class SpaceTravel:
         if hasattr(self, 'asteroid_field'):
             resources = self.asteroid_field.get_collected_resources()
             if resources:
-                resource_y = 140
+                resource_y = 170      # Under the cargo total
                 for resource_name, amount in resources.items():
-                    resource_text = font.render(f"{resource_name}: {amount}", True, (100, 255, 100))
-                    screen.blit(resource_text, (20, resource_y))
+                    resource_text = font.render(f"{resource_name.title()}: {amount}", True, (100, 255, 100))
+                    screen.blit(resource_text, (35, resource_y))
                     resource_y += 25
          # Draw cargo usage if we have an asteroid field
         if hasattr(self, 'asteroid_field'):
@@ -376,4 +384,4 @@ class SpaceTravel:
             # If cargo is full, show warning
             if cargo_usage >= cargo_capacity:
                 warning_text = font.render("CARGO HOLD FULL!", True, (255, 0, 0))
-                screen.blit(warning_text, (self.screen_width // 2 - warning_text.get_width() // 2, 200))
+                screen.blit(warning_text, (self.screen_width // 2 - warning_text.get_width() // 2, self.screen_height - 65))

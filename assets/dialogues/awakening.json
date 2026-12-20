@@ -6,6 +6,7 @@
   ],
   "goals": {
     "charge": "Battery low: sell ore to Leo in Psyche Township, then find the charging station",
+    "charge_flying": "Battery low: find a charging station",
     "hull_ore": "Dig iron to patch the hull ({have}/{amount})",
     "hull": "Patch the hull breach in the wreck",
     "power_ore": "Dig copper to rewire the power coupling ({have}/{amount})",
@@ -32,5 +33,9 @@
   "dark_ship": [
     "...",
     "POWER restored.\nYou are aboard your ship. Somebody carried you back.\nThey left a bill: {fee} credits."
+  ],
+  "dark_flying": [
+    "...",
+    "POWER restored.\nA tug found you drifting, and towed your ship to {place}.\nThey left a bill: {fee} credits."
   ]
 }

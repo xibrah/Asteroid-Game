@@ -1,6 +1,6 @@
 ﻿import pygame
 import math
-from awakening import NAV_CORE_PRICE
+from awakening import CHARGER_PRICE, NAV_CORE_PRICE
 
 # Add this to GameState
 # GameState.MERCHANT = 11 
@@ -185,6 +185,14 @@ class NavigationCore(ShipUpgrade):
         game.awakening.has_nav_core = True
         return True
 
+class ChargerUpgrade(ShipUpgrade):
+    """Being aboard the ship slowly charges you, instead of using battery. See awakening.py."""
+    def __init__(self):
+        super().__init__("charger", "Onboard Charger", "Slowly charges you while you're aboard your ship", CHARGER_PRICE, 1)
+
+    def get_stats_text(self, current_level):
+        return "Installed" if current_level else "Flying stops using battery"
+
 class MerchantSystem:
     """System for managing merchants and trading"""
     def __init__(self, screen_width, screen_height):
@@ -200,7 +208,8 @@ class MerchantSystem:
             WeaponUpgrade(),
             EngineUpgrade(),
             ShieldUpgrade(),
-            CargoUpgrade()
+            CargoUpgrade(),
+            ChargerUpgrade()
         ]
         
         # Menu state
@@ -271,6 +280,8 @@ class MerchantSystem:
         for upgrade in self.available_upgrades:
             if upgrade.id == "nav_core" and game.awakening.has_nav_core:
                 continue
+            if upgrade.id == "charger" and not game.awakening.ship_flies():
+                continue     # Nothing to fit it to yet
             # Get current level from game state
             current_level = self.get_upgrade_level(game, upgrade.id)
             
@@ -567,7 +578,7 @@ class MerchantSystem:
         
         # Draw controls hint
         controls = self.font_small.render(
-            "↑/↓: Navigate | Tab: Switch Tabs | Enter: Buy/Sell | 1-9: Sell Specific Amount | Esc: Exit",
+            "Up/Down: Navigate | Tab: Switch Tabs | Enter: Buy/Sell | 1-9: Sell Specific Amount | Esc: Exit",
             True, (200, 200, 200)
         )
         screen.blit(controls, (panel_rect.centerx - controls.get_width() // 2, panel_rect.bottom - 30))
@@ -622,7 +633,7 @@ class MerchantSystem:
             # Stats
             stats_text = self.font.render(upgrade_info["stats_text"], True, 
                                         (255, 255, 255) if not upgrade_info["max_level"] else (150, 150, 150))
-            screen.blit(stats_text, (content_rect.x + 200, row_y + 10))
+            screen.blit(stats_text, (content_rect.x + 200, row_y))     # Level with the name, above the description
             
             # Price
             if upgrade_info["max_level"]:

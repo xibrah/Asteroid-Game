@@ -1,9 +1,9 @@
 # Asteroid Frontier RPG
-# Chapter two: New_Droid meets the first people who can tell them what they are.
+# Story scenes: who New_Droid needs to talk to next, and what they say.
 #
 # A scene is a conversation that happens once, when the story is ready for it.
 # When nobody has a scene for you, people go back to their everyday lines in npcs.json.
-# Every word, and the order things happen in, is in assets/dialogues/chapter_two.json.
+# Every word, and the order things happen in, is in the files named in CHAPTERS.
 #
 # What has happened so far is kept in the dialogue manager's game_flags, and is saved.
 
@@ -13,11 +13,16 @@ import os
 from dialogue_quest_system import DialogueTree
 
 
-class ChapterTwo:
+CHAPTERS = ["chapter_two.json", "chapter_three.json"]     # In assets/dialogues, in story order.
+
+
+class StoryScenes:
     def __init__(self, game):
         self.game = game
-        with open(os.path.join("assets", "dialogues", "chapter_two.json"), encoding="utf-8") as file:
-            self.scenes = json.load(file)["scenes"]      # In story order.
+        self.scenes = []
+        for chapter in CHAPTERS:
+            with open(os.path.join("assets", "dialogues", chapter), encoding="utf-8") as file:
+                self.scenes += json.load(file)["scenes"]
 
     def happened(self, flag):
         return self.game.dialogue_manager.game_flags.get(flag, False)

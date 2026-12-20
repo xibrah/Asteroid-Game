@@ -1,5 +1,45 @@
 # Build notes
 
+## 2026-12-19: Chapter three, a home of your own
+
+### What you do
+1. After Ruby's question, ask Mayor Gus for a plot. He treats you the same as everybody.
+2. Earn 300 credits: shoot asteroids, sell the ore to Leo. Stake the claim at the south end of the township.
+3. Carve it out (26 pieces), make a door from the iron, and pay 150 credits to join the power.
+4. The lights come on, and what you told Ruby comes back to you. Charging at home is nearly free.
+
+### Where things are
+- `homestead.py`: claiming, carving, the door and the power. Prices are at the top.
+- `assets/dialogues/chapter_three.json`: every word. **Placeholders, for Max to rewrite.**
+- `assets/maps/psyche_township.csv`: the plot is `K` (rock), `L` (doorway) and `O` (meter). Draw it bigger and it still works.
+- `chapter_two.py` is now `story_scenes.py`, and runs the conversations for every chapter. Add new chapter files to `CHAPTERS` at the top.
+- New facts remembered: `gus_offered_claim`, `signed_new_droid` or `signed_blank`, and `has_home`.
+
+### Also changed
+- The ship's laser hits the first asteroid it touches. Before, it only hit at its far end.
+
+### Quest log (after Max's review)
+- One list: each chapter is a quest, with its steps ticked off underneath. Finished quests stay, ticked. Up / Down chooses one, and the pane on the right explains it.
+- `quest_log.py` works out every tick from the game itself. Nothing new is saved, so older saves work.
+- `assets/quests/story_quests.json`: titles, explanations and step names. **Placeholders, for Max to rewrite.** A new step needs a story fact as its `id`, or a line in `step_done`.
+- The banner is now just the current step. It fades 10 seconds after the step arrives (walking, standing or flying; menus and talking don't count), and comes back for the next one.
+- Low battery (15% or less) always shows its own banner, in every chapter, until you charge. The longer hint is in the quest log, under "Next".
+- People no longer hand out "Help with an important task", which could never be finished. `quests.json` is untouched, for when those quests are real.
+
+### Space screen
+- The battery meter shows at the top right.
+- The cargo total and the ore list no longer share a line.
+- The destination arrow's label is two short lines, so it stays clear of the banners and the ore list.
+
+### Power in space
+- Flying uses as much battery as standing still. Run out, and a tug tows the ship to the nearest dock with a charger, for 10 times the on-foot fee.
+- The Onboard Charger is sold with the other ship upgrades. With it, being aboard (flying or in the cabin) slowly charges you.
+- `SPACE_RESCUE_MULTIPLIER`, `CHARGER_PRICE` and `CHARGER_SECONDS` are at the top of `awakening.py`.
+- Ship upgrades are now saved.
+
+### Left hanging on purpose
+- The bare patch of wall by the door, and the name on the form. Nothing uses either yet.
+
 ## 2026-12-19: Chapter two, "What am I?"
 
 ### What you do
@@ -9,7 +49,7 @@
 
 ### Where things are
 - `assets/dialogues/chapter_two.json`: every word, and the order of the scenes. **Placeholders, for Max to rewrite.**
-- `chapter_two.py`: decides whose turn it is to talk.
+- `story_scenes.py`: decides whose turn it is to talk.
 - Facts the game remembers (saved): `leo_looked`, `stella_sent_you`, `cv_took_the_case`, `ruby_asked`,
   one of `want_past` / `want_lights` / `want_home` / `want_unsure`, and `miner_saw_wreck`.
 - `miner_saw_wreck`: you ran out of power at the crash site before the ship was fixed, so a miner saw the wreck. Nothing uses it yet.
@@ -51,8 +91,8 @@ If the battery runs out, somebody carries you to power and leaves a bill. Credit
 - Saves keep the battery and repairs. Older saves load with a working ship and a full battery.
 
 ### Not done
-- Ship upgrades bought from a merchant still aren't saved.
+- The Cargo Holds upgrade is sold, but the ship's real cargo limit never changes.
 - Mars, Luna, Vesta and the other planets still land in a blank room with no charger.
 - Loading a save puts you at the map's starting point, not where you stood.
-- Nothing uses Ruby's answer or the witness yet.
+- Nothing uses the witness yet.
 - Undecided: how Dex's case ended, and where Zack is now.

@@ -9,14 +9,16 @@ import json
 from game_structure import GameState, Player
 from map_system import Level, Tile, Camera
 from character_system import Character, Player as PlayerCharacter, NPC as NPCCharacter
-from dialogue_quest_system import DialogueManager, QuestManager, Quest
+from dialogue_quest_system import DialogueManager, QuestManager
 from item_inventory import Inventory, ItemFactory
 from space_travel_system import SystemMap, Location
 from save_system import SaveSystem, SaveLoadMenu
 from merchant_system import MerchantSystem
 from navigation import Navigation
 from awakening import Awakening
-from chapter_two import ChapterTwo
+from story_scenes import StoryScenes
+from homestead import Homestead
+from quest_log import QuestLog
 
 # Initialize Pygame
 pygame.init()
@@ -84,9 +86,12 @@ class AsteroidFrontier:
         self.locations = self.create_locations()
 
         # A new game opens in the wreck, with nothing
+        self.ship_upgrades = {}      # Upgrade id -> level bought
         self.awakening = Awakening(self)
-        self.chapter_two = ChapterTwo(self)
-        self.dialogue_manager.story = self.chapter_two
+        self.scenes = StoryScenes(self)
+        self.dialogue_manager.story = self.scenes
+        self.homestead = Homestead(self)
+        self.quest_log = QuestLog(self)
         self.player.credits = 0
         self.docked_location = "crash_site"
 
@@ -165,15 +170,6 @@ class AsteroidFrontier:
                 
                     # Set faction
                     npc.faction = npc_data.get("faction", "independent")
-                
-                    # Add quests if available
-                    quest_ids = npc_data.get("quests", [])
-                    if quest_ids:
-                        quest = Quest(quest_ids[0], f"{npc.name}'s Task", 
-                                   "Help with an important task.", ["Complete the objective"])
-                        quest.credit_reward = 100
-                        quest.xp_reward = 50
-                        npc.quest = quest
                 
                     # Set full dialogue data for proper conversations
                     npc.full_dialogue = dialogue_data
@@ -1368,6 +1364,7 @@ class AsteroidFrontier:
                 self.space_travel.draw(screen)
                 top_speed = self.space_travel.max_speed * self.space_travel.friction * FPS
                 self.nav.draw_arrow(screen, self.space_travel.ship_pos, top_speed)
+                self.awakening.draw_battery(screen, SCREEN_WIDTH - 244, 20)
 
                 if self.show_inventory or self.show_map or self.show_quest_log:
                     self.draw_menu_screen()
@@ -1411,6 +1408,14 @@ class AsteroidFrontier:
             # Then draw the menu overlay
             if hasattr(self, 'save_load_menu'):
                 self.save_load_menu.draw(screen, self)
+
+        # Low battery and the current step go on top of everything you play in
+        if self.game_state in [GameState.OVERWORLD, GameState.DIALOGUE, GameState.SPACE_TRAVEL, GameState.MERCHANT]:
+            menu_open = self.show_inventory or self.show_map or self.show_quest_log
+            busy = menu_open or self.game_state in [GameState.DIALOGUE, GameState.MERCHANT]
+            # In space, leave room for "Press E to dock"
+            in_space = self.game_state == GameState.SPACE_TRAVEL and not menu_open
+            self.quest_log.draw_banners(screen, busy, 90 if in_space else 44)
 
         # Update the display
         pygame.display.flip()
@@ -1860,85 +1865,8 @@ class AsteroidFrontier:
                 
     def draw_quests_tab(self, content_rect):
         """Draw the quests tab"""
-        section_font = pygame.font.Font(None, 28)
-        item_font = pygame.font.Font(None, 24)
-    
-        # Title section
-        title_y = content_rect.y
-        quest_title = section_font.render("Quest Log", True, (200, 200, 255))
-        screen.blit(quest_title, (content_rect.x + 20, title_y))
-        pygame.draw.line(screen, WHITE, (content_rect.x + 20, title_y + 30), 
-                        (content_rect.right - 20, title_y + 30), 1)
-    
-        # Active Quests Section
-        active_y = title_y + 40
-        active_text = section_font.render("Active Quests", True, (255, 255, 100))
-        screen.blit(active_text, (content_rect.x + 20, active_y))
-    
-        # Get player's active quests
-        active_quests = []
-        if hasattr(self.player, 'quests'):
-            active_quests = [q for q in self.player.quests if not getattr(q, 'completed', False)]
-    
-        # Display active quests
-        if active_quests:
-            quest_y = active_y + 30
-            for quest in active_quests:
-                # Quest title
-                quest_title = item_font.render(quest.title, True, (255, 255, 100))
-                screen.blit(quest_title, (content_rect.x + 40, quest_y))
-                quest_y += 25
-            
-                # Quest description
-                desc_text = item_font.render(quest.description, True, WHITE)
-                screen.blit(desc_text, (content_rect.x + 60, quest_y))
-                quest_y += 25
-            
-                # Quest objectives
-                for i, objective in enumerate(quest.objectives):
-                    # Check if we have progress data
-                    progress = ""
-                    if hasattr(quest, 'objective_progress') and i < len(quest.objective_progress):
-                        progress = f" ({quest.objective_progress[i]}/{quest.objective_targets[i]})"
-                
-                    # Color based on completion
-                    obj_color = (100, 255, 100) if (hasattr(quest, 'objective_progress') and 
-                                                i < len(quest.objective_progress) and 
-                                                quest.objective_progress[i] >= quest.objective_targets[i]) else WHITE
-                
-                    obj_text = item_font.render(f"• {objective}{progress}", True, obj_color)
-                    screen.blit(obj_text, (content_rect.x + 60, quest_y))
-                    quest_y += 20
-            
-                quest_y += 15  # Space between quests
-        else:
-            no_quests = item_font.render("No active quests", True, WHITE)
-            screen.blit(no_quests, (content_rect.x + 40, active_y + 30))
-    
-        # Completed Quests Section
-        completed_y = active_y + 200  # Fixed position or calculate based on number of active quests
-        pygame.draw.line(screen, WHITE, (content_rect.x + 20, completed_y - 10), 
-                        (content_rect.right - 20, completed_y - 10), 1)
-    
-        completed_text = section_font.render("Completed Quests", True, (100, 255, 100))
-        screen.blit(completed_text, (content_rect.x + 20, completed_y))
-    
-        # Get completed quests
-        completed_quests = []
-        if hasattr(self.player, 'quests'):
-            completed_quests = [q for q in self.player.quests if getattr(q, 'completed', False)]
-    
-        # Display completed quests (simpler list)
-        if completed_quests:
-            quest_y = completed_y + 30
-            for quest in completed_quests:
-                quest_text = item_font.render(f"✓ {quest.title}", True, (100, 255, 100))
-                screen.blit(quest_text, (content_rect.x + 40, quest_y))
-                quest_y += 25
-        else:
-            no_completed = item_font.render("No completed quests", True, WHITE)
-            screen.blit(no_completed, (content_rect.x + 40, completed_y + 30))
-            
+        self.quest_log.draw(screen, content_rect)
+
     def draw_travel_menu(self):
         """Draw the travel menu"""
         #print("Drawing travel menu")  # Debug print
@@ -2016,6 +1944,10 @@ class AsteroidFrontier:
                     # N to pick the next destination on the map
                     elif event.key == pygame.K_n and self.active_tab == 2:
                         self.nav.next_destination()
+                        return True
+
+                    # Up and down choose a quest
+                    elif self.active_tab == 3 and self.quest_log.handle_key(event.key):
                         return True
 
                     # Q to close menu
@@ -2227,6 +2159,12 @@ class AsteroidFrontier:
         if not paused and self.game_state not in [GameState.MAIN_MENU, GameState.SAVE_MENU, GameState.LOAD_MENU]:
             self.nav.update(dt)
 
+        # The quest banner's time runs while you play, but not in menus or while reading
+        playing = self.game_state == GameState.SPACE_TRAVEL or (
+            self.game_state == GameState.OVERWORLD and not self.awakening.story)
+        if playing and not paused:
+            self.quest_log.update(dt)
+
         if self.game_state == GameState.OVERWORLD:
             # Update player (only if menu is not open)
             keys = pygame.key.get_pressed()
@@ -2286,6 +2224,9 @@ class AsteroidFrontier:
             # Handle ship movement
             self.space_travel.update(keys, dt)
             self.nav.ship_pos = list(self.space_travel.ship_pos)
+            self.awakening.fly(dt)
+            if self.game_state != GameState.SPACE_TRAVEL:
+                return  # Ran out of power, and was towed
     
             # Check for location proximity - both for display and docking
             near_location = self.check_docking_proximity()
