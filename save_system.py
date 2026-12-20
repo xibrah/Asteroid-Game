@@ -73,8 +73,14 @@ class SaveSystem:
             # Where the planets and the ship are
             "navigation": self.game.nav.save(),
 
+            # Ship upgrades bought from merchants
+            "ship_upgrades": self.game.ship_upgrades,
+
             # Battery and repairs
             "awakening": self.game.awakening.save(),
+
+            # The plot, and how much of it is built
+            "homestead": self.game.homestead.save(),
 
             # What has happened in the story, such as who you've met
             "story_flags": self.game.dialogue_manager.game_flags,
@@ -154,6 +160,7 @@ class SaveSystem:
         """Apply loaded save data to the game state"""
         # Restore battery and repairs first: the maps show what's been fixed
         self.game.awakening.load(save_data.get("awakening"))
+        self.game.homestead.load(save_data.get("homestead"))
         self.game.dialogue_manager.game_flags = dict(save_data.get("story_flags", {}))
 
         # Restore player data
@@ -232,6 +239,14 @@ class SaveSystem:
             self.game.space_travel.rotation_speed = save_data["ship"].get("rotation_speed", 3)
             self.game.space_travel.max_speed = save_data["ship"].get("max_speed", 5)
         
+        # Restore upgrades. Engines and shields are in the ship data above; the rest are worked out again.
+        self.game.ship_upgrades = dict(save_data.get("ship_upgrades", {}))
+        self.game.space_travel.weapon_damage = 30
+        for upgrade in self.game.initialize_merchant_system().available_upgrades:
+            level = self.game.ship_upgrades.get(upgrade.id, 0)
+            if level and upgrade.id in ("weapon", "cargo"):
+                upgrade.apply_upgrade(self.game, level - 1)
+
         # Restore game flags
         if "game_flags" in save_data:
             for flag, value in save_data["game_flags"].items():

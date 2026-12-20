@@ -108,7 +108,7 @@ class DialogueManager:
         self.current_npc = None
         self.player = None
         self.game_flags = {}  # Store game state flags here
-        self.story = None     # Looks after one-time story scenes (chapter_two.py)
+        self.story = None     # Looks after one-time story scenes (story_scenes.py)
         self.font = pygame.font.Font(None, 28)
         self.name_font = pygame.font.Font(None, 32)
     

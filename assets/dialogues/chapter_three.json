@@ -1,0 +1,84 @@
+{
+  "how_this_works": "'scenes' work just like chapter_two.json, and follow on from them. 'homestead' holds everything else: each entry is a list of pages, and \\n starts a new line.",
+  "scenes": [
+    {
+      "who": "Mayor Gus",
+      "done": "gus_offered_claim",
+      "needs_ship": true,
+      "goal": "Somewhere to come back to... Ask Mayor Gus about a plot in Psyche Township (E)",
+      "nodes": {
+        "start": {
+          "text": "You're the perpetual Stella mentioned. Gus. I'm the mayor, which mostly means people shout at me about water. What do you need?",
+          "answers": [["I want a place of my own.", "place"], ["Do you give plots to robots?", "robots"]]
+        },
+        "robots": {
+          "text": "Nobody's ever asked. I used to run the workers' association, and half of them will tell you robots are here for their jobs. But you've been out there digging the same rock they do. What do you want it for?",
+          "answers": [["To live in.", "place"]]
+        },
+        "place": {
+          "text": "Then here's how it works, same as for everybody. There's raw metal at the south end of town. You pay for the claim, you carve it out yourself, you hang a door, and you pay to join the power. Do that, and it's yours.",
+          "answers": [["Same as for everybody?", "same"], ["What's the catch?", "catch"]]
+        },
+        "same": {
+          "text": "Same price, same rock. If I make a rule for you, next week somebody wants a rule against you.",
+          "answers": [["That's fair.", "form"]]
+        },
+        "catch": {
+          "text": "You keep up with your bills, and you help when something breaks. Something is always breaking.",
+          "answers": [["I can do that.", "form"]]
+        },
+        "form": {
+          "text": "There's a form. There's always a form. Name of claimant?",
+          "answers": [["New_Droid. It's the only one I've got.", "named"], ["Can I leave it blank for now?", "blank"]]
+        },
+        "named": {
+          "remember": ["gus_offered_claim", "signed_new_droid"],
+          "text": "New_Droid. Looks better on paper than you'd think. South end, through the bottom-left room. Bring your credits, and mind your fingers.",
+          "answers": [["Thank you, Mayor.", null]]
+        },
+        "blank": {
+          "remember": ["gus_offered_claim", "signed_blank"],
+          "text": "Blank it is. I'll pencil in 'the neighbour'. South end, through the bottom-left room. Bring your credits, and mind your fingers.",
+          "answers": [["Thank you, Mayor.", null]]
+        }
+      }
+    }
+  ],
+  "homestead": {
+    "goals": {
+      "save_up": "Save up for your claim ({have}/{price} credits). Shoot asteroids (Space), then sell the ore to Leo",
+      "claim": "Stake your claim: the raw metal at the south end of Psyche Township ({price} credits)",
+      "carve": "Carve out your home at the south end of Psyche Township ({left} pieces left)",
+      "door": "Fit a door to your home ({have}/{amount} iron)",
+      "save_up_power": "Save up to connect your power ({have}/{price} credits). Shoot asteroids, sell to Leo",
+      "power": "Connect the power at the meter on your back wall ({price} credits)"
+    },
+    "claimed": [
+      "CLAIM REGISTERED.\nIt is a wall. It is a wall with your mark on it."
+    ],
+    "carved": [
+      "The last piece comes away.\nYou are standing inside something that was not here before you were."
+    ],
+    "door": [
+      "The door is made from the rock that used to be in the way.\nYou open it. You close it. You open it again."
+    ],
+    "home": [
+      "The meter ticks, and the lights come on.\nNobody carried you here."
+    ],
+    "home_want_past": [
+      "You still do not know who you were.\nBut if anyone comes looking, there is somewhere to find you."
+    ],
+    "home_want_lights": [
+      "You asked to keep your lights on. They are on.\nYou begin to see what Ruby meant about wondering what they are for."
+    ],
+    "home_want_home": [
+      "Ruby was right. You walk differently with a door of your own."
+    ],
+    "home_want_unsure": [
+      "You still do not know what you want.\nThis seems like a good place not to know it."
+    ],
+    "home_last": [
+      "There is a bare patch of wall by the door, about the size of a picture frame.\nYou leave it empty for now."
+    ]
+  }
+}

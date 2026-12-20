@@ -12,15 +12,19 @@ import pygame
 # ---- Things to tune ----
 START_BATTERY = 40         # Percent, when you wake.
 TILES_PER_PERCENT = 6      # How far you can walk on 1% of battery.
-IDLE_SECONDS = 30          # Standing still this long also uses 1%.
+IDLE_SECONDS = 30          # Standing still this long also uses 1%. So does flying.
+LOW_BATTERY = 15           # Percent. The warning stays up from here down.
 
 DIG_BATTERY = 1            # Percent used each time you dig.
 DIG_ORE = 2                # Ore you get each time you dig.
 VEIN_REST = 20             # Seconds before the same vein can be dug again.
 
 TOW_FEE = 25               # Credits you owe if you go dark and have to be carried.
+SPACE_RESCUE_MULTIPLIER = 10    # Going dark while flying costs this many times as much.
 TOW_BATTERY = 30           # Percent you wake up with afterwards.
 NAV_CORE_PRICE = 120       # What Leo charges for a navigation core.
+CHARGER_PRICE = 400        # The ship's onboard charger, sold with the other ship upgrades.
+CHARGER_SECONDS = 10       # With it, this long aboard the ship gives you 1%.
 
 # Credits for 1% of charge. How each place feels about robots, in numbers.
 CHARGE_PRICE = {
@@ -46,7 +50,7 @@ CHARGER = "z"                                                # Z
 
 TILE = 32
 REACH = TILE * 1.5                           # How close you must be to use something.
-SHIP_POWER = ("ship_cabin", "ship_eva")      # The battery doesn't drain here.
+SHIP_POWER = ("ship_cabin", "ship_eva")      # Walking here is free.
 FIXED_COLOR = (60, 130, 90)
 RESTING_COLOR = (60, 55, 50)
 CARGO_LIMIT = 100
@@ -80,11 +84,11 @@ class Awakening:
         return self.game.collected_resources
 
     def goal(self):
-        """The next thing to do, shown at the top of the screen."""
+        """The next thing to do, explained in the quest log."""
         goals = self.words["goals"]
         if self.ship_flies():
-            return self.game.chapter_two.goal()
-        if self.battery < 15:
+            return self.game.scenes.goal() or self.game.homestead.goal()
+        if self.battery <= LOW_BATTERY:
             return goals["charge"]
         for part, cost in REPAIRS.items():
             if part in self.fixed:
@@ -96,7 +100,7 @@ class Awakening:
             if not self.has_nav_core:
                 return goals["nav_core"].format(price=NAV_CORE_PRICE)
             # You're in town anyway: meet people there before walking back to the wreck
-            return self.game.chapter_two.goal() or goals["helm"]
+            return self.game.scenes.goal() or goals["helm"]
 
     # ---- Time passing ----
 
@@ -113,11 +117,42 @@ class Awakening:
         walked = math.dist(spot, self.last_spot) if self.last_spot else 0
         self.last_spot = spot
         if self.place() in SHIP_POWER:
+            if self.place() == "ship_cabin" and self.has_charger():
+                self.trickle(dt)
             return
 
         self.battery -= walked / TILE / TILES_PER_PERCENT + dt / IDLE_SECONDS
         if self.battery <= 0:
             self.go_dark()
+
+    def has_charger(self):
+        return self.game.ship_upgrades.get("charger", 0) > 0
+
+    def trickle(self, dt):
+        self.battery = min(100, self.battery + dt / CHARGER_SECONDS)
+
+    def fly(self, dt):
+        """Called every frame while flying. Costs the same as standing still, until you have a charger."""
+        if self.has_charger():
+            self.trickle(dt)
+            return
+        self.battery -= dt / IDLE_SECONDS
+        if self.battery <= 0:
+            self.go_dark_flying()
+
+    def go_dark_flying(self):
+        """Out of power in space. A tug tows the ship to the nearest dock with a charger."""
+        nav = self.game.nav
+        places = [place for place in nav.locations if nav.landing_place(place) in CHARGE_PRICE]
+        nearest = min(places, key=lambda place: math.dist(nav.space_position(place), self.game.space_travel.ship_pos))
+        port = nav.landing_place(nearest)
+        fee = TOW_FEE * SPACE_RESCUE_MULTIPLIER
+        self.game.player.credits -= fee
+        self.battery = TOW_BATTERY
+        self.game.docked_location = port
+        self.game.enter_ship_cabin()
+        name = port.replace("_", " ").title()
+        self.story = [line.format(fee=fee, place=name) for line in self.words["dark_flying"]]
 
     def go_dark(self):
         """Out of power. Somebody carries you to a charger, and sends you the bill."""
@@ -142,6 +177,7 @@ class Awakening:
             tile.color = tuple(tile.image.get_at((0, 0)))[:3]
             if self.place() == "crash_site" and BROKEN.get(tile.tile_type) in self.fixed:
                 tile.image.fill(FIXED_COLOR)
+        self.game.homestead.arrive()
 
     # ---- Using things with E ----
 
@@ -162,7 +198,7 @@ class Awakening:
         """What pressing E would do here."""
         tile = self.nearest()
         if not tile:
-            return ""
+            return self.game.homestead.prompt()
         if tile.tile_type == CHARGER:
             return f"Press E to charge ({self.price():g} cr per 1%)"
         if tile.tile_type in VEINS:
@@ -176,7 +212,7 @@ class Awakening:
         """E was pressed. Returns True if there was something here to use."""
         tile = self.nearest()
         if not tile:
-            return False
+            return self.game.homestead.use()
         if tile.tile_type == CHARGER:
             self.charge()
         elif tile.tile_type in VEINS:
@@ -188,16 +224,17 @@ class Awakening:
     def price(self):
         return CHARGE_PRICE.get(self.place(), 1.0)
 
-    def charge(self):
+    def charge(self, price=None):
         """Fill up, or buy as much as you can afford."""
+        price = price or self.price()
         credits = self.game.player.credits
-        percent = min(100 - self.battery, max(0, credits) / self.price())
+        percent = min(100 - self.battery, max(0, credits) / price)
         if self.battery > 99:
             self.say("Battery full.")
         elif percent < 1:
             self.say("You can't afford any charge.")
         else:
-            cost = min(credits, math.ceil(percent * self.price()))
+            cost = min(credits, math.ceil(percent * price))
             self.battery += percent
             self.game.player.credits -= cost
             self.say(f"Charged to {self.battery:.0f}% for {cost} credits.")
@@ -256,8 +293,16 @@ class Awakening:
     def next_page(self):
         self.story.pop(0)
 
+    def draw_battery(self, screen, x, y):
+        """The meter. Walking around and flying the ship both use it."""
+        font = pygame.font.Font(None, 24)
+        color = (90, 220, 120) if self.battery > 30 else (240, 200, 60) if self.battery > LOW_BATTERY else (240, 80, 70)
+        screen.blit(font.render(f"Battery: {math.ceil(self.battery)}%", True, color), (x, y))
+        pygame.draw.rect(screen, (40, 40, 40), (x + 120, y, 104, 16))
+        pygame.draw.rect(screen, color, (x + 122, y + 2, int(self.battery), 12))
+
     def draw(self, screen):
-        """Battery, goal, prompt and messages, on top of the walking-around view."""
+        """Battery, prompt and messages, on top of the walking-around view."""
         font = pygame.font.Font(None, 24)
         width, height = screen.get_size()
 
@@ -269,16 +314,11 @@ class Awakening:
             screen.blit(label, box)
 
         # Battery, under the credits
-        color = (90, 220, 120) if self.battery > 30 else (240, 200, 60) if self.battery > 15 else (240, 80, 70)
-        screen.blit(font.render(f"Battery: {math.ceil(self.battery)}%", True, color), (10, 70))
-        pygame.draw.rect(screen, (40, 40, 40), (130, 70, 104, 16))
-        pygame.draw.rect(screen, color, (132, 72, int(self.battery), 12))
+        self.draw_battery(screen, 10, 70)
 
         if self.story:
             self.draw_story(screen, font)
             return
-        if self.goal():
-            line(self.goal(), 50, (255, 220, 130))
         if self.prompt():
             line(self.prompt(), height - 90, (0, 255, 0))
         if self.notice_time > 0:
@@ -307,3 +347,4 @@ class Awakening:
         self.has_nav_core = data["has_nav_core"]
         self.story = []
         self.notice_time = 0
+        self.game.quest_log.show_banner()
