@@ -11,6 +11,7 @@ import json
 import os
 
 from dialogue_quest_system import DialogueTree
+from jobs import COORDINATOR
 
 
 CHAPTERS = ["chapter_two.json", "chapter_three.json"]     # In assets/dialogues, in story order.
@@ -23,6 +24,8 @@ class StoryScenes:
         for chapter in CHAPTERS:
             with open(os.path.join("assets", "dialogues", chapter), encoding="utf-8") as file:
                 self.scenes += json.load(file)["scenes"]
+        with open(os.path.join("assets", "dialogues", "chapter_four.json"), encoding="utf-8") as file:
+            self.side_scenes = json.load(file)["side_scenes"]     # In any order, and nobody's goal
 
     def happened(self, flag):
         return self.game.dialogue_manager.game_flags.get(flag, False)
@@ -43,6 +46,9 @@ class StoryScenes:
 
     def conversation(self, npc):
         """This person's scene, if it's their turn. Otherwise None."""
+        if hasattr(npc, "resident"):
+            return self.game.residents.conversation(npc)
+
         # You have met anybody whose scene is over, even after the map reloads them
         for scene in self.scenes:
             if scene["who"] == npc.name and self.happened(scene["done"]):
@@ -50,6 +56,11 @@ class StoryScenes:
 
         scene = self.next_scene()
         if not scene or scene["who"] != npc.name:
+            scene = next((side for side in self.side_scenes if side["who"] == npc.name
+                          and self.happened(side["after"]) and not self.happened(side["done"])), None)
+        if not scene and npc.id == COORDINATOR:
+            return self.game.jobs.conversation(npc)
+        if not scene:
             return None
         tree = DialogueTree(npc.name)
         for node_id, node in scene["nodes"].items():

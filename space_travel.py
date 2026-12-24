@@ -4,6 +4,18 @@ import random
 
 from asteroid import AsteroidField, ResourceRegistry, Asteroid, ResourceParticle
 
+BASE_WEAPON_DAMAGE = 30    # Before any upgrades. Those are in merchant_system.py.
+
+# The sky, far to near. The far picture moves this much for every step the ship takes...
+FAR_SPEED = .05
+# ...and each layer of stars this much, with this many stars. 1 moves with the asteroids.
+STAR_LAYERS = ((.25, 90), (.6, 70))
+SKY_SIZE = 1024            # The sky repeats every this many steps. At least as big as the screen.
+SHOT_SECONDS = .1          # How long a shot stays on the screen
+
+# The faction ships (Earth, Mars, Pallas, the township's miners) are in space_npcs.py, and every number
+# about them is in assets/data/space_factions.json.
+
 # Space Travel MVP
 class SpaceTravel:
     def __init__(self, screen_width, screen_height):
@@ -26,9 +38,10 @@ class SpaceTravel:
         self.max_speed = self.ship.max_speed
         self.friction = 0.98  # Slows ship gradually
         
-        # Background stars
+        # Background stars, in layers that move at different speeds: the far ones barely move
         self.stars = []
         self.generate_stars(160)
+        self.sky = None     # Made the first time space is drawn
         
         # Locations 
         self.locations = {}
@@ -45,9 +58,17 @@ class SpaceTravel:
         print("Asteroid field created in SpaceTravel initialization")
         
         # Weapon properties
-        self.weapon_damage = 30
+        self.weapon_damage = BASE_WEAPON_DAMAGE
         self.weapon_cooldown = 250  # milliseconds
         self.last_weapon_fire = 0
+        self.shot = None            # (angle, length, when it goes) while a shot is on the screen
+
+        # Faction ships. They know your faction points through self.game, which the main game sets.
+        from space_npcs import Fleet
+        from sun import Sun
+        self.game = None
+        self.sun = Sun()              # Before the fleet: its ships steer round the Sun
+        self.fleet = Fleet(self)
 
     def generate_stars(self, count):
         """Generate random stars for the background"""
@@ -65,6 +86,54 @@ class SpaceTravel:
             })
         print(f"Generated {count} stars for space background")
     
+    def make_sky(self):
+        """The far layer is one picture: assets/art/backdrops/space.png if there is one, or a made-up nebula."""
+        import art
+        far = art.picture("backdrops", "space")
+        if not far:
+            pick = random.Random(7)
+            small = SKY_SIZE // 16     # Drawn small, then stretched: that makes the clouds soft
+            haze = pygame.Surface((small, small))
+            for _ in range(14):     # Clouds of colour
+                color = pick.choice(((90, 50, 150), (40, 80, 150), (130, 50, 90), (40, 110, 120)))
+                x, y, size = pick.randrange(small), pick.randrange(small), pick.randint(small // 10, small // 4)
+                for ring in range(5):
+                    radius = size * (5 - ring) // 5
+                    cloud = pygame.Surface((radius * 2 + 1, radius * 2 + 1), pygame.SRCALPHA)
+                    pygame.draw.circle(cloud, color + (14,), (radius, radius), radius)
+                    for dx in (-small, 0, small):     # Drawn on every side, so the edges join up
+                        for dy in (-small, 0, small):
+                            haze.blit(cloud, (x + dx - radius, y + dy - radius))
+            far = pygame.transform.smoothscale(haze, (SKY_SIZE, SKY_SIZE))
+            for _ in range(260):     # Faint, far stars
+                bright = pick.randint(50, 120)
+                far.set_at((pick.randrange(SKY_SIZE), pick.randrange(SKY_SIZE)), (bright, bright, bright + 20))
+        if pygame.display.get_surface():
+            far = far.convert()
+        layers = []
+        for speed, count in STAR_LAYERS:
+            pick = random.Random(int(speed * 100))
+            layers.append((speed, [(pick.randrange(SKY_SIZE), pick.randrange(SKY_SIZE),
+                                    1 + (speed > .5) * pick.randint(0, 1), pick.randint(120, 255)) for _ in range(count)]))
+        self.sky = (far, layers)
+
+    def draw_sky(self, screen):
+        if not self.sky:
+            self.make_sky()
+        far, layers = self.sky
+        width, height = far.get_size()
+        left = -int(self.camera_offset[0] * FAR_SPEED) % width - width
+        top = -int(self.camera_offset[1] * FAR_SPEED) % height - height
+        for x in range(left, self.screen_width, width):
+            for y in range(top, self.screen_height, height):
+                screen.blit(far, (x, y))
+        for speed, stars in layers:
+            shift_x, shift_y = int(self.camera_offset[0] * speed), int(self.camera_offset[1] * speed)
+            for x, y, size, bright in stars:
+                x, y = (x - shift_x) % SKY_SIZE, (y - shift_y) % SKY_SIZE
+                if x < self.screen_width and y < self.screen_height:
+                    screen.fill((bright, bright, bright), (x, y, size, size))
+
     def add_location(self, location_id, name, color=(200, 200, 200)):
         """Add a location that can be visited"""
         self.locations[location_id] = {
@@ -73,6 +142,11 @@ class SpaceTravel:
             'radius': 20  # Size of location marker
         }
     
+    def marker(self, loc_id):
+        """A place's picture in assets/art/space, or None."""
+        import art
+        return art.picture("space", loc_id)
+
     def update(self, keys, dt, player_inventory=None):
         """Update ship position and check for nearby locations"""
         # Handle rotation
@@ -136,6 +210,15 @@ class SpaceTravel:
                 for resource_name, amount in collected:
                     print(f"Collected {amount} {resource_name}")
 
+        # The Sun: asteroids that drift into it burn up, and its heat eats your shield and hull
+        if hasattr(self, 'asteroid_field'):
+            self.sun.burn_asteroids(self.asteroid_field)
+        if self.sun.burn(self.ship, self.ship_pos, dt):
+            self.fleet.shot_down = "sun"     # The main game tows you
+
+        if self.nav:
+            self.fleet.update(dt, self.nav)
+
         # Check for nearby locations
         self.near_location = None
         for loc_id, location in self.locations.items():
@@ -150,20 +233,9 @@ class SpaceTravel:
     
     def draw(self, screen):
         """Draw the space view with improved ship rotation handling"""
-        # Fill with black
-        screen.fill((0, 0, 0))
-    
-        # Draw stars
-        for star in self.stars:
-            # Convert world position to screen position
-            # The star field is 2000 wide and repeats, so there are stars everywhere
-            screen_x = int(star['pos'][0] - self.camera_offset[0]) % 2000
-            screen_y = int(star['pos'][1] - self.camera_offset[1]) % 2000
-        
-            # Only draw if on screen
-            if (0 <= screen_x < self.screen_width and 
-                0 <= screen_y < self.screen_height):
-                pygame.draw.circle(screen, star['color'], (screen_x, screen_y), star['size'])
+        # The far sky, then two nearer layers of stars, each moving faster than the last
+        self.draw_sky(screen)
+        self.sun.draw(screen, self.camera_offset)
     
         # Draw asteroid field
         if hasattr(self, 'asteroid_field'):
@@ -177,15 +249,36 @@ class SpaceTravel:
             screen_y = int(y - self.camera_offset[1])
         
             # Only draw if on or near screen
-            if (-100 <= screen_x < self.screen_width + 100 and 
-                -100 <= screen_y < self.screen_height + 100):
-                # Draw location marker
-                pygame.draw.circle(screen, location['color'], (screen_x, screen_y), location['radius'])
+            if (-200 <= screen_x < self.screen_width + 200 and 
+                -200 <= screen_y < self.screen_height + 200):
+                # Its picture in assets/art/space, or a circle in its faction's colour
+                picture = self.marker(loc_id)
+                if picture:
+                    screen.blit(picture, (screen_x - picture.get_width() // 2, screen_y - picture.get_height() // 2))
+                    below = picture.get_height() // 2 + 8
+                else:
+                    pygame.draw.circle(screen, location['color'], (screen_x, screen_y), location['radius'])
+                    below = 30
             
                 # Draw location name
                 font = pygame.font.Font(None, 24)
                 text = font.render(location['name'], True, (255, 255, 255))
-                screen.blit(text, (screen_x - text.get_width() // 2, screen_y + 30))
+                screen.blit(text, (screen_x - text.get_width() // 2, screen_y + below))
+
+        # Faction ships, under yours
+        self.fleet.draw(screen, self.camera_offset)
+
+        # A shot you fired, for a moment
+        if self.shot:
+            angle, length, until = self.shot
+            if pygame.time.get_ticks() > until:
+                self.shot = None
+            else:
+                start = (self.screen_width // 2, self.screen_height // 2)
+                end = (int(start[0] + math.sin(math.radians(angle)) * length),
+                       int(start[1] - math.cos(math.radians(angle)) * length))
+                pygame.draw.line(screen, (255, 90, 70), start, end, 4)
+                pygame.draw.line(screen, (255, 228, 120), start, end, 2)
     
         # Draw the ship using the tile-based rendering
         self.ship.draw(screen, self.screen_width // 2, self.screen_height // 2, self.ship_angle)
@@ -194,35 +287,14 @@ class SpaceTravel:
         if pygame.key.get_pressed()[pygame.K_UP]:
             self.draw_engine_flames(screen)
     
-        # Draw HUD
+        # Draw HUD, warmer the closer you are to the Sun
+        self.sun.draw_heat(screen, pygame.font.Font(None, 40))
         self.draw_hud(screen)
 
     def fire_weapon(self, x, y, angle):
-        """Fire weapon in direction of ship angle"""
-         # Add simple direct drawing for debugging
+        """Fire weapon in direction of ship angle. The shot is drawn by draw(), for SHOT_SECONDS."""
         angle_rad = math.radians(angle)
         laser_length = 300
-        end_x = x + math.sin(angle_rad) * laser_length
-        end_y = y - math.cos(angle_rad) * laser_length
-    
-        # Get screen positions
-        screen_start_x = self.screen_width // 2
-        screen_start_y = self.screen_height // 2
-        screen_end_x = int(screen_start_x + math.sin(angle_rad) * laser_length)
-        screen_end_y = int(screen_start_y - math.cos(angle_rad) * laser_length)
-    
-        # Direct screen drawing for immediate feedback
-        pygame.draw.line(
-            pygame.display.get_surface(),
-            (255, 0, 0),  # Bright red
-            (screen_start_x, screen_start_y),
-            (screen_end_x, screen_end_y),
-            5  # Thick line
-        )
-        pygame.display.update()  # Force update
-        pygame.time.delay(50)  # Make it visible
-    
-        # Rest of the method...
         
         # Check cooldown
         current_time = pygame.time.get_ticks()
@@ -232,19 +304,26 @@ class SpaceTravel:
         
         # Update last fire time
         self.last_weapon_fire = current_time
+        self.shot = (angle, laser_length, current_time + int(SHOT_SECONDS * 1000))
 
-        # Check for asteroid hits
+        # The beam stops at the first thing it touches, an asteroid or a ship, not only at its far end
         destroyed_asteroids = []
         if hasattr(self, 'asteroid_field'):
-            # The beam stops at the first asteroid it touches, not only at its far end
+            rock = None
             for distance in range(0, laser_length + 1, 10):
                 hit_x = x + math.sin(angle_rad) * distance
                 hit_y = y - math.cos(angle_rad) * distance
-                asteroid = self.asteroid_field.check_player_collision(hit_x, hit_y, 0)
-                if asteroid:
-                    destroyed_asteroids = self.asteroid_field.handle_weapon_hit(
-                        asteroid.x, asteroid.y, 15, self.weapon_damage)
+                rock = self.asteroid_field.check_player_collision(hit_x, hit_y, 0)
+                if rock:
                     break
+            reach = distance if rock else laser_length
+            ship_at = self.fleet.player_shot((x, y), angle, reach, self.weapon_damage)
+            if ship_at is not None:
+                self.shot = (angle, ship_at, self.shot[2])
+            elif rock:
+                self.shot = (angle, distance, self.shot[2])
+                destroyed_asteroids = self.asteroid_field.handle_weapon_hit(
+                    rock.x, rock.y, 15, self.weapon_damage)
             if destroyed_asteroids:
                 print(f"Hit {len(destroyed_asteroids)} asteroids!")
         else:

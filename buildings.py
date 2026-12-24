@@ -1,0 +1,82 @@
+# Asteroid Frontier RPG
+# Buildings: places you walk into from the street, instead of travelling to. They each have their own map.
+#
+# assets/maps/locations.json says which town a building is "inside", and which tiles of that town's map
+# are its "entrance" (across, down, counting from 0). Those tiles are marked A on the map.
+# The entrance can also be a letter instead: every tile with that letter on the town's map, like L for your home.
+# To add a building: draw its map, add it there, and mark its entrance, at least two tiles wide.
+
+import math
+
+REACH = 48                 # How close you must be to a way in or out.
+OPENS_AFTER = "has_home"   # They open once this has happened: the start of chapter four.
+
+
+class Buildings:
+    def __init__(self, game):
+        self.game = game
+        self.buildings = {place["id"]: place for place in game.locations_data if "inside" in place}
+
+    def nearby(self):
+        """The building you're at the entrance of, or the town outside if you're at the way out. Or None."""
+        here = self.game.current_level["name"]
+        kind = "exit" if here in self.buildings else "a"
+        for tile in self.game.current_level["objects"]:
+            if getattr(tile, "tile_type", None) == kind and \
+                    math.dist(tile.rect.center, self.game.player.rect.center) < REACH:
+                if kind == "exit":
+                    return self.buildings[here]["inside"]
+                spot = [tile.rect.x // tile.rect.width, tile.rect.y // tile.rect.height]
+                for place_id, place in self.buildings.items():
+                    if place["inside"] == here and spot in self.entrance(place_id):
+                        return place_id
+        return None
+
+    def entrance(self, building):
+        """Its entrance tiles, as [across, down]. A letter means: wherever that letter is on the town's map."""
+        entrance = self.buildings[building]["entrance"]
+        if isinstance(entrance, str):
+            markers = self.game.current_level.get("markers", {})
+            return [list(spot) for spot in markers.get(entrance, [])]
+        return entrance
+
+    def is_open(self):
+        return self.game.scenes.happened(OPENS_AFTER)
+
+    def prompt(self):
+        """What pressing E would do here."""
+        place = self.nearby()
+        if not place:
+            return ""
+        if place not in self.buildings:
+            return "Press E to go outside"
+        name = self.buildings[place]["called"]
+        return f"Press E to go into {name}" if self.is_open() else "Not open yet"
+
+    def use(self):
+        """Go in or out. Returns False if there's nothing here to use."""
+        place = self.nearby()
+        if not place:
+            return False
+        leaving = self.game.current_level["name"]
+        if place in self.buildings and not self.is_open():
+            return True
+        self.game.load_location(place)
+        if place in self.buildings:
+            self.game.shops.remember("visited_" + place)
+        else:
+            self.stand_outside(leaving)
+        return True
+
+    def stand_outside(self, building):
+        """Put the player in the street, facing away from the building they just left."""
+        walls = {(wall.rect.x, wall.rect.y) for wall in self.game.current_level["walls"]}
+        player = self.game.player.rect
+        size = player.width
+        for across, down in self.entrance(building):
+            for x, y in ((across - 1, down), (across + 1, down), (across, down - 1), (across, down + 1)):
+                inside = 0 <= x * size < self.game.current_level["width"] and \
+                    0 <= y * size < self.game.current_level["height"]
+                if inside and (x * size, y * size) not in walls:
+                    player.topleft = (x * size, y * size)
+                    return

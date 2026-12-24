@@ -1,0 +1,47 @@
+# Luna: Shackleton Spaceport (rough draft)
+# Outside on top: the fused-regolith apron under a black sky, Earth low over the crater rim and Shackleton's dome far off.
+# Pad seven-delta in the middle, cargo haulers, fuel spheres and floodlights. Through the airlock (D) is the suit-locker
+# staging room, the northeast observation lounge looks out on the apron, then thumb-scan customs, the concourse with duty
+# free ("Authentic Lunar Regolith"), an AUTHORIZED PERSONNEL ONLY back room (P, locked), and the way into the city (E).
+# Legend:
+# ~ = Open sky (black, stars; solid)
+# F = The apron, fused regolith (outside)
+# W = Wall   D = Airlock (two side by side)   V = Window   Z = Charging station
+# S = Suit locker   G = Regolith jars (duty free)   X = Thumb-scan pillar   B = Counter
+# T = Table   C = Chair/bench   M = Machinery   P = Locked door (back room)
+# E = Exit to Shackleton dome city   @ = Player start (on pad 7D)
+# 1 = Duty-free clerk   2 = Customs officer (no NPCs yet)
+~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+WFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFW
+WFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFW
+WFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFW
+WFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFW
+WFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFW
+WFFFFFFFFFFFFFFFFFF@FFFFFFFFFFFFFFFFFFFW
+WFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFW
+WFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFW
+WFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFW
+WFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFW
+WFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFW
+WFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFW
+WFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFW
+WWWWWWWWWWWWWWWWWWWDDWWWWWWWWWVWVWVWVWWW
+W SSSSSSS  SSSSSS      SSSS W          W
+W                           W CTC CTC  W
+W                           W          W
+W  CCCC     CCCC                       W
+W         Z                     BBBBB  W
+W                           W        S W
+WWWWWWWWWWWWWWWWX  XX  XWWWWWWWWWWWWWWWW
+W        W                             W
+W MMMMM  W          2          GGGGGG  W
+W        W                       1     W
+W        P                     BBBBB   W
+W    CT  W  CCC         CCC            W
+W SS     W  CCC         CCC            W
+W        W                             W
+WWWWWWWWWWWWWWWWWWWEEWWWWWWWWWWWWWWWWWWW

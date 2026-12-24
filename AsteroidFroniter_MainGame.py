@@ -14,11 +14,22 @@ from item_inventory import Inventory, ItemFactory
 from space_travel_system import SystemMap, Location
 from save_system import SaveSystem, SaveLoadMenu
 from merchant_system import MerchantSystem
-from navigation import Navigation
+from navigation import Navigation, TRAVELS_WITH
 from awakening import Awakening
 from story_scenes import StoryScenes
 from homestead import Homestead
 from quest_log import QuestLog
+from residents import Residents
+import factions
+from factions import FactionPoints
+from shops import Shops
+from gifts import Gifts
+from jobs import Jobs
+from buildings import Buildings
+from closed_ways import ClosedWays
+from home import Home
+from props import Props
+import art
 
 # Initialize Pygame
 pygame.init()
@@ -92,6 +103,17 @@ class AsteroidFrontier:
         self.dialogue_manager.story = self.scenes
         self.homestead = Homestead(self)
         self.quest_log = QuestLog(self)
+        self.residents = Residents(self)
+        self.factions = FactionPoints(self)
+        self.shops = Shops(self)
+        self.gifts = Gifts(self)
+        self.jobs = Jobs(self)
+        self.buildings = Buildings(self)
+        self.closed_ways = ClosedWays(self)
+        self.home = Home(self)
+        self.props = Props(self)
+        self.people_artist = art.PeopleArtist()
+        art.dress_player(self.player)
         self.player.credits = 0
         self.docked_location = "crash_site"
 
@@ -131,6 +153,11 @@ class AsteroidFrontier:
     def collected_resources(self, resources):
         self.space_travel.asteroid_field.collected_resources = resources
 
+    @property
+    def cargo_limit(self):
+        """How much ore fits in that pile. The Cargo Holds upgrade raises it."""
+        return self.space_travel.ship.cargo_capacity
+
     def load_npcs(self):
         """Load NPC data from JSON file"""
         try:
@@ -154,9 +181,12 @@ class AsteroidFrontier:
             for npc_data in npcs_data:
                 position = npc_data.get("position", {})
                 if position.get("location") == location_id:
-                    # Get NPC position
+                    # Get NPC position: the number on the map if they have one, so the map can move them
                     x = position.get("x", 0)
                     y = position.get("y", 0)
+                    spots = self.current_level.get("npc_positions", {}) if self.current_level else {}
+                    if position.get("map_number") in spots:
+                        x, y = spots[position["map_number"]]
                 
                     # Get dialogue
                     dialogue_data = npc_data.get("dialogue", {})
@@ -173,6 +203,22 @@ class AsteroidFrontier:
                 
                     # Set full dialogue data for proper conversations
                     npc.full_dialogue = dialogue_data
+
+                    # Shops: the pages, and what's on the goods page. Not has_shop: that adds a menu to talking
+                    npc.id = npc_data["id"]
+                    npc.shop_tabs = npc_data.get("shop_tabs", [])
+                    npc.shop_name = npc_data.get("shop_name", "")
+                    npc.shop_inventory = npc_data.get("shop_inventory", [])
+
+                    # Gifts: only humans eat and drink
+                    npc.human = npc_data.get("human", False)
+                    npc.likes = npc_data.get("likes", [])
+                    npc.thanks = npc_data.get("thanks", "")
+                    if npc_data.get("layers"):     # Built from the neighbours' pictures: body, clothes, hair
+                        npc.layers = npc_data["layers"]
+                    if npc_data.get("picture"):    # Somebody else's picture in assets/art/characters, not their id's
+                        npc.picture = npc_data["picture"]
+                    art.dress_person(npc, npc_data.get("color", (150, 150, 160)), npc_data.get("marker"), npc.human)
                 
                     # Add to group
                     location_npcs.add(npc)
@@ -443,7 +489,13 @@ class AsteroidFrontier:
         
             # Update camera with map size
             self.camera.set_map_size(self.current_level["width"], self.current_level["height"])
+            art.dress(self.current_level)
+            self.props.arrive()     # Before the neighbours: props change where they can walk
+            self.closed_ways.arrive()
+            self.people_artist.forget()
             self.awakening.arrive()
+            self.residents.arrive()
+            self.home.arrive()
 
             return True
 
@@ -593,24 +645,35 @@ class AsteroidFrontier:
                         valid_destinations.append(dest_id)
                         print(f"Valid default destination: {dest_id}")
     
-        # If no valid destinations found, provide a safe default to avoid getting stuck
-        if not valid_destinations and current_location_id != "psyche_township":
-            # Always allow returning to psyche_township as a failsafe
+        # Walking only takes you around the same place: Psyche's township and shipyard, Ceres, Pallas.
+        # Anywhere further is by ship. If you're somehow stuck on Psyche, the township is the way out.
+        here = self.body_of(current_location_id)
+        if not valid_destinations and current_location_id != "psyche_township" and here == "psyche":
             valid_destinations.append("psyche_township")
             print("No valid destinations found - adding psyche_township as failsafe")
     
-        # Add ship cabin as an option if not already there (player can return to ship)
+        # Your ship, if it's docked here: not one docked on another world
         if not self.awakening.ship_flies():
             # Until it's repaired, your ship is the wreck outside the township
             if current_location_id == "psyche_township":
                 valid_destinations.append("crash_site")
-        elif "ship_cabin" not in valid_destinations and current_location_id != "ship_cabin":
+        elif "ship_cabin" not in valid_destinations and current_location_id != "ship_cabin" and \
+                self.body_of(getattr(self, "docked_location", None)) == here:
             valid_destinations.append("ship_cabin")
             print("Added ship_cabin as destination")
     
         print(f"Available destinations: {valid_destinations}")
         return valid_destinations
     
+    def body_of(self, location_id):
+        """The world a place is on, such as "psyche" or "ceres". A building is on its town's world,
+        and the Rusty Rocket, which goes round with Ceres, counts as Ceres."""
+        place = next((loc for loc in self.locations_data if loc.get("id") == location_id), {})
+        if place.get("inside"):
+            return self.body_of(place["inside"])
+        dot = self.nav.place_for(location_id) if location_id else None
+        return TRAVELS_WITH.get(dot, dot)
+
     def travel_to_location(self, location_id):
         """Travel to a new location with special handling for ship-related destinations"""
         print(f"Attempting to travel to {location_id}")
@@ -783,6 +846,7 @@ class AsteroidFrontier:
         from space_travel import SpaceTravel
         self.space_travel = SpaceTravel(SCREEN_WIDTH, SCREEN_HEIGHT)
         self.space_travel.nav = self.nav
+        self.space_travel.game = self      # Its faction ships know your points
         for loc_id, loc_data in self.map_locations.items():
             self.space_travel.add_location(loc_id, loc_data["name"], loc_data["color"])
 
@@ -884,8 +948,15 @@ class AsteroidFrontier:
         # Create ship exterior image
         ship_img_width = ship_width * tile_size
         ship_img_height = ship_height * tile_size
-        ship_image = pygame.Surface((ship_img_width, ship_img_height))
-        ship_image.fill((40, 40, 40))  # Dark background for empty space
+        # The same picture as in space (ship_art.py), with its side; plain colours if the pictures aren't there
+        import ship_art
+        built = ship_art.build(ship_layout, ship_art.style_of(ship_file_path))
+        if built:
+            ship_image = ship_art.thickness(built[0])
+            ship_img_width, ship_img_height = ship_image.get_size()
+        else:
+            ship_image = pygame.Surface((ship_img_width, ship_img_height))
+            ship_image.fill((40, 40, 40))  # Dark background for empty space
     
         # Map tiles to colors
         tile_colors = {
@@ -907,16 +978,18 @@ class AsteroidFrontier:
         for y, row in enumerate(ship_layout):
             for x, tile in enumerate(row):
                 if tile in tile_colors and tile_colors[tile]:
-                    # Draw this tile on the ship image
-                    rect = pygame.Rect(x * tile_size, y * tile_size, tile_size, tile_size)
-                    pygame.draw.rect(ship_image, tile_colors[tile], rect)
-                    pygame.draw.rect(ship_image, (50, 50, 50), rect, 1)  # Add border
+                    edge = 1 if built else 0       # The picture with a side has the ship 1 step in
+                    if not built:
+                        # Draw this tile on the ship image
+                        rect = pygame.Rect(x * tile_size, y * tile_size, tile_size, tile_size)
+                        pygame.draw.rect(ship_image, tile_colors[tile], rect)
+                        pygame.draw.rect(ship_image, (50, 50, 50), rect, 1)  # Add border
                 
                     # Add damage points for certain areas (to enable repair)
                     if tile == 'H' and random.random() < 0.1:  # Random hull damage
                         # Draw damage
                         damage_size = tile_size - 4
-                        damage_rect = pygame.Rect(x * tile_size + 2, y * tile_size + 2, damage_size, damage_size)
+                        damage_rect = pygame.Rect(x * tile_size + 2 + edge, y * tile_size + 2 + edge, damage_size, damage_size)
                         pygame.draw.rect(ship_image, (150, 50, 50), damage_rect)  # Red damage
                     
                         # Create repair point
@@ -925,7 +998,7 @@ class AsteroidFrontier:
                         repair_point.image.fill((150, 50, 50))
                         repair_point.rect = damage_rect.copy()
                         repair_point.repair_type = "hull"
-                        repair_point.relative_pos = (x * tile_size + 2, y * tile_size + 2)
+                        repair_point.relative_pos = (x * tile_size + 2 + edge, y * tile_size + 2 + edge)
                         repair_points.append(repair_point)
     
         # Create the ship sprite
@@ -1178,21 +1251,8 @@ class AsteroidFrontier:
     
         # Check each NPC
         for npc in self.npcs:
-            # Check if this NPC is a merchant
-            is_merchant = False
-        
-            # Check if NPC has shop attribute or shop inventory
-            if hasattr(npc, 'has_shop') and npc.has_shop:
-                is_merchant = True
-            elif hasattr(npc, 'shop_inventory') and npc.shop_inventory:
-                is_merchant = True
-        
-            # Special case - hardcoded merchants for testing
-            if hasattr(npc, 'name') and npc.name in ["Township Merchant", "Leo", "Ruby"]:
-                is_merchant = True
-        
             # If NPC is a merchant and player is close enough
-            if is_merchant:
+            if getattr(npc, "shop_tabs", None):
                 # Calculate distance to NPC
                 npc_x, npc_y = npc.rect.x, npc.rect.y
                 player_x, player_y = self.player.rect.x, self.player.rect.y
@@ -1206,7 +1266,7 @@ class AsteroidFrontier:
                     keys = pygame.key.get_pressed()
                     if keys[pygame.K_t]:
                         print(f"Interacting with merchant: {npc.name}")
-                        self.enter_merchant_mode()
+                        self.enter_merchant_mode(npc)
                         return True
                 
                     # Return False to indicate we're near a merchant but not interacting yet
@@ -1214,14 +1274,17 @@ class AsteroidFrontier:
     
         return False
         
-    def enter_merchant_mode(self):
-        """Enter merchant trading mode"""
+    def close_shop(self):
+        self.game_state = GameState.OVERWORLD
+
+    def enter_merchant_mode(self, keeper):
+        """Trade with this person"""
         if self.current_level and "name" in self.current_level:
             self.game_state = GameState.MERCHANT
         
             # Initialize merchant if needed
-            self.initialize_merchant_system()
-        
+            self.initialize_merchant_system().open(keeper)
+
             return True
     
         return False
@@ -1326,20 +1389,7 @@ class AsteroidFrontier:
             # Draw level with camera offset
             self.camera.update(self.player)
         
-            if self.current_level and "all_sprites" in self.current_level:
-                for sprite in self.current_level["all_sprites"]:
-                    # Calculate position with camera offset
-                    cam_pos = self.camera.apply(sprite)
-                    screen.blit(sprite.image, cam_pos)
-        
-            # Draw NPCs with camera offset
-            for npc in self.npcs:
-                cam_pos = self.camera.apply(npc)
-                screen.blit(npc.image, cam_pos)
-        
-            # Draw player with camera offset
-            cam_pos = self.camera.apply(self.player)
-            screen.blit(self.player.image, cam_pos)
+            self.draw_world()
         
             # Draw dialogue if active
             if self.dialogue_manager.is_dialogue_active():
@@ -1371,40 +1421,16 @@ class AsteroidFrontier:
                 
         elif self.game_state == GameState.MERCHANT:
             # First draw the game underneath
-            if self.current_level and "all_sprites" in self.current_level:
-                for sprite in self.current_level["all_sprites"]:
-                    cam_pos = self.camera.apply(sprite)
-                    screen.blit(sprite.image, cam_pos)
-            
-                # Draw NPCs
-                for npc in self.npcs:
-                    cam_pos = self.camera.apply(npc)
-                    screen.blit(npc.image, cam_pos)
-            
-                # Draw player
-                cam_pos = self.camera.apply(self.player)
-                screen.blit(self.player.image, cam_pos)
-        
+            self.draw_world()
+
             # Then draw the merchant interface
             if hasattr(self, 'merchant_system'):
                 self.merchant_system.draw(screen, self)
                 
         elif self.game_state in [GameState.SAVE_MENU, GameState.LOAD_MENU]:
             # First draw the game underneath
-            if self.current_level and "all_sprites" in self.current_level:
-                for sprite in self.current_level["all_sprites"]:
-                    cam_pos = self.camera.apply(sprite)
-                    screen.blit(sprite.image, cam_pos)
-        
-                # Draw NPCs
-                for npc in self.npcs:
-                    cam_pos = self.camera.apply(npc)
-                    screen.blit(npc.image, cam_pos)
-        
-                # Draw player
-                cam_pos = self.camera.apply(self.player)
-                screen.blit(self.player.image, cam_pos)
-    
+            self.draw_world()
+
             # Then draw the menu overlay
             if hasattr(self, 'save_load_menu'):
                 self.save_load_menu.draw(screen, self)
@@ -1416,10 +1442,51 @@ class AsteroidFrontier:
             # In space, leave room for "Press E to dock"
             in_space = self.game_state == GameState.SPACE_TRAVEL and not menu_open
             self.quest_log.draw_banners(screen, busy, 90 if in_space else 44)
+            if not menu_open:
+                self.factions.draw(screen)
 
         # Update the display
         pygame.display.flip()
         
+    def draw_world(self):
+        """The place you're in: tiles, then furniture and people. art.py picks the pictures."""
+        if self.current_level and "all_sprites" in self.current_level:
+            view = screen.get_rect()
+            self.props.draw_backdrop(screen, self.camera)
+            rows = self.tile_rows()
+            if rows is None:     # Something here isn't a plain tile: check them all
+                for sprite in self.current_level["all_sprites"]:
+                    place = self.camera.apply(sprite)
+                    if place.colliderect(view):
+                        screen.blit(sprite.image, place)
+            else:     # Only the rows you can see. A tall map has thousands of tiles
+                left, top = self.camera.camera.topleft
+                first = max(0, -top // TILE_SIZE)
+                for y in range(first, first + view.height // TILE_SIZE + 2):
+                    for sprite in rows.get(y, ()):
+                        x = sprite.rect.x + left
+                        if -TILE_SIZE < x < view.width:
+                            screen.blit(sprite.image, (x, sprite.rect.y + top))
+        self.people_artist.draw(screen, self.camera, self.player, self.npcs, self.home.to_draw() + self.props.to_draw(),
+                                self.props.drawn_over(), self.props.shadows())
+
+    def tile_rows(self):
+        """The map's tiles by row, in the order they're drawn. None if anything isn't a tile on the grid.
+        Worked out again whenever something is added or taken away."""
+        group = self.current_level["all_sprites"]
+        kept = self.current_level.get("tile_rows")
+        if kept and kept[0] == len(group):
+            return kept[1]
+        rows = {}
+        for sprite in group:
+            box = sprite.rect
+            if box.size != (TILE_SIZE, TILE_SIZE) or box.x % TILE_SIZE or box.y % TILE_SIZE:
+                rows = None
+                break
+            rows.setdefault(box.y // TILE_SIZE, []).append(sprite)
+        self.current_level["tile_rows"] = (len(group), rows)
+        return rows
+
     def draw_main_menu(self):
         """Draw the main menu"""
         title_font = pygame.font.Font(None, 64)
@@ -1452,11 +1519,13 @@ class AsteroidFrontier:
     
         # Health bar
         health_text = font.render(f"Health: {self.player.health}/{self.player.max_health}", True, WHITE)
-        screen.blit(health_text, (10, 10))
+        art.text_on_strip(screen, health_text, (10, 10))
     
         # Credits
-        money_text = font.render(f"Credits: {self.player.credits}", True, WHITE)
-        screen.blit(money_text, (10, 40))
+        owed = factions.debt(self.player)
+        money_text = font.render(f"Credits: {self.player.credits}" + (f"   Mars bank debt: {owed}" if owed else ""),
+                                 True, WHITE)
+        art.text_on_strip(screen, money_text, (10, 40))
     
         # Current location
         location_name = self.current_level['name'].replace("_", " ").title() if self.current_level else "Unknown"
@@ -1471,7 +1540,7 @@ class AsteroidFrontier:
             location_name = f"Ship Cabin (Docked at {docked_at})"
     
         location_text = font.render(f"Location: {location_name}", True, WHITE)
-        screen.blit(location_text, (SCREEN_WIDTH - location_text.get_width() - 10, 10))
+        art.text_on_strip(screen, location_text, (SCREEN_WIDTH - location_text.get_width() - 10, 10))
     
         # Repair prompt for EVA
         if hasattr(self, 'near_repair') and self.near_repair and hasattr(self, 'current_repair_point'):
@@ -1483,7 +1552,11 @@ class AsteroidFrontier:
             screen.blit(hint_text, (SCREEN_WIDTH//2 - hint_text.get_width()//2, SCREEN_HEIGHT - 60))
         
         # Exit hint - only show if player is near an exit
-        if self.near_exit:
+        building_text = self.buildings.prompt()
+        if building_text:
+            building_text = font.render(building_text, True, (0, 255, 0))
+            art.text_on_strip(screen, building_text, (SCREEN_WIDTH//2 - building_text.get_width()//2, SCREEN_HEIGHT - 60))
+        elif self.near_exit:
             exit_text = None
             if self.current_level and self.current_level.get("name") == "ship_cabin":
                 if hasattr(self, 'docked_location') and self.docked_location:
@@ -1494,7 +1567,7 @@ class AsteroidFrontier:
                 exit_text = font.render("Press E to travel to a new location", True, (0, 255, 0))
             
             if exit_text:
-                screen.blit(exit_text, (SCREEN_WIDTH//2 - exit_text.get_width()//2, SCREEN_HEIGHT - 60))
+                art.text_on_strip(screen, exit_text, (SCREEN_WIDTH//2 - exit_text.get_width()//2, SCREEN_HEIGHT - 60))
     
         # Helm interaction prompt
         if hasattr(self, 'near_helm') and self.near_helm:
@@ -1505,14 +1578,16 @@ class AsteroidFrontier:
                 helm_text = font.render("Press E to return to space flight", True, (0, 255, 255))
             
             if helm_text:
-                screen.blit(helm_text, (SCREEN_WIDTH//2 - helm_text.get_width()//2, SCREEN_HEIGHT - 90))
+                art.text_on_strip(screen, helm_text, (SCREEN_WIDTH//2 - helm_text.get_width()//2, SCREEN_HEIGHT - 90))
     
         # Battery, goal, and what E does here
         self.awakening.draw(screen)
 
         # Controls hint
-        controls = font.render("Q: Menu | E: Interact | T: Trade", True, WHITE)
-        screen.blit(controls, (SCREEN_WIDTH//2 - controls.get_width()//2, SCREEN_HEIGHT - 30))
+        here = "B: Decorate" if self.home.here() else "T: Trade"
+        controls = font.render(f"Q: Menu | E: Interact | {here}", True, WHITE)
+        art.text_on_strip(screen, controls, (SCREEN_WIDTH//2 - controls.get_width()//2, SCREEN_HEIGHT - 30))
+        self.home.draw(screen)
         
     def draw_menu_screen(self):
         """Draw the unified tabbed menu screen"""
@@ -1699,7 +1774,8 @@ class AsteroidFrontier:
             f"Battery: {self.awakening.battery:.0f}%",
             f"Health: {self.player.health}/{self.player.max_health}",
             f"Level: {getattr(self.player, 'level', 1)}",
-            f"Credits: {self.player.credits}"
+            f"Credits: {self.player.credits}",
+            f"Mars bank debt: {factions.debt(self.player)}"
         ]
     
         # Add experience if available
@@ -1920,6 +1996,12 @@ class AsteroidFrontier:
             if event.type == pygame.QUIT:
                 return False
         
+            # Decorating, or looking in the locker
+            if self.home.mode and self.game_state == GameState.OVERWORLD:
+                if event.type == pygame.KEYDOWN:
+                    self.home.key(event.key)
+                continue
+
             # First check if we're in any menu mode
             menu_open = self.show_inventory or self.show_map or self.show_quest_log
         
@@ -2033,6 +2115,11 @@ class AsteroidFrontier:
                         self.awakening.next_page()
                         return True
 
+                # The save and load screens have their own keys, Esc and letters included
+                if self.game_state in (GameState.SAVE_MENU, GameState.LOAD_MENU) and hasattr(self, 'save_load_menu'):
+                    self.save_load_menu.handle_event(event, self)
+                    return True
+
                 # Handle escape key safely
                 if event.key == pygame.K_ESCAPE:
                     if self.game_state == GameState.SPACE_TRAVEL:
@@ -2054,12 +2141,6 @@ class AsteroidFrontier:
                     else:
                         self.game_state = GameState.MAIN_MENU
         
-                # Handle events for Save Menu states
-                if self.game_state == GameState.SAVE_MENU or self.game_state == GameState.LOAD_MENU:
-                    if hasattr(self, 'save_load_menu'):
-                        self.save_load_menu.handle_event(event, self)
-                        return True
-            
                 # Safe travel menu input handling
                 if self.game_state == GameState.TRAVEL_MENU:
                     try:
@@ -2105,6 +2186,16 @@ class AsteroidFrontier:
                         self.show_quest_log = False
                     return True
                 
+                # B at home: move the furniture around
+                if event.key == pygame.K_b and self.game_state == GameState.OVERWORLD:
+                    if self.home.start_decorating():
+                        return True
+
+                # Paying the Mars bank, at the Shipyard Station charger
+                if event.key == pygame.K_p and self.game_state == GameState.OVERWORLD:
+                    if self.factions.pay_bank():
+                        return True
+
                 # Merchant interaction with T key
                 if event.key == pygame.K_t and self.game_state == GameState.OVERWORLD:
                     if self.check_merchant_interaction():
@@ -2113,18 +2204,19 @@ class AsteroidFrontier:
                 # Direct E key handling for NPC interactions and exits
                 if event.key == pygame.K_e and self.game_state == GameState.OVERWORLD:
                     # First check exit tiles
-                    if self.check_exit_collision():
+                    if self.buildings.use() or self.check_exit_collision():
                         return True
                     
                     # Then check NPC interactions
-                    for npc in self.npcs:
-                        if pygame.sprite.collide_rect(self.player, npc):
-                            self.dialogue_manager.start_dialogue(npc, self.player)
-                            self.game_state = GameState.DIALOGUE
-                            return True
-                        
+                    if self.talk_to_someone(residents=False):
+                        return True
+
                     # Chargers, ore veins and the wreck
                     if self.awakening.use():
+                        return True
+
+                    # Neighbours walk about, so they come last: they never get between you and a charger
+                    if self.talk_to_someone(residents=True):
                         return True
 
                     # Check for helm interaction in ship cabin
@@ -2152,8 +2244,25 @@ class AsteroidFrontier:
     
         return True
     
+    def begin_chapter_four(self):
+        """Your home has power. The buildings in town are open now, and the neighbours turn up."""
+        self.shops.remember("chapter_four")
+        self.awakening.story += self.shops.words["opening"]
+        self.residents.arrive()
+
+    def talk_to_someone(self, residents):
+        """Start talking to whoever you're touching. Returns True if there was somebody."""
+        for npc in self.npcs:
+            if hasattr(npc, "resident") == residents and pygame.sprite.collide_rect(self.player, npc):
+                self.dialogue_manager.start_dialogue(npc, self.player)
+                self.game_state = GameState.DIALOGUE
+                return True
+        return False
+
     def update(self, dt):
         """Update game state"""
+        self.factions.update(dt)
+
         # Planets keep moving unless the game is paused by a menu
         paused = self.show_inventory or self.show_map or self.show_quest_log
         if not paused and self.game_state not in [GameState.MAIN_MENU, GameState.SAVE_MENU, GameState.LOAD_MENU]:
@@ -2174,6 +2283,8 @@ class AsteroidFrontier:
 
             if self.awakening.story:
                 pass  # Wait while the player reads
+            elif self.home.mode:
+                self.awakening.notice_time -= dt     # Standing still while decorating or at the locker
             elif not menu_open:
                 # Only update player position if no menu is open
                 if self.current_level and "walls" in self.current_level:
@@ -2182,6 +2293,7 @@ class AsteroidFrontier:
                     # Fallback if no current level or walls
                     self.player.update(keys, dt, None)
                 self.awakening.update(dt)
+                self.residents.update(dt)
                 self.update_hints()
             else:
                 # Handle map navigation if map tab is open and arrow keys are pressed
@@ -2224,6 +2336,11 @@ class AsteroidFrontier:
             # Handle ship movement
             self.space_travel.update(keys, dt)
             self.nav.ship_pos = list(self.space_travel.ship_pos)
+            if self.space_travel.fleet.shot_down:
+                burned = self.space_travel.fleet.shot_down == "sun"
+                self.space_travel.fleet.shot_down = False
+                self.awakening.shot_down(burned)
+                return  # Hull gone: towed to a dock
             self.awakening.fly(dt)
             if self.game_state != GameState.SPACE_TRAVEL:
                 return  # Ran out of power, and was towed

@@ -38,14 +38,12 @@
         "xp": 150,
         "items": ["access_card_executive", "neutral_diplomat_badge"],
         "reputation": {
-          "stella_vega": 15,
           "earth": 5,
           "mars": 5
         }
       },
       "failure_penalties": {
         "reputation": {
-          "stella_vega": -10,
           "earth": -15,
           "mars": -15
         }
@@ -137,13 +135,11 @@
         "xp": 200,
         "items": ["ship_component_advanced", "stella_recommendation"],
         "reputation": {
-          "stella_vega": 20,
           "earth": 10
         }
       },
       "failure_penalties": {
         "reputation": {
-          "stella_vega": -15,
           "earth": -25
         }
       },
@@ -230,8 +226,7 @@
         "xp": 75,
         "items": ["mining_tool_basic", "township_ration_pack"],
         "reputation": {
-          "psyche_township": 10,
-          "gus": 15
+          "psyche_township": 10
         }
       },
       "failure_penalties": {},
@@ -317,14 +312,12 @@
         "xp": 150,
         "items": ["encryption_device", "press_pass"],
         "reputation": {
-          "cv": 20,
           "pallas": 10,
           "earth": -15
         }
       },
       "failure_penalties": {
         "reputation": {
-          "cv": -10,
           "earth": -25
         }
       },
@@ -423,7 +416,6 @@
         "xp": 500,
         "items": ["robot_override_module", "volger_authorization"],
         "reputation": {
-          "stella_vega": 25,
           "pallas": 20,
           "earth": -30,
           "mars": -20
@@ -431,7 +423,6 @@
       },
       "failure_penalties": {
         "reputation": {
-          "stella_vega": -20,
           "pallas": -30
         }
       },
@@ -540,14 +531,11 @@
         "xp": 100,
         "items": ["rusty_rocket_tab_card", "ceres_contact_list"],
         "reputation": {
-          "ruby": 20,
-          "zack": 25,
           "mars": -10
         }
       },
       "failure_penalties": {
         "reputation": {
-          "ruby": -15
         }
       },
       "prerequisites": [],

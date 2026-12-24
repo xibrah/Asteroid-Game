@@ -9,6 +9,9 @@ import math
 import os
 import pygame
 
+import art
+import factions
+
 # ---- Things to tune ----
 START_BATTERY = 40         # Percent, when you wake.
 TILES_PER_PERCENT = 6      # How far you can walk on 1% of battery.
@@ -17,6 +20,7 @@ LOW_BATTERY = 15           # Percent. The warning stays up from here down.
 
 DIG_BATTERY = 1            # Percent used each time you dig.
 DIG_ORE = 2                # Ore you get each time you dig.
+TOOL_ORE = 1               # And this much more with the Basic Mining Tool.
 VEIN_REST = 20             # Seconds before the same vein can be dug again.
 
 TOW_FEE = 25               # Credits you owe if you go dark and have to be carried.
@@ -53,7 +57,6 @@ REACH = TILE * 1.5                           # How close you must be to use some
 SHIP_POWER = ("ship_cabin", "ship_eva")      # Walking here is free.
 FIXED_COLOR = (60, 130, 90)
 RESTING_COLOR = (60, 55, 50)
-CARGO_LIMIT = 100
 
 
 class Awakening:
@@ -110,7 +113,7 @@ class Awakening:
         for tile in list(self.resting):
             self.resting[tile] -= dt
             if self.resting[tile] <= 0:
-                tile.image.fill(tile.color)
+                art.paint(self.game.current_level, tile, tile.usual_look, tile.color)
                 del self.resting[tile]
 
         spot = self.game.player.rect.center
@@ -132,11 +135,14 @@ class Awakening:
         self.battery = min(100, self.battery + dt / CHARGER_SECONDS)
 
     def fly(self, dt):
-        """Called every frame while flying. Costs the same as standing still, until you have a charger."""
-        if self.has_charger():
+        """Called every frame while flying. Costs the same as standing still, until you have a charger.
+        In the Sun's heat it drains faster, charger or not."""
+        space = self.game.space_travel
+        hot = space.sun.battery_times(space.ship_pos)
+        if self.has_charger() and hot == 1:
             self.trickle(dt)
             return
-        self.battery -= dt / IDLE_SECONDS
+        self.battery -= dt / IDLE_SECONDS * hot
         if self.battery <= 0:
             self.go_dark_flying()
 
@@ -147,19 +153,35 @@ class Awakening:
         nearest = min(places, key=lambda place: math.dist(nav.space_position(place), self.game.space_travel.ship_pos))
         port = nav.landing_place(nearest)
         fee = TOW_FEE * SPACE_RESCUE_MULTIPLIER
-        self.game.player.credits -= fee
+        owed = factions.bill(self.game.player, fee)
         self.battery = TOW_BATTERY
         self.game.docked_location = port
         self.game.enter_ship_cabin()
         name = port.replace("_", " ").title()
         self.story = [line.format(fee=fee, place=name) for line in self.words["dark_flying"]]
+        self.owe(owed)
+
+    def shot_down(self, burned=False):
+        """Your hull is gone, shot away or burned by the Sun. The same tug as running out of power, and the
+        same bill; they patch the hull."""
+        import space_npcs
+        import sun
+        ship = self.game.space_travel.ship
+        battery = self.battery
+        self.go_dark_flying()
+        self.battery = max(battery, TOW_BATTERY)
+        ship.hull_strength = ship.max_hull
+        lines = sun.load()["words"]["burned"] if burned else space_npcs.load()["words"]["shot_down"]
+        fee = TOW_FEE * SPACE_RESCUE_MULTIPLIER
+        name = self.game.docked_location.replace("_", " ").title()
+        self.story = [line.format(fee=fee, place=name) for line in lines] + self.story[len(self.words["dark_flying"]):]
 
     def go_dark(self):
         """Out of power. Somebody carries you to a charger, and sends you the bill."""
         if self.place() == "crash_site" and not self.ship_flies():
             # A miner has now seen a robot beside a broken ship. The insurance man will ask.
             self.game.dialogue_manager.game_flags["miner_saw_wreck"] = True
-        self.game.player.credits -= TOW_FEE
+        owed = factions.bill(self.game.player, TOW_FEE)
         self.battery = TOW_BATTERY
         if self.ship_flies():
             self.game.load_location("ship_cabin")
@@ -168,6 +190,12 @@ class Awakening:
             self.game.load_location("psyche_township")
             self.game.docked_location = "psyche_township"
             self.story = [line.format(fee=TOW_FEE) for line in self.words["dark_township"]]
+        self.owe(owed)
+
+    def owe(self, owed):
+        """After the bill: say so if the Mars bank had to pay some of it."""
+        if owed:
+            self.story.append(self.game.factions.bank_words["owed"].format(owed=owed))
 
     def arrive(self):
         """Called whenever a new map has loaded."""
@@ -175,8 +203,9 @@ class Awakening:
         self.resting = {}
         for tile in self.game.current_level["objects"]:
             tile.color = tuple(tile.image.get_at((0, 0)))[:3]
+            tile.usual_look = getattr(tile, "look", None)
             if self.place() == "crash_site" and BROKEN.get(tile.tile_type) in self.fixed:
-                tile.image.fill(FIXED_COLOR)
+                art.paint(self.game.current_level, tile, BROKEN[tile.tile_type] + "_fixed", FIXED_COLOR)
         self.game.homestead.arrive()
 
     # ---- Using things with E ----
@@ -198,9 +227,11 @@ class Awakening:
         """What pressing E would do here."""
         tile = self.nearest()
         if not tile:
-            return self.game.homestead.prompt()
+            return self.game.homestead.prompt() or self.game.home.prompt() or self.game.residents.prompt() or \
+                self.game.closed_ways.prompt()
         if tile.tile_type == CHARGER:
-            return f"Press E to charge ({self.price():g} cr per 1%)"
+            bank = self.game.factions.bank_prompt()
+            return f"Press E to charge ({self.price():g} cr per 1%)" + (f". {bank}" if bank else "")
         if tile.tile_type in VEINS:
             return "" if tile in self.resting else f"Press E to dig {VEINS[tile.tile_type]}"
         part = BROKEN[tile.tile_type]
@@ -212,7 +243,7 @@ class Awakening:
         """E was pressed. Returns True if there was something here to use."""
         tile = self.nearest()
         if not tile:
-            return self.game.homestead.use()
+            return self.game.homestead.use() or self.game.home.use()
         if tile.tile_type == CHARGER:
             self.charge()
         elif tile.tile_type in VEINS:
@@ -242,15 +273,16 @@ class Awakening:
     def dig(self, vein):
         if vein in self.resting:
             return
-        if sum(self.ore().values()) + DIG_ORE > CARGO_LIMIT:
+        amount = DIG_ORE + (TOOL_ORE if self.game.player.inventory.has_item("mining_tool_basic") else 0)
+        if sum(self.ore().values()) + amount > self.game.cargo_limit:
             self.say("You can't carry any more.")
             return
         kind = VEINS[vein.tile_type]
-        self.ore()[kind] = self.ore().get(kind, 0) + DIG_ORE
+        self.ore()[kind] = self.ore().get(kind, 0) + amount
         self.battery -= DIG_BATTERY
         self.resting[vein] = VEIN_REST
-        vein.image.fill(RESTING_COLOR)
-        self.say(f"+{DIG_ORE} {kind} ({self.ore()[kind]} carried)")
+        art.paint(self.game.current_level, vein, "vein_empty", RESTING_COLOR)
+        self.say(f"+{amount} {kind} ({self.ore()[kind]} carried)")
 
     def needs(self, part):
         if REPAIRS[part] is None:
@@ -280,7 +312,7 @@ class Awakening:
                 del self.ore()[kind]
 
         self.fixed.append(part)
-        tile.image.fill(FIXED_COLOR)
+        art.paint(self.game.current_level, tile, part + "_fixed", FIXED_COLOR)
         self.story = list(self.words["fixed_" + part])
         if self.ship_flies():
             self.story += self.words["ship_flies"]
@@ -297,7 +329,7 @@ class Awakening:
         """The meter. Walking around and flying the ship both use it."""
         font = pygame.font.Font(None, 24)
         color = (90, 220, 120) if self.battery > 30 else (240, 200, 60) if self.battery > LOW_BATTERY else (240, 80, 70)
-        screen.blit(font.render(f"Battery: {math.ceil(self.battery)}%", True, color), (x, y))
+        art.text_on_strip(screen, font.render(f"Battery: {math.ceil(self.battery)}%", True, color), (x, y))
         pygame.draw.rect(screen, (40, 40, 40), (x + 120, y, 104, 16))
         pygame.draw.rect(screen, color, (x + 122, y + 2, int(self.battery), 12))
 

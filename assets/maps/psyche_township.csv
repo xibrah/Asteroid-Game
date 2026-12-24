@@ -1,68 +1,115 @@
-# Psyche Township Map
+# Psyche Township Map: the Crevice
+# 82 rows: the upper Crevice climbs in terraces and switchbacks to the forked end at the top (rows 0-39),
+# and the town is below it (rows 40-81). Shaft 3's headgear at the very top is the lift to the shipyard;
+# the lift's lower stop is at the top right of the town. Sarah's expanded farm is in the left fork.
+# A long crack in the metal of Psyche. Homes are carved into the boulders that fell down it, under artificial
+# suns and string lights. Most of what you see is drawn by props: psyche_township_props.json places the boulder
+# homes, shaft 3's headgear (the lift up to the shipyard), City Hall, Leo's townhouse, the park's trees and the
+# memorial, the feast tables, the still, the sound system, the mine's derrick, the broken cart, the bridges, the machine depths at the bottom (the great machine, boilers, cogs, pipes), the brothel's front, Marvin's empty house at the top, claim stakes on other side plots, and
+# Stella's half-carved plot across the chasm. Each prop's footprint says which of its tiles block.
 # Legend:
-# W = Wall
-# F = Floor
+# W = Rock (the crevice walls, and the bulk of boulders behind their pictures)
+# ~ = The chasm: you see the far wall of the Crevice through it, and you can't walk there (the bridge crosses it)
+# F = Metal walkway (the main street, the mine walkway)
 # Z = Charging station
-# D = Door
-# T = Table
-# C = Chair
-# B = Bed
-# S = Storage
-# E = Exit (to another area)
-# K = Rock you can carve into a home (homestead.py)
-# L = Rock where the home's door goes
+# S = Crates and ore carts
+# M = Machinery (pumps, consoles)
+# G = A bed of pale plants
+# X = A lamp post with string lights
+# C = A bench
+# E = Exit: the lift up to the shipyard (very top, and its lower stop by Stella), the old way out (bottom of the town)
+# A = Entrance to a building (locations.json says which)
+# K = Rock you can carve into a home (homestead.py): your plot, cut into the west wall of the fourth terrace
+# L = Rock where the home's door goes (it faces east, onto the terrace)
 # O = The home's power meter
 # @ = Player starting position
 # 1-9 = NPC positions (see bottom for references)
 
 WWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWW
-WS  FF            FFF     WWWFFFFFEW
-WS  FF            FFF     WWWFFFFFEW
-WSS FF    TTTT    FFF     WWWWDDWWWW
-WSS FF    CCCC    FFF     FFFFFFFF1W
-WSS FFFFF       FFFFFFFFFFFFFFFFFFFW
-WWWWWDDWW       WWWWWWWFFFTTTFFFTTFW
-WWFFFFFFF       FFFFFF2FFFCCCFFFCCFW
-WWFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFW
-WWWWWDDWWWWWFFFFFFFFFFFFFFFFFFFFFFFW
-W     FFF     Z  FFFWWWWWWDDWWWWWWWW
-W     FFF   @    FFFW    3FFF     W
-W     FFF        FFFW     FFF     W
-WWWWWDDWWWWWWWWWDDWWW     FFF     W
-WFFFFF       FFFFFF4W     FFF     W
-WFFFFF TTTT  FFFFFFFW     FFF     W
-WFFFFF CCCC  FFFFFFFW     FFF     W
-WFFFFF       FFFFFFFW     FFF     W
-WFFFFF TTTT  FFFFFFFW     FFF     W
-WFFFFF CCCC  FFFFFFFD     FFF     W
-WFFFFF       FFFFFFFD     FFF     W
-WWWWWDDWWWWWWWWWWWWWW     FFF     W
-W5    FFF     6FFFFFWWWWWWDDWWWWWWW
-W     FFF      FFFFFW     FFF     W
-W     FFF      FFFFFW     FFF     W
-W     FFF      FFFFFW     FFF     W
-W     FFF      FFFFEW     FFF     W
-W     FFF      FFFFEW     FFF7    W
-WWWWWWWWLLWWWWWWWWWWWWWWWWWWWWWWWWWW
-WWWWWWKKKKKKWWWWWWWWWWWWWWWWWWWWWWWW
-WWWWWWKKKKKKWWWWWWWWWWWWWWWWWWWWWWWW
-WWWWWWKKKKKKWWWWWWWWWWWWWWWWWWWWWWWW
-WWWWWWKKKKKKWWWWWWWWWWWWWWWWWWWWWWWW
-WWWWWWWWOWWWWWWWWWWWWWWWWWWWWWWWWWWW
-WWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWW
-WWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWW
-WWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWW
-WWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWW
-WWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWW
-WWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWW
-WWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWW
+W WWWWW     WWWWWWWWWWW            W
+W WWWWW     WWWWWWWWWWW            W
+W           WWWWWWWWWWW            W
+W           WWWWWWWWWWW     EE     W
+W           WWWWWWWWWWW            W
+WW  WWWWWWWWWWWWW~~~~WWWWWWWWWW  WWW
+W                 ~~~~             W
+WW                ~~~~             W
+WW                ~~~~       X     W
+W                ~~~~              W
+W                ~~~~   C          W
+WWWWWWWWWW  WWWWW~~~~WW  WWWWWWWWWWW
+W                ~~~~              W
+W                ~~~~             WW
+W       X       ~~~~              WW
+W               ~~~~               W
+W    C          ~~~~               W
+WW  WWWWWWWWWWW~~~~WWWWWWWWWWWW  WWW
+W              ~~~~                W
+WW             ~~~~                W
+WW             ~~~~          C     W
+W             ~~~~                 W
+WWWWWW        ~~~~             X   W
+WKKKKWWWWW  WW~~~~WWWWW  WWWWWWWWWWW
+WKKKKW        ~~~~                 W
+WKKKKL         ~~~~                W
+WKKKKL  X      ~~~~               WW
+WKKKKW         ~~~~               WW
+WKKKKO         ~~~~                W
+WWWWWW  WWWWWWWW~~~~WWWWWWWWWWW  WWW
+W               ~~~~               W
+WW              ~~~~               W
+W               ~~~~               W
+W                ~~~~              W
+W                ~~~~              W
+WWWWWWWWWW  WWWWW~~~~WW  WWWWWWWWWWW
+W                ~~~~              W
+W                 ~~~~            WW
+W        X        ~~~~    X        W
+WWWWWWW         WWWWWW    WWWWWWWWWW
+W WWWW           WWWW      WW     EW
+W WWWW           WWWW      WWWW   EW
+W                                  W
+W                                 1W
+W                                  W
+W                                  W
+WFFFFFFFFFFFFFFFFFFFFF2FFFFFFFFFFFFW
+WFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFW
+WFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFW
+WWWWWWWWW     Z   XWWWWWWWWWW    WWW
+W     M W   @      W     3      GWWW
+W GGGGG X                        XWW
+W                                WWW
+W GGGGG  X                        AW
+W             ~~~~      C         AW
+W GGGGM      ~~~~~ X        C    WWW
+W            ~~~~~~              WWW
+WSS           ~~~~                AW
+WWW          ~~~~~~    GGGGGGG    AW
+WWWWWWWWWWWWWW~~~~~  WWWW  WWW   WWW
+WSS         M~~~~~~       X    MSWWW
+W S  M   W    ~~~~     WWWWWWWWWWWWW
+W  S   S        M   W  WWWWWWWWWWWWW
+AFFFFFFFF        WW W  WWWWWWWWWWWWW
+AFFFFFFFF           W     WWWWWWWWWW
+WW                 EW  S           W
+WWWW               EW        7     W
+WWWWWFFFFFWWWWWWWWWWWWWWFFFFWWWWWWWW
+WWFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFWW
+WWFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFWW
+WFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFW
+WFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFW
+WFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFW
+WFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFW
+WFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFW
+WFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFW
+WFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFW
+WFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFW
+WFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFW
+WWWFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFWWW
 WWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWW
 
 # NPC Reference:
-# 1 = Stella Vega (Governor's Office)
+# 1 = Stella Vega (at the foot of the lift to her shipyard)
 # 2 = Robot #27 (Guards Stella)
-# 3 = Gus (Mayor's Office)
-# 4 = Township Merchant
-# 5 = Mining Coordinator
-# 6 = Bartender
-# 7 = Leo (Robotics Shop)
+# 3 = Gus (on the steps of City Hall)
+# 7 = Leo (outside his townhouse)

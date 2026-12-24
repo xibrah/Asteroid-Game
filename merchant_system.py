@@ -1,6 +1,14 @@
 ﻿import pygame
 import math
 from awakening import CHARGER_PRICE, NAV_CORE_PRICE
+from space_travel import BASE_WEAPON_DAMAGE
+
+# ---- Things to tune ----
+# What each level adds to the ship you start with, so level 1 is already better than nothing.
+WEAPON_DAMAGE_STEP = 15    # 30 to start, then 45/60/75.
+ENGINE_STEP = 0.5          # Thrust and top speed: +50%/+100%/+150%.
+SHIELD_STEP = 25           # 25/50/75 shield.
+CARGO_STEP = 100           # 100 to start, then 200/300/400.
 
 # Add this to GameState
 # GameState.MERCHANT = 11 
@@ -30,8 +38,8 @@ class ShipUpgrade:
         next_level = current_level + 1
         return f"Level {next_level}/{self.max_level}"
     
-    def apply_upgrade(self, game, current_level):
-        """Apply the effects of this upgrade to the game"""
+    def apply_upgrade(self, game, level):
+        """Make the ship match this level. 0 means nothing bought yet."""
         # Override in subclasses
         pass
 
@@ -51,22 +59,10 @@ class WeaponUpgrade(ShipUpgrade):
             return f"MAX LEVEL REACHED ({current_level}/{self.max_level})"
         
         next_level = current_level + 1
-        damage_increase = 30 + (next_level - 1) * 15  # 30/45/60 damage
-        
-        return f"Level {next_level}/{self.max_level} - Damage: {damage_increase}"
+        return f"Level {next_level}/{self.max_level} - Damage: {BASE_WEAPON_DAMAGE + WEAPON_DAMAGE_STEP * next_level}"
     
-    def apply_upgrade(self, game, current_level):
-        """Apply weapon upgrade effects"""
-        if not hasattr(game, 'space_travel') or not game.space_travel:
-            return False
-        
-        next_level = current_level + 1
-        
-        # Update damage in space travel system
-        # You'll need to add this attribute to your space travel class
-        game.space_travel.weapon_damage = 30 + (next_level - 1) * 15
-        
-        return True
+    def apply_upgrade(self, game, level):
+        game.space_travel.weapon_damage = BASE_WEAPON_DAMAGE + WEAPON_DAMAGE_STEP * level
 
 class EngineUpgrade(ShipUpgrade):
     """Upgrade for ship's engines"""
@@ -84,28 +80,13 @@ class EngineUpgrade(ShipUpgrade):
             return f"MAX LEVEL REACHED ({current_level}/{self.max_level})"
         
         next_level = current_level + 1
-        speed_increase = 1.0 + (next_level - 1) * 0.5  # 50% increases
-        
-        return f"Level {next_level}/{self.max_level} - Speed: +{int(speed_increase*100-100)}%"
+        return f"Level {next_level}/{self.max_level} - Speed: +{int(ENGINE_STEP * next_level * 100)}%"
     
-    def apply_upgrade(self, game, current_level):
-        """Apply engine upgrade effects"""
-        if not hasattr(game, 'space_travel') or not game.space_travel:
-            return False
-        
-        next_level = current_level + 1
-        
-        # Calculate speed multiplier
-        speed_multiplier = 1.0 + (next_level - 1) * 0.5
-        
-        # Apply to space travel
-        base_thrust = 0.1  # Base thrust value
-        base_max_speed = 5.0  # Base max speed
-        
-        game.space_travel.thrust_power = base_thrust * speed_multiplier
-        game.space_travel.max_speed = base_max_speed * speed_multiplier
-        
-        return True
+    def apply_upgrade(self, game, level):
+        space = game.space_travel
+        multiplier = 1 + ENGINE_STEP * level
+        space.thrust_power = space.ship.thrust_power * multiplier
+        space.max_speed = space.ship.max_speed * multiplier
 
 class ShieldUpgrade(ShipUpgrade):
     """Upgrade for ship's shields"""
@@ -123,26 +104,14 @@ class ShieldUpgrade(ShipUpgrade):
             return f"MAX LEVEL REACHED ({current_level}/{self.max_level})"
         
         next_level = current_level + 1
-        shield_value = 25 * next_level  # 25/50/75 shield
+        shield_value = SHIELD_STEP * next_level
         
         return f"Level {next_level}/{self.max_level} - Shield: {shield_value}"
     
-    def apply_upgrade(self, game, current_level):
-        """Apply shield upgrade effects"""
-        if not hasattr(game, 'space_travel') or not game.space_travel:
-            return False
-        
-        next_level = current_level + 1
-        
-        # Set shield value
-        shield_value = 25 * next_level
-        
-        # Apply to ship
-        if hasattr(game.space_travel, 'ship'):
-            game.space_travel.ship.shield_strength = shield_value
-            game.space_travel.ship.max_shield_strength = shield_value
-        
-        return True
+    def apply_upgrade(self, game, level):
+        if level:     # Without one, the ship keeps its own small shield
+            game.space_travel.ship.shield_strength = SHIELD_STEP * level
+            game.space_travel.ship.max_shield_strength = SHIELD_STEP * level
 
 class CargoUpgrade(ShipUpgrade):
     """Upgrade for ship's cargo capacity"""
@@ -160,28 +129,18 @@ class CargoUpgrade(ShipUpgrade):
             return f"MAX LEVEL REACHED ({current_level}/{self.max_level})"
         
         next_level = current_level + 1
-        cargo_increase = 100 * next_level  # 100/200/300 capacity
-        
-        return f"Level {next_level}/{self.max_level} - Capacity: {cargo_increase}"
+        return f"Level {next_level}/{self.max_level} - Capacity: +{CARGO_STEP * next_level}"
     
-    def apply_upgrade(self, game, current_level):
-        """Apply cargo upgrade effects"""
-        next_level = current_level + 1
-        
-        # Set cargo capacity
-        cargo_capacity = 100 * next_level
-        
-        # Store in game state
-        game.cargo_capacity = cargo_capacity
-        
-        return True
+    def apply_upgrade(self, game, level):
+        ship = game.space_travel.ship
+        ship.cargo_capacity = ship.base_cargo_capacity + CARGO_STEP * level
 
 class NavigationCore(ShipUpgrade):
     """The one part of the wreck you can't make yourself. Only sold until you have it."""
     def __init__(self):
         super().__init__("nav_core", "Navigation Core", "No ship finds its way without one", NAV_CORE_PRICE, 1)
 
-    def apply_upgrade(self, game, current_level):
+    def apply_upgrade(self, game, level):
         game.awakening.has_nav_core = True
         return True
 
@@ -213,7 +172,10 @@ class MerchantSystem:
         ]
         
         # Menu state
-        self.selected_tab = "upgrades"  # "upgrades" or "resources"
+        self.keeper = None              # Who you're trading with
+        self.tabs = ["upgrades", "resources"]     # The pages they have: "goods", "furniture", "upgrades", "resources"
+        self.message = ""               # What happened when you bought something
+        self.selected_tab = "upgrades"
         self.selected_index = 0
         self.scroll_offset = 0
         self.max_visible_items = 6
@@ -245,6 +207,11 @@ class MerchantSystem:
             # Add other locations as needed
         }
     
+    def open(self, keeper):
+        """Start trading with this person, on the first page of their shop."""
+        self.keeper, self.tabs, self.message = keeper, keeper.shop_tabs, ""
+        self.selected_tab, self.selected_index, self.scroll_offset = self.tabs[0], 0, 0
+
     def get_resource_price(self, resource_id, location_id="psyche_township"):
         """Get the price for a resource at a specific location"""
         # Get base value from resource registry
@@ -338,7 +305,7 @@ class MerchantSystem:
         game.ship_upgrades[upgrade_id] = current_level + 1
         
         # Apply upgrade effects
-        upgrade.apply_upgrade(game, current_level)
+        upgrade.apply_upgrade(game, current_level + 1)
         
         return True
     
@@ -355,6 +322,8 @@ class MerchantSystem:
             
                 # Add credits to player
                 game.player.credits += total_price
+                if self.keeper:
+                    game.factions.award(f"sell:{self.keeper.id}")
             
                 # Remove resource
                 resources[resource_id] -= amount
@@ -405,10 +374,8 @@ class MerchantSystem:
             
             # Tab switching
             if event.key == pygame.K_TAB:
-                if self.selected_tab == "upgrades":
-                    self.selected_tab = "resources"
-                else:
-                    self.selected_tab = "upgrades"
+                self.selected_tab = self.tabs[(self.tabs.index(self.selected_tab) + 1) % len(self.tabs)]
+                self.message = ""
                 self.selected_index = 0
                 self.scroll_offset = 0
             
@@ -449,6 +416,10 @@ class MerchantSystem:
     
     def get_visible_items(self, game):
         """Get list of items to display based on selected tab"""
+        if self.selected_tab == "goods":
+            return game.shops.goods(self.keeper)
+        if self.selected_tab == "furniture":
+            return game.home.catalogue()
         if self.selected_tab == "upgrades":
             return self.get_upgrades(game)
         else:  # "resources"
@@ -480,6 +451,14 @@ class MerchantSystem:
         if 0 <= self.selected_index < len(visible_items):
             selected_item = visible_items[self.selected_index]
         
+            if self.selected_tab == "goods":
+                self.message = game.shops.buy(self.keeper, selected_item)
+                return True
+
+            if self.selected_tab == "furniture":
+                self.message = game.home.buy(self.keeper, selected_item)
+                return True
+
             if self.selected_tab == "upgrades":
                 # Purchase upgrade
                 if not selected_item["max_level"] and selected_item["can_afford"]:
@@ -539,7 +518,7 @@ class MerchantSystem:
         merchant_name = "Psyche Trading Post"
         if game.current_level and "name" in game.current_level:
             location = game.current_level["name"].replace("_", " ").title()
-            merchant_name = f"{location} Trading Post"
+            merchant_name = (self.keeper and self.keeper.shop_name) or f"{location} Trading Post"
         
         title = self.font_large.render(merchant_name, True, (255, 255, 255))
         screen.blit(title, (panel_rect.centerx - title.get_width() // 2, panel_rect.y + 20))
@@ -550,28 +529,21 @@ class MerchantSystem:
         
         # Draw tabs
         tab_y = panel_rect.y + 60
-        tab_width = panel_width // 2 - 10
-        
-        # Upgrades tab
-        upgrades_tab_rect = pygame.Rect(panel_rect.x + 10, tab_y, tab_width, 40)
-        pygame.draw.rect(screen, (70, 70, 100) if self.selected_tab == "upgrades" else (30, 30, 50), upgrades_tab_rect)
-        pygame.draw.rect(screen, (200, 200, 200), upgrades_tab_rect, 2)
-        
-        upgrades_text = self.font.render("1. Ship Upgrades", True, (255, 255, 255))
-        screen.blit(upgrades_text, (upgrades_tab_rect.centerx - upgrades_text.get_width() // 2, tab_y + 10))
-        
-        # Resources tab
-        resources_tab_rect = pygame.Rect(panel_rect.x + panel_width // 2 + 5, tab_y, tab_width, 40)
-        pygame.draw.rect(screen, (70, 70, 100) if self.selected_tab == "resources" else (30, 30, 50), resources_tab_rect)
-        pygame.draw.rect(screen, (200, 200, 200), resources_tab_rect, 2)
-        
-        resources_text = self.font.render("2. Sell Resources", True, (255, 255, 255))
-        screen.blit(resources_text, (resources_tab_rect.centerx - resources_text.get_width() // 2, tab_y + 10))
+        tab_width = (panel_width - 10) // len(self.tabs) - 10
+        names = {"goods": "Buy", "furniture": "Furniture", "upgrades": "Ship Upgrades", "resources": "Sell Resources"}
+        for i, tab in enumerate(self.tabs):
+            tab_rect = pygame.Rect(panel_rect.x + 10 + i * (tab_width + 10), tab_y, tab_width, 40)
+            pygame.draw.rect(screen, (70, 70, 100) if tab == self.selected_tab else (30, 30, 50), tab_rect)
+            pygame.draw.rect(screen, (200, 200, 200), tab_rect, 2)
+            tab_text = self.font.render(names[tab], True, (255, 255, 255))
+            screen.blit(tab_text, (tab_rect.centerx - tab_text.get_width() // 2, tab_y + 10))
         
         # Draw content based on selected tab
         content_rect = pygame.Rect(panel_rect.x + 20, tab_y + 50, panel_width - 40, panel_height - 120)
         
-        if self.selected_tab == "upgrades":
+        if self.selected_tab in ("goods", "furniture"):
+            self.draw_goods_tab(screen, game, content_rect)
+        elif self.selected_tab == "upgrades":
             self.draw_upgrades_tab(screen, game, content_rect)
         else:  # "resources"
             self.draw_resources_tab(screen, game, content_rect)
@@ -583,6 +555,29 @@ class MerchantSystem:
         )
         screen.blit(controls, (panel_rect.centerx - controls.get_width() // 2, panel_rect.bottom - 30))
     
+    def draw_goods_tab(self, screen, game, content_rect):
+        """Things to buy, each with a short note under its name"""
+        rows, fits = self.get_visible_items(game), 8
+        top = max(0, self.selected_index - fits + 1)
+        for x, more, up in ((content_rect.x - 8, top > 0, -1), (content_rect.x - 8, top + fits < len(rows), 1)):
+            if more:     # A small arrow: there are more this way
+                y = content_rect.y + (20 if up < 0 else fits * 50 - 15)
+                pygame.draw.polygon(screen, (255, 220, 130), [(x - 5, y), (x + 5, y), (x, y + 7 * up)])
+        for i, row in enumerate(rows[top:top + fits]):
+            row_y = content_rect.y + 10 + i * 50
+            if top + i == self.selected_index:
+                pygame.draw.rect(screen, (70, 70, 100), (content_rect.x, row_y - 5, content_rect.width, 48))
+            screen.blit(self.font.render(row["name"], True, (255, 255, 255)), (content_rect.x + 10, row_y))
+            screen.blit(self.font_small.render(row["note"], True, (200, 200, 200)), (content_rect.x + 10, row_y + 25))
+            if row["owned"]:
+                price_text = self.font.render("You have one", True, (150, 150, 150))
+            else:
+                price_text = self.font.render(f"{row['price']} credits", True,
+                                              (0, 255, 0) if row["can_afford"] else (255, 0, 0))
+            screen.blit(price_text, (content_rect.right - price_text.get_width() - 10, row_y + 10))
+        message = self.font.render(self.message, True, (255, 220, 130))
+        screen.blit(message, (content_rect.centerx - message.get_width() // 2, content_rect.bottom - 42))
+
     def draw_upgrades_tab(self, screen, game, content_rect):
         """Draw the upgrades tab content"""
         upgrades = self.get_upgrades(game)

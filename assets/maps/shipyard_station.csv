@@ -1,51 +1,58 @@
 # Psyche Shipyard Station Map
+# Up on the surface, a barnacle of a station: dry docks where the patrol yachts are built, the command center, The station sits under open sky; the dry dock is an open pit.
+# a conservatory plaza with arches, a fountain and a street cafe, the Plaza Hotel, the technician lounge,
+# the refinery and the reactor, and the bucket lift down to the township.
 # Legend:
-# W = Wall/Bulkhead
+# ~ = Open sky (shows the starfield backdrop; solid). The dry dock has no roof.
+# W = Wall/Bulkhead (and the plaza's columns)
 # F = Floor
 # Z = Charging station
-# D = Door/Airlock
-# T = Table
-# C = Chair
+# D = Door (two side by side)
+# T = Table   C = Chair   Y = Bed   B = Counter
 # M = Machinery/Equipment
 # S = Storage
 # V = Viewport/Window
-# H = Hangar/Drydock
-# E = Exit (to another area)
+# (H, the hangar floor, is now F: the dry dock floor under open sky)
+# G = The fountain
+# X = Palms in planters
+# E = Exit: the bucket lift down to the township
 # @ = Player starting position
 # 1-9 = NPC positions (see bottom for references)
-
-WWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWW
-WHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHW
-WHHHHHHHHHHHHHMMMMMMHHHHHHHHHHHHHHHW
-WHHHHHHHHHHHHMM    MMHHHHHHHHHHHHHW
-WHHHHHHHHHHHMM      MMHHHHHHHHHHHHW
-WMMMMMMMDDMMM  MMMM  MMMDDMMMMMMMMW
-WM     M     MM    MM     D       W
-WM     M                  D       W
-WM  MMMM                  MMMMM   W
-WM  M                         M   W
-WM  M         Z  @            M   W
-WM  M                         M   W
-WM  M                   3     M   W
-WM  MMMMMMM             MMMMMMM   W
-WM        M             M         W
-WM        M             M         W
-WMMMDDMMMMM             MMMMMMDDMMW
-WM                               MW
-WM                               MW
-WM           1  2                MW
-WM  MMMMMM                 MMMM  MW
-WM  M    M                 M  M  MW
-WM  MMMDDM                 M  M  MW
-WM  M    M                 M  M  MW
-WM  MMMMMM                 MMMM  MW
-WM                               MW
-WMVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVMW
-WWWWWWWWWWWWWWWWWWWWEEWWWWWWWWWWWWWW
-
 # NPC Reference:
 # 1 = Stella Vega (Station Commander)
 # 2 = Robot #27 (Stella's guard)
 # 3 = Asul (Operations Manager)
 # 4 = Jeremy (If present in story)
 # 5 = Earth Military Representative
+~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+~~~~~~~~~~~~~~~~~~~~~~WWWWWWWWWWWWWW
+~~~~~~~~~~~~~~~~~~~~~~WVVVVVVVVVVVVW
+~~~~~~~~~~~~~~~~~~~~~~W 12         W
+WFFFFFFFFFFFFFFFFFFFFFW MMMM  MMMM W
+WFFFFFFFFFFFFFFFFFFFFFW     CCCC   W
+WMMMMMMMM   MMMMMMMMMMW    TTTT    W
+W     V     V     V   W     CCCC   W
+W                      WWWWWDDWWWWWW
+W   FFFFFFFFFFFFFFFFFFF            W
+W    W   W   W   W   W             W
+W   X     X    X @    X WWWWWWWWWWWW
+W    CTC           CTC  W  3   SS  W
+W      Z    GG          D BBBB     W
+W       X   GG   X      D     WWDDWW
+W    CTC           CTC  W     WY Y W
+W         X    X        W C C W    W
+W   X                 X W     W   SW
+W    W   W   W   W   W  WWWWWWWWWWWW
+W                       WWWWWWWWWWWW
+WWWWDDWWWWWWWW   WWWWWWWWWWWWWWWWWWW
+W SSSS   W                         W
+W BBBB   W MMM          5 MMMMMM   W
+W        W MMM   4        M    M   W
+W CTTC   W         W  W   M    M   W
+W        W SS   S  W  W   MMMMMM   W
+W    CTC W        SW  WS           W
+W        W         W  W            W
+WWWWWWWWWWWWWWWWWWWWEEWWWWWWWWWWWWWW

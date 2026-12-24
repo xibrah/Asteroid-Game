@@ -1,48 +1,54 @@
 # The Rusty Rocket Map
+# A rocket that docked at Ceres and never left: engines at the back, the old navigation console turned into
+# the bar, a lounge with a little stage, rooms to rent, and the captain's quarters that only Ruby opens.
 # Legend:
-# W = Wall
-# F = Floor
+# W = Hull
+# D = Door (two side by side)
+# T = Table   C = Chair   Y = Bed
+# B = Bar counter (the ship's navigation console)
+# S = Bottles and stores
+# M = Machinery (engines, consoles)
+# F = The stage
+# X = Lamps
+# P = The captain's locked hatch
+# V = Windows in the nose
+# R = The bouncer robot
 # Z = Charging station
-# D = Door
-# T = Table
-# C = Chair
-# B = Bar counter
-# S = Storage
-# E = Exit (to another area)
+# E = Airlock (to Ceres Port)
 # @ = Player starting position
 # 1-9 = NPC positions (see bottom for references)
 
 WWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWW
-WSSSWW      BBBBB      WWWWWWWWWWWWW
-WSSSWW      B   B      WWBBBBBBBBBWW
-WSSSWW    1 B   B      WWWWWWWWDDWWW
-WWDDWW      BBBBB        WWWWWW   WW
-WF              F        WWWWWW   WW
-WF  TTTT        F  TTTT  WWWWWW   WW
-WF  CCCC        F  CCCC  WWWWWW   WW
-WF              F        WWWW     WW
-WF  TTTT        F  TTTT  WWWW  B  WW
-WF  CCCC        F  CCCC  WWWW  B  WW
-WF              F            B  B  W
-WF  TTTT        F        BBB    B  W
-WF  CCCC        F  @    2Z   BBBBBEW
-WF              F        BBB    B EW
-WF  TTTT        F            B  B  W
-WF  CCCC        F  TTTT  WWWW  B  WW
-WF              F  CCCC  WWWW  B  WW
-WF              F        WWWW     WW
-WF  TTTT        F  TTTT  WWWWWW   WW
-WF  CCCC        F  CCCC  WWWWWW   WW
-WF              F        WWWWWW   WW
-WWWWWWWWWDDWWWWWWWWWWWWWWWWWWWW   WW
-WWWWWWSSSSSSSSSSSSSSSSSSWWWWWWW   WW
-WWWWWWSSSSSSSSSSSSSSSSSSWWWWWWW   WW
-WWWWWWSSSSSSSSSSSSSSSSSSWWWWWWWWWWWW
-WWWWWWSSSSSSSSSSSSSSSSSSWWWWWWWWWWWW
+WWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWW
+WWWWW  SSSSSSSM  WWWWWWW   WWWWWWWWW
+WWWWW     1    3 WWWWWWW   WWWWWWWWW
+WWWWW MBBBBBBBBM WWWWWWW    WWWWWWWW
+WWWWW           X   P   X    WWWWWWW
+WWWWWW                       WWWWWWW
+W    W              X         WWWWWW
+WMMS W  CTTC   CTTCFFFF        WWWWW
+W    W             FFFF         WWWW
+WMM  W               4        V WWWW
+W    W  CTTC   CTTC         C    WWW
+W    D                 C        V WW
+W    D                 T2C  T    V W
+W    W  CTTC                T    V W
+WMM  W                          V WW
+W    WWWWWWW    WWWWWWWWWWW C    WWW
+WMM  WY WY W   WY  WY  WY  W  V WWWW
+W    W  W  W  ZW   W   W   W    WWWW
+W  MMW  W  W   W   W   W   W   WWWWW
+W    W  W CWR  W  CW  CW  CW  WWWWWW
+WWWWWWDDWDDW    WDDWWDDWWDDW WWWWWWW
+WWWWWFFFFFFFFFFFFFFFFFFFFFFFFWWWWWWW
+WWWWWFFFFFFFFFFFFFFFFFFFFFFFWWWWWWWW
+WWWWWWWWWWWWW@FWWWWWWWWWWWWWWWWWWWWW
+WWWWWWWWWWWWWFFWWWWWWWWWWWWWWWWWWWWW
+WWWWWWWWWWWWWEEWWWWWWWWWWWWWWWWWWWWW
 WWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWW
 
 # NPC Reference:
 # 1 = Ruby (The proprietor)
 # 2 = CV (The journalist)
 # 3 = Zack (The barback - if quest is complete)
-# 4 = Lounge Singer
+# 4 = Lounge Singer (Lark)

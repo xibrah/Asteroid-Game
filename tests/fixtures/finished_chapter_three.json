@@ -1,0 +1,181 @@
+{
+  "meta": {
+    "version": "0.1",
+    "timestamp": "2026-12-19T16:26:06.266975",
+    "save_name": "chapter3_review"
+  },
+  "player": {
+    "position": {
+      "x": 512,
+      "y": 579
+    },
+    "health": 100,
+    "max_health": 100,
+    "credits": 1213
+  },
+  "inventory": {
+    "items": []
+  },
+  "resources": {
+    "iron": 25,
+    "copper": 17,
+    "gold": 12
+  },
+  "current_location": {
+    "id": "psyche_township",
+    "docked_location": "psyche_township"
+  },
+  "ship": {
+    "hull_strength": 56,
+    "shield_strength": 5.5,
+    "thrust_power": 0.12100000000000001,
+    "rotation_speed": 3.3000000000000003,
+    "max_speed": 4.95
+  },
+  "game_flags": {
+    "tutorial_completed": false
+  },
+  "navigation": {
+    "clock": 368.2750000000011,
+    "destination": "psyche",
+    "ship_pos": [
+      8551.29376810154,
+      2927.786862607569
+    ]
+  },
+  "awakening": {
+    "battery": 92.67291673623507,
+    "fixed": [
+      "hull",
+      "power",
+      "helm"
+    ],
+    "has_nav_core": true
+  },
+  "homestead": {
+    "claimed": true,
+    "carved": [
+      [
+        8,
+        28
+      ],
+      [
+        9,
+        28
+      ],
+      [
+        6,
+        29
+      ],
+      [
+        7,
+        29
+      ],
+      [
+        8,
+        29
+      ],
+      [
+        9,
+        29
+      ],
+      [
+        10,
+        29
+      ],
+      [
+        11,
+        29
+      ],
+      [
+        6,
+        30
+      ],
+      [
+        7,
+        30
+      ],
+      [
+        9,
+        30
+      ],
+      [
+        8,
+        30
+      ],
+      [
+        10,
+        30
+      ],
+      [
+        9,
+        31
+      ],
+      [
+        11,
+        30
+      ],
+      [
+        10,
+        31
+      ],
+      [
+        11,
+        31
+      ],
+      [
+        11,
+        32
+      ],
+      [
+        10,
+        32
+      ],
+      [
+        9,
+        32
+      ],
+      [
+        8,
+        32
+      ],
+      [
+        8,
+        31
+      ],
+      [
+        7,
+        32
+      ],
+      [
+        7,
+        31
+      ],
+      [
+        6,
+        32
+      ],
+      [
+        6,
+        31
+      ]
+    ],
+    "carving_done": true,
+    "door": true,
+    "powered": true
+  },
+  "story_flags": {
+    "leo_looked": true,
+    "stella_sent_you": true,
+    "cv_took_the_case": true,
+    "ruby_asked": true,
+    "want_home": true,
+    "gus_offered_claim": true,
+    "has_home": true
+  },
+  "visited_locations": [
+    "crash_site",
+    "psyche_township",
+    "rusty_rocket"
+  ]
+}

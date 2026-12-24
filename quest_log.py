@@ -65,6 +65,9 @@ class QuestLog:
             return home.door
         if step == "connect":
             return home.powered
+        if step == "met_neighbours":
+            people = self.game.residents
+            return bool(people.people) and people.met() == len(people.people)
         return self.game.scenes.happened(step)      # The rest are story facts
 
     def progress(self, step):
@@ -84,6 +87,11 @@ class QuestLog:
             return f" ({len(home.carved)} so far)"     # Only the town map knows the total
         if step == "door" and home.carving_done:
             return f" ({min(home.iron(), DOOR_IRON)}/{DOOR_IRON} iron)"
+        if step == "did_job" and self.game.jobs.job:
+            job = self.game.jobs.job
+            return f" ({min(self.game.jobs.have(), job['amount'])}/{job['amount']} {job['ore']})"
+        if step == "met_neighbours" and self.game.residents.people:
+            return f" ({self.game.residents.met()}/{len(self.game.residents.people)})"
         if step == "connect" and home.door:
             return f" ({credits}/{HOOKUP_PRICE} credits)"
         return ""
@@ -96,6 +104,10 @@ class QuestLog:
             return self.game.awakening.has_nav_core
         if quest["id"] == "homestead":
             return self.game.scenes.happened("ruby_asked")
+        if quest["id"] == "settling_in":
+            return self.game.homestead.powered
+        if quest["id"] == "find_zack":
+            return self.game.scenes.happened("heard_about_zack")
         return True
 
     def visible(self):
@@ -116,7 +128,7 @@ class QuestLog:
             if not (ready_to_talk and self.game.scenes.goal()):
                 return self.quests[0]
         for quest in self.visible()[1:]:
-            if not self.finished(quest):
+            if not self.finished(quest) and not quest.get("open"):     # Open ones never ask for attention
                 return quest
         return None
 
@@ -174,7 +186,7 @@ class QuestLog:
         for quest in shown:
             if quest["id"] == self.chosen:
                 return quest
-        return self.current() or shown[-1]
+        return self.current() or next((quest for quest in shown if not self.finished(quest)), shown[-1])
 
     def handle_key(self, key):
         """Up and down choose a quest. Returns True if the key was used."""
@@ -199,7 +211,7 @@ class QuestLog:
                 done = self.step_done(step["id"])
                 if quest.get("surprise") and not done and step is not next_step:
                     continue
-                kind = "done" if done else "now" if step is next_step else "later"
+                kind = "done" if done else "now" if step is next_step or quest.get("open") else "later"
                 label = step["text"] + ("" if done else self.progress(step["id"]))
                 for i, text in enumerate(wrap(label, font, width - 70)):
                     rows.append((quest, text, kind if i == 0 else "more", 30))
@@ -262,6 +274,11 @@ class QuestLog:
         lines.append(("", font, WHITE))
         if self.finished(quest):
             lines.append(("Finished", font, DONE_COLOR))
+        elif quest.get("open"):
+            lines.append(("In any order, whenever you like", font, NOW_COLOR))
+            for step in quest["steps"]:
+                if not self.step_done(step["id"]):
+                    lines += [(text, font, WHITE) for text in wrap("- " + step["text"], font, box.width)]
         else:
             step = self.next_step(quest)
             now = self.game.awakening.goal() if quest is self.current() else step["text"]

@@ -3,6 +3,8 @@ import csv
 import os
 import math
 
+import ship_art
+
 class Ship:
     def __init__(self, layout_file="mvp_ship.csv"):
         self.layout = []
@@ -10,6 +12,8 @@ class Ship:
         self.width = 0
         self.height = 0
         self.tile_size = 16  # Size of each tile in pixels
+        self.style = ship_art.style_of(os.path.join('assets', 'ships', layout_file))     # Whose tile pictures
+        self.frames = None   # The ship turned every 5 degrees, if its pictures are there
         
         # Ship properties calculated from tiles
         self.thrust_power = 0.0
@@ -127,6 +131,9 @@ class Ship:
             self.rotation_speed *= power_bonus
             if self.shield_strength > 0:
                 self.shield_strength *= power_bonus
+
+        self.base_cargo_capacity = self.cargo_capacity     # Before any upgrades
+        self.max_hull = self.hull_strength                  # Patched back to this after a tow
         
         print(f"Ship properties calculated:")
         print(f"  Thrust: {self.thrust_power:.2f}")
@@ -137,7 +144,13 @@ class Ship:
         print(f"  Cargo: {self.cargo_capacity}")
     
     def create_ship_surface(self):
-        """Create the ship surface based on the layout"""
+        """The ship's picture, from its style's tile pictures (see ship_art.py), shaded and turned once.
+        If any picture is missing, it's drawn in plain colours instead."""
+        built = ship_art.build(self.layout, self.style)
+        self.frames = None
+        if built:
+            self.surface, self.frames = built
+            return
         # Create surface with per-pixel alpha
         self.surface = pygame.Surface((self.width * self.tile_size, 
                                        self.height * self.tile_size), 
@@ -155,6 +168,9 @@ class Ship:
     
     def draw(self, screen, center_x, center_y, angle=0):
         """Draw the ship at the specified position and rotation"""
+        if self.frames:
+            ship_art.draw(screen, self.frames, (center_x, center_y), angle)
+            return
         # Create a rotated copy of the ship surface
         rotated_surface = pygame.transform.rotate(self.surface, -angle)
         
@@ -164,9 +180,6 @@ class Ship:
         
         # Draw the rotated ship
         screen.blit(rotated_surface, rotated_rect)
-        
-        # Debugging: Draw center point
-        pygame.draw.circle(screen, (255, 0, 0), (center_x, center_y), 2)
     
     def get_thrust_points(self):
         """Get the positions of thrusters for flame effects"""

@@ -1,0 +1,65 @@
+{
+  "how_this_works": "PLACEHOLDERS, for Max to rewrite. 'opening' and 'sleep' are lists of pages, and \\n starts a new line. 'goods' are the short notes in shops. 'gifts' and 'jobs' are talk: words in {braces} are filled in. 'side_scenes' work like the scenes in chapter_two.json, but can happen in any order: each one waits for the fact in 'after', and is never anybody's goal.",
+  "opening": [
+    "CHAPTER FOUR: SETTLING IN\nOutside your door, the township is going about its day.\nNobody needs you anywhere. See who's around."
+  ],
+  "sleep": [
+    "The room has a bed, which you don't need, and a socket, which you do.\nYou lie down anyway.",
+    "Battery full. Your game is saved as \"inn\"."
+  ],
+  "sleep_not_saved": [
+    "The room has a bed, which you don't need, and a socket, which you do.\nYou lie down anyway.",
+    "Battery full. The game could not be saved."
+  ],
+  "goods": {
+    "township_ration_pack": "Food. No use to you, but people like to be given things",
+    "mining_tool_basic": "Digging on foot gives you 1 more ore each time",
+    "repair_kit": "Good tools, but nothing to use them on yet",
+    "room_standard": "Sleep here: a full battery, and your game is saved",
+    "drink_whiskey": "No use to you, but somebody might like it",
+    "drink_martian_ale": "No use to you, but somebody might like it"
+  },
+  "gifts": {
+    "offer": "I brought you something.",
+    "what": "Oh? What is it?",
+    "never_mind": "Never mind.",
+    "goodbye": "See you around.",
+    "enough_today": "You already gave me something today. Any more and people will talk.",
+    "thanks": "{item}? For me? That's kind of you.",
+    "liked": "{item}! How did you know? That's my favourite."
+  },
+  "jobs": {
+    "first": "You're the one who dug out the south end by hand. I run the shifts here, and I'm always short.",
+    "offer": "I need {amount} {ore} for the smelter. I pay {pay} credits, which is better than you'll get over a counter. Want it?",
+    "accept": "I'll bring it.",
+    "accepted": "Good. {amount} {ore}. No hurry, the smelter never cools down.",
+    "waiting": "{have} of {amount} {ore} so far. Come back when you have the rest.",
+    "ready": "That looks like {amount} {ore} to me. Shall I take it off your hands?",
+    "hand_over": "Here you go.",
+    "done": "{pay} credits, as agreed. Come by tomorrow, there's always more.",
+    "nothing": "That's it for today. Even rock needs a rest. Try me tomorrow.",
+    "goodbye": "See you around."
+  },
+  "side_scenes": [
+    {
+      "who": "Ruby",
+      "after": "has_home",
+      "done": "heard_about_zack",
+      "nodes": {
+        "start": {
+          "text": "Look at you, walking in like somebody with an address. Sit anywhere. I'd send Zack over to say hello, but Zack isn't here.",
+          "answers": [["Who's Zack?", "who"], ["Where is he?", "where"]]
+        },
+        "who": {
+          "text": "My barback. Young, quick, from Mars. Never said why he left, and I never asked. People tell me things when they're ready.",
+          "answers": [["Where is he now?", "where"]]
+        },
+        "where": {
+          "remember": "heard_about_zack",
+          "text": "That's the trouble. He missed his shift, and his bed hasn't been slept in. It may be nothing. If you hear his name out there, I'd like to know.",
+          "answers": [["I'll keep an ear out.", null]]
+        }
+      }
+    }
+  ]
+}

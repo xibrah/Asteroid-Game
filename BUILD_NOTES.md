@@ -1,5 +1,238 @@
 # Build notes
 
+## How to run the tests
+
+In the game's folder:
+
+    python tests/run_all.py
+
+It plays the game without a window, by pressing keys, and takes a few minutes. To run one file:
+`python tests/run_all.py test_upgrades.py`. Nothing extra to install.
+Your saves are safe: the tests save to a temporary folder, and check at the end that `saves/` didn't change.
+
+- `tests/driver.py`: the robot player. Walking, talking, buying, flying.
+- `tests/test_*.py`: one file for each part of the game.
+- `tests/fixtures/`: copies of two old saves, to check that old saves still load.
+
+## 2026-12-21: The Sun
+
+- sun.py: the Sun is drawn in space at the middle of the system map (navigation.SUN times SPACE_SCALE, (6000, 6000)), which never moves while the planets go round it. It's art/space/sun.png stretched to 500 across, with a soft added glow. It isn't a place: you can't dock there. The system map already drew it.
+- Heat (assets/data/space_hazards.json, "sun"): radius 250, heat out to 3 times that (750; Mercury goes round at 900). No harm at the edge of the heat, rising to 25 hull a second at the surface; touching it is 200 a second. The shield takes it first. In the heat the battery drains twice as fast, charger or not. The screen tints warmer the closer you are, and "HULL HEATING" flashes (placeholder).
+- Hull gone in the heat: the same tug and bill as being shot down, with its own words ("burned").
+- Asteroids that drift into the Sun burn up, so none is ever drawn inside it. Faction ships steer round the heat, with 150 to spare (Sun.avoid).
+- tests/test_sun.py.
+
+## 2026-12-21: Faction ships you can fight
+
+- The ships in space are faction NPCs (space_npcs.py). Every number is in assets/data/space_factions.json: points, attitudes, each kind of ship, the fleet and its paths, fights, colours and the placeholder words. (This replaces TRAFFIC in space_travel.py.)
+- Fleet: Earth patrol yachts round Earth, Luna and Ceres; a Martian cutter round Mars; a Rodgers freighter (flies for Mars) between Mars and Ceres with two cutters escorting it; Pallas privateers round Pallas and between Pallas and Ceres; three township miners at Psyche (psyche_miner.csv, township style), mining with a beam.
+- Shooting ships: your shot stops at the first ship or asteroid. A hit costs 2 points with that ship's faction (at most once a second per faction); shooting one down costs 15. Hitting Earth pleases Pallas by 1 (5 for shooting one down); shooting down a privateer pleases Earth by 5. Nothing else in a fight earns points. "Earth -2" floats up where it happened.
+- Attitudes: -10 points or more, neutral: they ignore you unless shot, then fire back (with friends within 700) until you're 900 away. Below -10, wary: they shadow you and hail you. -25 or less, hostile: they attack on sight. Labels over ships are in faction colours, red when they're after you.
+- Miners never fight. Shot, they run and call for help; Mars cutters within 2500 answer.
+- Miners mine real asteroids: each looks within 600 of its work area at Psyche for one no other miner has, flies beside it, keeps up with its drift, beams it and wears it down 8 health a second until it's gone (AsteroidField.mine: no ore is left floating for you). With none about, it waits at its work area. (Before, they only hovered at fixed spots and drew a beam at any rock within 300, which did nothing.)
+- Pallas privateers mine too (a miners' union): between fights they mine asteroids within 500 of themselves and 700 of their route, beaming from the nose, at 6 health a second. An enemy within sensor range (an Earth yacht, a freighter, or you if Pallas is hostile) and they drop the rock to fight. Fight first, then mine, then patrol. Nobody, township or Pallas, ever takes a rock somebody else has claimed.
+- Cutters escorting the freighter go after whoever shoots it, you or Pallas. Privateers fight Earth yachts and raid freighters; they usually break off at half hull, but about one fight in seven goes on until a ship is down. Ships mend on their paths, and come back home 120 seconds after being shot down.
+- Your shield, then your hull, take their shots. With no hull left, the same tug as running out of power tows you (same bill, the Mars bank pays what you can't), and patches the hull. Words: "shot_down" in space_factions.json.
+- Ship states aren't saved; points are.
+- tests/test_faction_ships.py.
+
+## 2026-12-21: Space overhaul: ships from tiles, planets, traffic
+
+- Ships are still Max's letter grids in assets/ships/<ship>.csv. A "# Style: earth" line picks whose pictures they use (player if none).
+- ship_art.py builds a ship from assets/art/ships/<style>/ (hull.png picked by neighbours, up 1 right 2 down 4 left 8; C P G O X part pictures on top; T S W picked the same way), as tools/make_ships.py describes. It's pixel for pixel what the art tool makes.
+- Depth: shade_ship() lights the hull as if rounded, sun up and to the left (needs numpy; without it ships are flat). thickness() adds a darker side after turning, so the sun stays put. Every ship is built once and turned 72 ways (5 degrees each); nothing is turned while flying. All 5 ships take under a second, once.
+- A missing picture means the old plain-colour ship.
+- The spacewalk view uses the same picture.
+- Places in space use assets/art/space/<place>.png, or the old circle. The far sky is backdrops/space.png.
+- New ships: earth_patrol_yacht, mars_cutter, pallas_privateer, rodgers_freighter. TRAFFIC in space_travel.py lists who flies where (circling Earth, Luna, Ceres, Mars twice, Pallas; a freighter between Mars and Ceres). Just to look at: no fighting, no bumping.
+- Firing no longer freezes the game for a moment: the shot is drawn with everything else for SHOT_SECONDS.
+- The red dot in the middle of your ship is gone.
+- tests/test_ships.py.
+
+## 2026-12-21: Leaving a port by ship
+
+- The travel menu (E at an exit) only takes you around the world you're on: Psyche's township and shipyard, Ceres Port and the Rusty Rocket, the Wardenhouse and the Core Museum. Anywhere else is by ship.
+- Your ship is offered only where it's docked. Its world is worked out by `body_of()` in the main game, from navigation's PART_OF.
+- The fallback that always offered Psyche's township, the one that let you walk from Luna to Psyche, now only works on Psyche.
+- tests/test_luna.py: test_only_by_ship.
+
+## 2026-12-21: People at Ceres Port and on Pallas
+
+All placeholder: names from the books, and one line each for Max to rewrite. None of them knows you yet. They're in assets/dialogues/npcs.json, standing on the numbers on each map (the notes at the bottom of each map say who's who).
+
+| Where | Who (map number) |
+|---|---|
+| Ceres Port | Commander Davis (1), Major Butler (2), Port Administrator (3, extra), Agent Lao (4, in the officers club), Navy Rating (5, extra, by the military doors) |
+| Pallas Wardenhouse | Volger (1), Robot Guard (2, extra), Prison Administrator (3, extra) |
+| The Core Museum | Museum Curator (1, extra), Museum Visitor (3, extra) |
+
+- Their looks are the neighbours' pictures ("layers"), with their own clothes: Earth navy (Davis, Butler, the rating), Pallas (Volger, the prison administrator) and plain clothes (Lao). The robot guard has its own picture ("picture": "robot_guard"). No neighbour's job gives these clothes.
+- tests/test_faction_people.py: you can get to each place, everybody is on their number, you can walk up to them, and talk.
+
+## 2026-12-21: The Mars bank, and quest points
+
+- When a tow costs more than you have, you pay what you can and the Mars bank pays the rest. You owe it that (player.mars_debt, saved with the faction points). Credits never go below zero, and money you earn doesn't pay the bank by itself.
+- Mars knows you once you owe it 2500 credits: ten tows in space with no money. Points still count one faction at a time; they don't add up.
+- Pay it back at the Shipyard Station charger: P pays 100 credits at a time, never more than you have or owe. There's no shop at the Shipyard, so the charger is the bank's counter for now. The words are placeholders, in assets/data/faction_points.json under "mars_bank".
+- The debt shows beside your credits, and on the stats page.
+- Older saves with credits below zero: that's owed to the Mars bank now, and credits start at zero.
+- Quests: faction points in quests.json (rewards.reputation) now count when a quest is done. Points for people (Stella, Gus, Ruby, CV, Zack) are gone: only Earth, Mars, Pallas and Psyche get points.
+- Stella belongs to Psyche now, not Mars.
+
+## 2026-12-21: Luna Spaceport
+
+- Dock at Luna from space and you step out on landing pad seven-delta (the map's @), at assets/maps/luna_spaceport.csv. The art thread drew the map, its props and the sky.
+- Walk through the airlock to the suit lockers and the lounge, then customs and the concourse. The back room (P) is locked: nobody can get in.
+- The way into Shackleton dome city (E) isn't open yet: it's a wall, and standing at it says "Shackleton dome city isn't open yet." That's "closed_exits" in locations.json (closed_ways.py): take the E out when the city is built.
+- Press E on the pad to go back to your ship ("ship_pad" in locations.json).
+- Two placeholder people, for Max to name and write: the duty-free clerk (1) and the customs officer (2), in npcs.json. They're drawn from the neighbours' pictures ("layers"), and know only what someone working at Luna would.
+- tests/test_luna.py: landing, what you can walk to, the closed way, and back to the ship.
+
+## 2026-12-20: Shopkeepers are neighbours, and work shifts
+
+### Who works where
+assets/dialogues/shifts.json says who works each counter, and when (24-hour clock; a new game starts at 08:00):
+
+| Counter | Shifts |
+|---|---|
+| Township General Store | Lars 08-16, an evening clerk 16-24, closed 00-08 |
+| Township Bar and Rooms | Jess 10-18, a night bartender 18-02, closed 02-10 |
+| Mining office | Bob 06-14, closed the rest of the day |
+
+The evening clerk and the night bartender get names from the neighbours' list, the same ones for the same save. Max named the others: Lars keeps the store, Jess the bar, and Bob the mining office. Change a name in shifts.json and saves follow.
+
+### How it works
+- Workers are neighbours: they have a name, a nature, a favourite gift, greetings that warm up, and friendship. They're in the neighbours quest step too.
+- Off shift they're at the park or at home. About two and a half hours before a shift they walk to the building's door, and go in.
+- Behind the counter, whoever is on shift sells what npcs.json says that counter sells, and the coordinator hands out jobs. Gifts given at the counter or in the street count for the same person.
+- If nobody is on shift, the counter is empty and the hint says "Closed. Back at 10:00. It's 03:00 now."
+- Ruby and the Rusty Rocket are unchanged.
+
+### Saves
+- Saves keep who works where ("worker" on each person). Older saves gain the workers the first time you're in town or in a shop; their neighbours stay the same.
+- Gifts already given to the storekeeper, bartender or coordinator now count for that person (the bartender's go to Jess).
+
+### Also
+- Each place in residents.json now has 10 spots, one for everybody, so nobody shares a tile.
+- In tests, at_hour(12) winds the clock to noon, when every counter is open.
+
+## 2026-12-20: The tall Crevice
+
+The township map is now 36 wide and 82 tall: the upper Crevice climbs in terraces and bridges to the lift at the top.
+
+### Maps can change without code changes
+- People stand on their number on the map (npcs.json "map_number"). Their x and y are only used if the number is missing.
+- Your home's entrance is "L" in locations.json: wherever the L tiles are. Any building's entrance can be a letter.
+- The home plot is saved counted from its own top-left corner. Older saves (counted from the map's corner) are converted when they load.
+- The plot can be any shape, with its door on any side (v4 puts it in the west wall of the fourth terrace). Saves remember its shape: if the map's plot has another shape, the number of pieces you carved is carved again from the door inwards, and a finished home stays finished.
+- Tests find places from the map's letters too (driver.py: marker, main_street, door_step).
+- Every map keeps where each letter was, in current_level["markers"].
+
+### When rows are added at the top of the township
+Run `python tools/shift_township.py N` to see what would move, then add `--write`. It moves the shop, bar and mining office entrances, the township's points of interest and the neighbours' spots down N rows. It never touches the map or its props.
+
+### Exits
+Every E opens the same travel menu, so the township has three: the lift at the top, the lift's lower stop, and the old way out. Arriving always puts you at @.
+
+### Speed
+Only the rows of tiles on screen are drawn. That halves the time to draw a big map. A place with anything that isn't a plain grid tile (the ship's outside, repair points) still checks every sprite.
+
+## 2026-12-20: A home you can furnish, and people you can tell apart
+
+### Home
+- When your home gets power, the plot becomes a green door in the street. Inside is a map of its own, `home.csv`.
+  Saves with a finished home get the door when they load.
+- It starts with a storage locker and a charging dock. The store sells more furniture, on its second page (Tab).
+- B at home: move the furniture. Arrows or WASD move the ghost, E puts it down, X picks up, R flips, Tab changes piece.
+- You can't block the door, wall yourself in, or cut off the locker or the dock.
+- The locker holds 1,000 ore and any number of items. All lockers share what's inside.
+- The bare patch of wall by the door is kept free. Nothing can hang there yet.
+- Pieces and prices: `assets/data/furniture.json`. The rest: `home.py`.
+
+### People
+- Everybody has their own colour and something on their head, set by "color" and "marker" in `npcs.json`.
+- Names show when you're close. Neighbours are "Neighbour" until they've told you their name.
+- You see who you're talking to above the conversation.
+
+### Pictures
+- `art.py` looks for a picture in `assets/art` for every tile, piece of furniture and person, and draws a coloured shape
+  if there isn't one. `ART_GUIDE.md` lists every name and size.
+- The pictures are drawn by `tools/make_art.py`. Any of them can be replaced by hand.
+
+### Not done
+- Making the home bigger. The plan: carve more rock from the inside.
+- You can walk over tables and shelves outside your home, as before.
+
+## 2026-12-20: Chapter four, settling in
+
+All the words and names are placeholders for Max to rewrite. Names in [square brackets] need a real one.
+
+### What you do
+- It starts when your home gets power. Saves with a finished home start it when they load.
+- No goal and no banner. The quest log has six things to do in any order, and "Find Zack" once Ruby mentions him.
+- The insurance man isn't here yet. He comes when you're known (chapter five).
+
+### Buildings
+You walk into these from the street with E. They say "not open yet" until chapter four.
+- Township General Store and Township Bar and Rooms: east side of the big hall with Gus.
+- Mining Office: west wall of the room above your home.
+- To add one: draw its map, add it to `locations.json` with "inside" and "entrance", mark the entrance A on the
+  town's map, at least two tiles wide. `buildings.py` does the rest. Your ship stays where it's docked.
+
+### People and shops
+- Lars: ration packs, the Basic Mining Tool (1 more ore each time you dig on foot), repair kits
+  (nothing to use them on yet).
+- Jess: ale, whiskey, and a room for 75. Ruby sells the same, on a new first page of her shop.
+- A room fills the battery, passes a third of a day, and saves as "inn", so your F5 quicksave is left alone.
+- Bob: one job a day. Bring ore, get 1.5 times Leo's price.
+- Who sells what is in `npcs.json`. Prices are at the top of `shops.py`, jobs at the top of `jobs.py`.
+
+### Gifts
+- You can't eat or drink. Humans can: "I brought you something", when you talk to them. One gift a day each.
+- 1 friendship, or 3 if it's what they like. Who likes what: "likes" in `npcs.json`, and the neighbours' lists.
+- Ruby, CV and #27 aren't human, so they take no gifts.
+
+### Neighbours
+- Five of them, made up once from the lists in `assets/dialogues/residents.json`, then saved.
+- They spend a third of the day at work, a third in the hall and a third at home. A day is 6 minutes.
+- Nobody is solid, and nobody stands in a doorway. Talking and gifts both make their greeting warmer.
+
+### Faction points
+- `assets/data/faction_points.json` says what earns them. Only Psyche gives any so far.
+- Buying, and selling to Leo, count once a day, or selling ore one piece at a time would make you known in minutes.
+
+### Not done
+- Find Zack is only an entry in the log. There is nothing to find yet.
+- Nothing reacts to being known. For the neighbours, friendship only changes the greeting. For the others, nothing yet.
+- Repair kits do nothing.
+
+## 2026-12-20: Groundwork
+
+### Ship upgrades
+- Cargo Holds now raises the ship's real limit: 100 to start, then 200, 300, 400. There is one pile of ore,
+  so digging and carving on foot use the same limit.
+- Level 1 is now always better than the ship you start with. Weapons: 30 damage, then 45, 60, 75.
+  Engines: +50%, +100%, +150% thrust and top speed. (Level 1 engines used to make the thrust weaker.)
+- The amounts are at the top of `merchant_system.py`. Starting weapon damage is at the top of `space_travel.py`.
+- Loading a save works out weapons, engines and cargo from the levels bought, so upgrades bought before this
+  are put right too.
+
+### Faction points and debt
+- Faction points (Earth, Mars, Pallas, Psyche Township) are saved. Older saves start from zero.
+- Credits below zero save and load as they are.
+- `factions.py`: `known_by(player)` lists who knows you. `KNOWN_POINTS` is 50 points with any of them.
+  Mars also knows you at `MARS_DEBT_KNOWN`, 2,500 credits of debt. That's 10 tows: it's a trap.
+  Both numbers are to be adjusted after playing.
+- Nothing reacts to being known yet, and nothing in the game gives points yet.
+
+### Max's design, for when being known matters
+- Earth: being known there exposes you to the insurance man. He is an Earth agent, sent from Luna.
+- Pallas: they won't tell an insurance man anything. Being known there hides you.
+- Mars: more interested in your credit. They care about debt.
+
+### Found on the way
+- Shields are sold, but nothing in the game damages the ship yet, so they have nothing to stop.
+
 ## 2026-12-19: Chapter three, a home of your own
 
 ### What you do
@@ -82,6 +315,9 @@ If the battery runs out, somebody carries you to power and leaves a bill. Credit
 - `assets/dialogues/awakening.json`: every word of the story. **Placeholders, for Max to rewrite.**
 - `assets/maps/crash_site.csv`: the opening map. Edit it like the others.
 - New map letters: `Z` charger, `I` iron, `U` copper, `N` titanium, `J` hull breach, `Q` power coupling.
+- `props.py`: big pictures on a map, from `assets/maps/<place>_props.json`. Only their footprint changes where you walk. Also the ceiling's edge drawn over you, and a backdrop behind void tiles (`~`). ART_GUIDE.md has the rules.
+- In space, the sky is a far picture and two layers of stars, each moving at its own speed (`space_travel.py`, top).
+- `SOLID_HERE` in `map_system.py` says which picture letters block your way on which map. In the township: `P` front door, `V` window, `G` plant bed, `X` lamp post.
 
 ### Also changed
 - Docking at Psyche, Ceres or Pallas now lands on its real map, not a blank room.
@@ -91,7 +327,6 @@ If the battery runs out, somebody carries you to power and leaves a bill. Credit
 - Saves keep the battery and repairs. Older saves load with a working ship and a full battery.
 
 ### Not done
-- The Cargo Holds upgrade is sold, but the ship's real cargo limit never changes.
 - Mars, Luna, Vesta and the other planets still land in a blank room with no charger.
 - Loading a save puts you at the map's starting point, not where you stood.
 - Nothing uses the witness yet.

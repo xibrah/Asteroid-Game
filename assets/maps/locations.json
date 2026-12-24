@@ -28,31 +28,31 @@
           "name": "Mayor's Office",
           "description": "Gus's office, carved from the asteroid metal and furnished with practical items.",
           "x": 15,
-          "y": 12
+          "y": 52
         },
         {
           "name": "Victory Park",
           "description": "A recently constructed park around which new townhouses are being built.",
           "x": 20,
-          "y": 20
+          "y": 60
         },
         {
           "name": "Shipyard Access",
           "description": "The elevator connecting the township to Stella's shipyard above.",
           "x": 5,
-          "y": 5
+          "y": 45
         },
         {
           "name": "Water Processing",
           "description": "Recently installed water and sewer systems serving the growing township.",
           "x": 25,
-          "y": 15
+          "y": 55
         },
         {
           "name": "Leo's Robotics",
           "description": "A shop specializing in robot repair and sales, run by Leo who moved here from Luna.",
           "x": 20,
-          "y": 15
+          "y": 55
         }
       ],
       "danger_level": 1,
@@ -60,6 +60,62 @@
       "connected_locations": {
         "shipyard_station": 1,
         "mining_shaft": 2
+      }
+    },
+    {
+      "id": "home",
+      "name": "Home",
+      "called": "your home",
+      "type": "building",
+      "faction": "neutral",
+      "map_file": "home.csv",
+      "description": "You carved this out yourself. The furniture is up to you.",
+      "inside": "psyche_township",
+      "entrance": "L",
+      "connected_locations": {
+        "psyche_township": 1
+      }
+    },
+    {
+      "id": "township_store",
+      "name": "Township General Store",
+      "called": "the Township General Store",
+      "type": "building",
+      "faction": "psyche_township",
+      "map_file": "township_store.csv",
+      "description": "Opened in chapter four, in an old storage room. Ration packs, mining tools and repair kits.",
+      "inside": "psyche_township",
+      "entrance": [[34, 54], [34, 55]],
+      "connected_locations": {
+        "psyche_township": 1
+      }
+    },
+    {
+      "id": "township_bar",
+      "name": "Township Bar and Rooms",
+      "called": "the Township Bar and Rooms",
+      "type": "building",
+      "faction": "psyche_township",
+      "map_file": "township_bar.csv",
+      "description": "Opened in chapter four. Drinks in front, two rooms to rent behind.",
+      "inside": "psyche_township",
+      "entrance": [[34, 58], [34, 59]],
+      "connected_locations": {
+        "psyche_township": 1
+      }
+    },
+    {
+      "id": "mining_office",
+      "name": "Mining Office",
+      "called": "the Mining Office",
+      "type": "building",
+      "faction": "psyche_township",
+      "map_file": "mining_office.csv",
+      "description": "Opened in chapter four. The Mining Coordinator hands out digging jobs here.",
+      "inside": "psyche_township",
+      "entrance": [[0, 64], [0, 65]],
+      "connected_locations": {
+        "psyche_township": 1
       }
     },
     {
@@ -276,6 +332,29 @@
       "available_quests": ["navy_contract_race", "smuggling_operation"],
       "connected_locations": {
         "rusty_rocket": 1,
+        "space": 0
+      }
+    },
+    {
+      "id": "luna_spaceport",
+      "name": "Luna Spaceport",
+      "type": "spaceport",
+      "faction": "earth",
+      "map_file": "luna_spaceport.csv",
+      "description": "Earth's spaceport at Shackleton crater, on the Moon. Ships set down outside on landing pad seven-delta, on an apron of fused regolith under a black sky, with Earth low over the crater rim and the city's dome far off. Through the airlock are the suit lockers, a lounge that looks out over the apron, thumb-scan customs, and a concourse with a duty-free counter.",
+      "lore": "Every ship that lands at Luna goes through Earth customs. The duty-free shop sells jars of 'Authentic Lunar Regolith'. Past customs is the way into Shackleton dome city, which isn't open to you yet, and a back room marked AUTHORIZED PERSONNEL ONLY.",
+      "services": ["dock", "customs", "duty_free"],
+      "points_of_interest": [
+        {"name": "Landing Pad Seven-Delta", "description": "Where your ship sets down, out on the apron.", "x": 19, "y": 10},
+        {"name": "Observation Lounge", "description": "Benches and windows that look out over the apron.", "x": 33, "y": 20},
+        {"name": "Customs", "description": "Thumb-scan pillars and an Earth customs officer.", "x": 20, "y": 26},
+        {"name": "Duty Free", "description": "A counter and shelves of regolith jars.", "x": 33, "y": 28},
+        {"name": "Shackleton Dome City", "description": "The way into the city. Not open yet.", "x": 19, "y": 33}
+      ],
+      "closed_exits": {"E": "Shackleton dome city isn't open yet."},
+      "ship_pad": "@",
+      "danger_level": 1,
+      "connected_locations": {
         "space": 0
       }
     }

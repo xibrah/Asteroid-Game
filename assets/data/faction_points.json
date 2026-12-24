@@ -1,0 +1,20 @@
+{
+  "how_this_works": "What earns faction points. 'faction' is earth, mars, pallas or psyche_township. 'once_a_day' means it counts once each township day (DAY_SECONDS in residents.py), so selling ore one piece at a time doesn't help. 'buy:...' and 'sell:...' end with the person's id in npcs.json. Gifts are limited already: one a day for each person. Earth, Mars and Pallas get nothing yet.",
+  "actions": {
+    "sell:leo": {"faction": "psyche_township", "points": 1, "once_a_day": true},
+    "buy:storekeeper": {"faction": "psyche_township", "points": 1, "once_a_day": true},
+    "buy:bartender": {"faction": "psyche_township", "points": 1, "once_a_day": true},
+    "buy:ruby": {"faction": "psyche_township", "points": 0},
+    "finish_job": {"faction": "psyche_township", "points": 3},
+    "meet_neighbour": {"faction": "psyche_township", "points": 2},
+    "gift": {"faction": "psyche_township", "points": 1},
+    "gift_liked": {"faction": "psyche_township", "points": 2}
+  },
+  "mars_bank": {
+    "how_this_works": "PLACEHOLDER words, for Max to write. When a tow costs more than you have, the Mars bank pays the rest and you owe it. {debt} is what you owe, {paid} what you just paid, {owed} what this tow added.",
+    "owed": "You couldn't pay all of it. The Mars bank paid the rest: you owe it {owed} credits more.",
+    "prompt": "Press P to pay the Mars bank (you owe {debt} credits)",
+    "paid": "Paid the Mars bank {paid} credits. You owe {debt}.",
+    "no_money": "You have nothing to pay the Mars bank with. You owe {debt}."
+  }
+}

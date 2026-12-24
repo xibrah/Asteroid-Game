@@ -1,0 +1,28 @@
+{
+  "how_this_works": "PLACEHOLDER words, for Max to rewrite. Everything you can put in your home. 'size' is in tiles, across and down. 'on' is floor or wall. 'solid' means you can't walk through it. 'does' is what E does: storage or charge. 'shape' and 'color' are only used until there's a picture in assets/art/furniture.",
+  "pieces": [
+    {"id": "locker", "name": "Storage locker", "price": 60, "note": "Keeps ore and items. All your lockers share what's inside", "size": [1, 1], "on": "floor", "solid": true, "does": "storage", "shape": "box", "color": [86, 120, 170]},
+    {"id": "charging_dock", "name": "Charging dock", "price": 150, "note": "Charge at home, for next to nothing", "size": [1, 1], "on": "floor", "solid": true, "does": "charge", "shape": "round", "color": [70, 200, 220]},
+    {"id": "table", "name": "Table", "price": 80, "note": "You don't eat. It's for company", "size": [2, 1], "on": "floor", "solid": true, "shape": "box", "color": [140, 90, 55]},
+    {"id": "chair", "name": "Chair", "price": 40, "note": "You don't need to sit. You could, though", "size": [1, 1], "on": "floor", "solid": false, "shape": "box", "color": [175, 115, 70]},
+    {"id": "shelf", "name": "Shelf", "price": 90, "note": "For things you haven't found yet", "size": [2, 1], "on": "floor", "solid": true, "shape": "box", "color": [110, 100, 120]},
+    {"id": "lamp", "name": "Lamp", "price": 50, "note": "Your lights are on. Now they're also nice", "size": [1, 1], "on": "floor", "solid": true, "shape": "round", "color": [240, 200, 100]},
+    {"id": "rug", "name": "Rug", "price": 70, "note": "Goes under everything else", "size": [3, 2], "on": "floor", "solid": false, "flat": true, "shape": "flat", "color": [150, 60, 80]},
+    {"id": "wall_frame", "name": "Wall frame", "price": 30, "note": "Hangs on a wall. Empty, for now", "size": [1, 1], "on": "wall", "solid": false, "shape": "frame", "color": [200, 165, 90]},
+    {"id": "plant", "name": "Plant", "price": 45, "note": "The only thing in here that breathes", "size": [1, 1], "on": "floor", "solid": true, "shape": "round", "color": [70, 160, 90]},
+    {"id": "bed", "name": "Bed", "price": 120, "note": "For lying down anyway", "size": [1, 2], "on": "floor", "solid": true, "shape": "box", "color": [110, 90, 150]}
+  ],
+  "at_first": [
+    {"id": "locker", "x": 13, "y": 9, "flip": false},
+    {"id": "charging_dock", "x": 22, "y": 9, "flip": false}
+  ],
+  "words": {
+    "bare_patch": "A bare patch of wall, about the size of a picture frame. You leave it empty for now.",
+    "delivered": "{name}: delivered to your home.",
+    "no_home": "Nowhere to put it yet.",
+    "nothing_to_place": "Nothing to put down. The township store sells furniture.",
+    "not_here": "It won't fit there.",
+    "blocks": "You couldn't get past it there.",
+    "not_empty": "Empty the locker first."
+  }
+}

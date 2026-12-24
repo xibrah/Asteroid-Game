@@ -1,0 +1,67 @@
+{
+  "meta": {
+    "version": "0.1",
+    "timestamp": "2026-12-19T15:29:22.754831",
+    "save_name": "low_battery_review"
+  },
+  "player": {
+    "position": {
+      "x": 256,
+      "y": 288
+    },
+    "health": 100,
+    "max_health": 100,
+    "credits": 500
+  },
+  "inventory": {
+    "items": []
+  },
+  "resources": {},
+  "current_location": {
+    "id": "psyche_township",
+    "docked_location": "psyche_township"
+  },
+  "ship": {
+    "hull_strength": 56,
+    "shield_strength": 5.5,
+    "thrust_power": 0.12100000000000001,
+    "rotation_speed": 3.3000000000000003,
+    "max_speed": 4.95
+  },
+  "game_flags": {
+    "tutorial_completed": false
+  },
+  "navigation": {
+    "clock": 0,
+    "destination": null,
+    "ship_pos": null
+  },
+  "awakening": {
+    "battery": 17,
+    "fixed": [
+      "hull",
+      "power",
+      "helm"
+    ],
+    "has_nav_core": true
+  },
+  "homestead": {
+    "claimed": false,
+    "carved": [],
+    "carving_done": false,
+    "door": false,
+    "powered": false
+  },
+  "story_flags": {
+    "leo_looked": true,
+    "stella_sent_you": true,
+    "cv_took_the_case": true,
+    "ruby_asked": true,
+    "want_home": true
+  },
+  "visited_locations": [
+    "crash_site",
+    "psyche_township",
+    "rusty_rocket"
+  ]
+}
