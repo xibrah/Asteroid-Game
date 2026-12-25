@@ -428,7 +428,7 @@
       "position": {"location": "luna_spaceport", "x": 1056, "y": 928, "map_number": 1},
       "color": [200, 205, 220],
       "layers": ["body_3", "clothes_cook", "hair_bun"],
-      "description": "PLACEHOLDER, for Max to name and write. Sells jars of regolith to people who've just landed. Knows Luna and the spaceport, and nothing about the Belt.",
+      "description": "PLACEHOLDER, for the author to name and write. Sells jars of regolith to people who've just landed. Knows Luna and the spaceport, and nothing about the Belt.",
       "dialogue": {
         "default": ["Welcome to Luna. Authentic lunar regolith, one jar per traveller, duty free."]
       },
@@ -444,7 +444,7 @@
       "position": {"location": "luna_spaceport", "x": 640, "y": 896, "map_number": 2},
       "color": [70, 95, 150],
       "layers": ["body_2", "clothes_customs", "hair_short"],
-      "description": "PLACEHOLDER, for Max to name and write. Earth customs at Luna. Checks who lands and what they carry. Knows Earth's rules, and nothing about who you are.",
+      "description": "PLACEHOLDER, for the author to name and write. Earth customs at Luna. Checks who lands and what they carry. Knows Earth's rules, and nothing about who you are.",
       "dialogue": {
         "default": ["Thumb on the scanner, please. Anything to declare?"]
       },
@@ -473,7 +473,7 @@
         "clothes_navy",
         "hair_bun"
       ],
-      "description": "PLACEHOLDER line, for Max to rewrite. Commander Jacqueline Davis, Earth Republican Navy: she runs Earth's port on Ceres and sat on the committee for Stella's cruiser contract. Doesn't know you.",
+      "description": "PLACEHOLDER line, for the author to rewrite. Commander Jacqueline Davis, Earth Republican Navy: she runs Earth's port on Ceres and sat on the committee for Stella's cruiser contract. Doesn't know you.",
       "dialogue": {
         "default": [
           "Commander Davis, Earth Republican Navy. If you've business with the navy, keep it brief."
@@ -504,7 +504,7 @@
         "clothes_navy",
         "hair_shaved"
       ],
-      "description": "PLACEHOLDER line, for Max to rewrite. Major Levi Butler, quartermaster of the Earth garrison, under orders to keep the cruisers coming. Doesn't know you.",
+      "description": "PLACEHOLDER line, for the author to rewrite. Major Levi Butler, quartermaster of the Earth garrison, under orders to keep the cruisers coming. Doesn't know you.",
       "dialogue": {
         "default": [
           "Major Butler, quartermaster. If it isn't on a requisition, I can't help you."
@@ -535,7 +535,7 @@
         "clothes_plain",
         "hair_short"
       ],
-      "description": "PLACEHOLDER line, for Max to rewrite. Agent Lao, Earth intelligence, quietly helpful to the right people (in the books, they help arm Stella's ship). In plain clothes; doesn't say what they do. Doesn't know you.",
+      "description": "PLACEHOLDER line, for the author to rewrite. Agent Lao, Earth intelligence, quietly helpful to the right people. In plain clothes; doesn't say what they do. Doesn't know you.",
       "dialogue": {
         "default": [
           "Just passing through. Nice port, isn't it?"
@@ -566,7 +566,7 @@
         "clothes_hauler",
         "hair_curly"
       ],
-      "description": "PLACEHOLDER line, for Max to rewrite. An extra: runs the docks at Ceres Port.",
+      "description": "PLACEHOLDER line, for the author to rewrite. An extra: runs the docks at Ceres Port.",
       "dialogue": {
         "default": [
           "Docking fees are posted. The robots handle the cargo, so stay out of their way."
@@ -597,7 +597,7 @@
         "clothes_navy",
         "hair_short"
       ],
-      "description": "PLACEHOLDER line, for Max to rewrite. An extra: an Earth navy rating on guard by the military section.",
+      "description": "PLACEHOLDER line, for the author to rewrite. An extra: an Earth navy rating on guard by the military section.",
       "dialogue": {
         "default": [
           "Military section, civilian. Not past this door."
@@ -628,7 +628,7 @@
         "clothes_pallas",
         "hair_shaved"
       ],
-      "description": "PLACEHOLDER line, for Max to rewrite. Volger, syndicalist revolutionary who runs Pallas from the old warden's house; once an Earth intelligence officer, disgraced and imprisoned in the Martian War. Doesn't know you.",
+      "description": "PLACEHOLDER line, for the author to rewrite. Volger, syndicalist revolutionary who runs Pallas from the old warden's house; once an Earth intelligence officer, disgraced and imprisoned in the Martian War. Doesn't know you.",
       "dialogue": {
         "default": [
           "A visitor. Pallas welcomes anyone who isn't Earth. You aren't Earth, are you?"
@@ -655,7 +655,7 @@
         120,
         130
       ],
-      "description": "PLACEHOLDER line, for Max to rewrite. An extra: one of the old robot guards, now working for Pallas.",
+      "description": "PLACEHOLDER line, for the author to rewrite. An extra: one of the old robot guards, now working for Pallas.",
       "dialogue": {
         "default": [
           "HALT. State your business in the warden's house."
@@ -686,7 +686,7 @@
         "clothes_pallas",
         "hair_long"
       ],
-      "description": "PLACEHOLDER line, for Max to rewrite. An extra: keeps the wardenhouse's records, now for the union instead of Earth.",
+      "description": "PLACEHOLDER line, for the author to rewrite. An extra: keeps the wardenhouse's records, now for the union instead of Earth.",
       "dialogue": {
         "default": [
           "The prison runs on paperwork. The union's paperwork, these days."
@@ -717,7 +717,7 @@
         "clothes_cook",
         "hair_braids"
       ],
-      "description": "PLACEHOLDER line, for Max to rewrite. An extra: looks after the Core museum.",
+      "description": "PLACEHOLDER line, for the author to rewrite. An extra: looks after the Core museum.",
       "dialogue": {
         "default": [
           "Welcome to the Core. Please don't touch the exhibits. Some of them still work."
@@ -748,7 +748,7 @@
         "clothes_driller",
         "hair_curly"
       ],
-      "description": "PLACEHOLDER line, for Max to rewrite. An extra: someone visiting the museum.",
+      "description": "PLACEHOLDER line, for the author to rewrite. An extra: someone visiting the museum.",
       "dialogue": {
         "default": [
           "I had a cousin held here. They never told us what for."
