@@ -15,7 +15,19 @@ SOLID_HERE = {
     "luna_spaceport.csv": "PVGXSBTMC",  # The locked back room, windows, regolith jars, thumb-scan pillars, and the furniture
     "pallas_wardenhouse.csv": "TC",     # Tables and chairs. Everything else that blocks is a prop
     "ceres_port.csv": "TC",             # The same
+    "gun_shop.csv": "TGSX",             # The counters, crates and lamps. The range is on the far side of the long counter
 }
+
+# Letters only a place with floors has (floors.py). Anywhere else they're plain floor, as they always were.
+STACKED = {"^": "stairs_up", ">": "stairs_right", "v": "stairs_down", "<": "stairs_left", "o": "opening", "=": "lift",
+           "_": "crawlway", "%": "passage"}
+
+
+def read_rows(path):
+    """A map file's rows, without its comments and empty lines."""
+    with open(path, 'r') as file:
+        return [line.strip() for line in file if line.strip() and not line.strip().startswith('#')]
+
 
 class Tile(pygame.sprite.Sprite):
     def __init__(self, image, x, y, tile_type):
@@ -27,9 +39,11 @@ class Tile(pygame.sprite.Sprite):
         self.tile_type = tile_type  # Can be "wall", "floor", "door", etc.
 
 class Map:
-    def __init__(self, map_file, tile_size):
+    def __init__(self, map_file, tile_size, rows=None, solid=""):
+        """rows: one floor of a stacked place, instead of reading the file. solid goes with it."""
         self.tile_size = tile_size
-        self.solid = SOLID_HERE.get(map_file, "")
+        self.rows = rows
+        self.solid = SOLID_HERE.get(map_file, "") + solid
         self.start_x, self.start_y = 0, 0  # Starting position for the player
         self.walls = pygame.sprite.Group()
         self.floor_tiles = pygame.sprite.Group()
@@ -91,32 +105,17 @@ class Map:
             print(f"Loading map from: {map_path}")
             
             # Check if file exists
-            if not os.path.exists(map_path):
+            if self.rows is None and not os.path.exists(map_path):
                 print(f"Map file not found: {map_path}")
                 return self.create_test_map()
                 
             # Read the map file
-            with open(map_path, 'r') as file:
-                y = 0
-                for line in file:
-                    # Skip comments and empty lines
-                    if line.strip().startswith('#') or not line.strip():
-                        continue
-                    
-                    # Add the row to the raw layout
-                    self.layout.append(line.strip())
-                    
-                    # Process each character in the line
-                    for x, char in enumerate(line.strip()):
-                        # Calculate the position
-                        pos_x = x * self.tile_size
-                        pos_y = y * self.tile_size
-                        
-                        # Create the appropriate tile based on the character
-                        self.create_tile(char, pos_x, pos_y, x, y)
-                        self.markers.setdefault(char, []).append((x, y))
-                    
-                    y += 1  # Move to next row
+            self.layout = read_rows(map_path) if self.rows is None else list(self.rows)
+            for y, row in enumerate(self.layout):
+                for x, char in enumerate(row):
+                    # Create the appropriate tile based on the character
+                    self.create_tile(char, x * self.tile_size, y * self.tile_size, x, y)
+                    self.markers.setdefault(char, []).append((x, y))
             
             # Calculate map dimensions
             self.width = max([len(row) for row in self.layout]) * self.tile_size
@@ -199,6 +198,11 @@ class Map:
                 
             self.all_sprites.add(tile)
             
+        elif self.rows is not None and char in STACKED:  # Stairs and so on, in a place with floors
+            way = Tile(self.create_placeholder_tile(self.tile_colors['F']), pos_x, pos_y, STACKED[char])
+            self.floor_tiles.add(way)
+            self.all_sprites.add(way)
+
         else:  # Default to floor for any other character
             floor = Tile(self.create_placeholder_tile(self.tile_colors['F']), pos_x, pos_y, 'floor')
             self.floor_tiles.add(floor)
@@ -291,10 +295,10 @@ class Camera:
         self.camera = pygame.Rect(x, y, self.width, self.height)
 
 class Level:
-    def __init__(self, level_id, map_file, screen_width, screen_height, tile_size=32):
+    def __init__(self, level_id, map_file, screen_width, screen_height, tile_size=32, rows=None, solid=""):
         self.id = level_id
         self.name = level_id
-        self.map = Map(map_file, tile_size)
+        self.map = Map(map_file, tile_size, rows, solid)
         self.camera = Camera(screen_width, screen_height)
         self.camera.set_map_size(self.map.width, self.map.height)
         

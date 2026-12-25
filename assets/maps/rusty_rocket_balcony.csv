@@ -1,0 +1,36 @@
+# The Rusty Rocket Map: the balcony deck, 4 metres up. rusty_rocket.csv says how the decks fit together.
+# Legend:
+# W = Hull, and the ship's frame
+# D = Door (two side by side). From the left: four rooms to let, then Lark and Zach's
+# o = Opening: you look down on the lounge and the stage, or it's over the stairs
+# V = Windows
+# P = The captain's locked hatch
+
+WWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWW
+WWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWW
+WWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWW
+WWWWWWWWWWWWWWWWWWWWWWWW   WWWWWWWWW
+WWWWWWWWWWWWWWWWWWWWWWWW    WWWWWWWW
+WWWWWWWWWWWWWWWWWWWWPWWW  ooWWWWWWWW
+WWWWWW                    ooWWWWWWWW
+WWWWWW                    ooWWWWWWWW
+WWWWWW  oooooooooooooooo  ooWWWWWWWW
+WWWWWW  oooooooooooooooo  ooWWWWWWWW
+WWWWWW  oooooooooooooooo  ooWWWWWWWW
+WWWWWW  oooooooooooooooo  WWWWWWWWWW
+WWWWWW  oooooooooooooooo       VWWWW
+WWWWWW                         VWWWW
+WWWWWW                         VWWWW
+WWWWWW                         VWWWW
+WWWWWWDDWWDDWWDDWWDDWWWWDDWWWWWWWWWW
+WWWWWW   W   W   W   WWW     WWWWWWW
+WWWWWW   W   W   W   WWW     VWWWWWW
+WWWWWW   W   W   W   WWW     WWWWWWW
+WWWWWW   W   W   W   WWW     WWWWWWW
+WWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWW
+WWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWW
+WWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWW
+WWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWW
+WWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWW
+WWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWW
+WWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWW

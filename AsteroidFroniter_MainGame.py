@@ -31,6 +31,11 @@ from closed_ways import ClosedWays
 from home import Home
 from props import Props
 from music import Music
+from stacked_places import StackedPlaces
+import surface
+from surface import Surface
+import gun_range
+from gun_range import GunRange
 import art
 
 # Initialize Pygame
@@ -118,6 +123,9 @@ class AsteroidFrontier:
         self.home = Home(self)
         self.props = Props(self)
         self.music = Music(self)
+        self.floors = StackedPlaces(self)
+        self.surface = Surface(self)
+        self.gun_range = GunRange(self)
         self.people_artist = art.PeopleArtist()
         art.dress_player(self.player)
         self.player.credits = 0
@@ -198,6 +206,12 @@ class AsteroidFrontier:
                     spots = self.current_level.get("npc_positions", {}) if self.current_level else {}
                     if position.get("map_number") in spots:
                         x, y = spots[position["map_number"]]
+                    floor = 0
+                    if self.floors.here():
+                        spot = self.floors.spot(position)
+                        if not spot:
+                            continue     # Behind a wall you haven't found
+                        x, y, floor = spot
                 
                     # Get dialogue
                     dialogue_data = npc_data.get("dialogue", {})
@@ -217,6 +231,7 @@ class AsteroidFrontier:
 
                     # Shops: the pages, and what's on the goods page. Not has_shop: that adds a menu to talking
                     npc.id = npc_data["id"]
+                    npc.floor = floor
                     npc.shop_tabs = npc_data.get("shop_tabs", [])
                     npc.shop_name = npc_data.get("shop_name", "")
                     npc.shop_inventory = npc_data.get("shop_inventory", [])
@@ -303,10 +318,7 @@ class AsteroidFrontier:
         
             # Outer system
             {"id": "jupiter", "name": "Jupiter", "faction": "independent", "radius": 850, "angle": 80},
-            {"id": "saturn", "name": "Saturn", "faction": "independent", "radius": 1000, "angle": 200},
-        
-            # Special locations
-            {"id": "rusty_rocket", "name": "Rusty Rocket", "faction": "independent", "radius": 640, "angle": 50}
+            {"id": "saturn", "name": "Saturn", "faction": "independent", "radius": 1000, "angle": 200}
         ]
     
         # Store the locations for space travel use
@@ -344,13 +356,10 @@ class AsteroidFrontier:
             "mars": ["earth", "psyche", "ceres"],
         
             # Asteroid belt connections
-            "ceres": ["mars", "vesta", "psyche", "rusty_rocket"],
+            "ceres": ["mars", "vesta", "psyche"],
             "psyche": ["mars", "pallas", "vesta", "ceres"],
             "vesta": ["ceres", "psyche"],
             "pallas": ["psyche"],
-        
-            # Special location connections
-            "rusty_rocket": ["ceres"],
         
             # Outer system connections
             "jupiter": ["saturn"],
@@ -472,6 +481,8 @@ class AsteroidFrontier:
                 map_file = "mvp_ship_cabin.csv"
                 level = Level(location_id, map_file, SCREEN_WIDTH, SCREEN_HEIGHT, TILE_SIZE)
                 self.current_level = level.get_data()
+            elif location_id == surface.NAME:
+                self.current_level = self.surface.level()     # Open ground, with no tiles
             else:
                 # Check if location exists in our data
                 location_data = None
@@ -485,9 +496,12 @@ class AsteroidFrontier:
                 if location_data and 'map_file' in location_data:
                     map_file = location_data['map_file']
             
-                # Load map using Level class
-                level = Level(location_id, map_file, SCREEN_WIDTH, SCREEN_HEIGHT, TILE_SIZE)
-                self.current_level = level.get_data()
+                if location_data and "floors" in location_data:
+                    self.current_level = self.floors.load(location_data)
+                else:
+                    # Load map using Level class
+                    level = Level(location_id, map_file, SCREEN_WIDTH, SCREEN_HEIGHT, TILE_SIZE)
+                    self.current_level = level.get_data()
         
             # Place player at starting position
             if hasattr(self, 'player') and "player_start" in self.current_level:
@@ -502,18 +516,15 @@ class AsteroidFrontier:
                     self.player.rect.y = self.current_level["height"] // 2
                     print(f"Using fallback player position: ({self.player.rect.x}, {self.player.rect.y})")
 
-            # Load NPCs from JSON
-            self.npcs = self.load_npcs_from_json(location_id)
-        
-            # Update camera with map size
-            self.camera.set_map_size(self.current_level["width"], self.current_level["height"])
-            art.dress(self.current_level)
-            self.props.arrive()     # Before the neighbours: props change where they can walk
-            self.closed_ways.arrive()
+            self.furnish(location_id)     # Before the neighbours: props change where they can walk
             self.people_artist.forget()
             self.awakening.arrive()
             self.residents.arrive()
             self.home.arrive()
+            if location_id == surface.NAME:
+                self.surface.arrive()
+            if location_id == gun_range.NAME:
+                self.gun_range.arrive()
 
             return True
 
@@ -521,6 +532,18 @@ class AsteroidFrontier:
             print(f"ERROR in load_location: {e}")
             self.create_default_level()
             return False  # Still return False to indicate failure
+
+    def furnish(self, location_id):
+        """The people, pictures and props of a place, on every floor it has."""
+        # Load NPCs from JSON
+        self.npcs = self.floors.share_out(self.load_npcs_from_json(location_id))
+
+        # Update camera with map size
+        self.camera.set_map_size(self.current_level["width"], self.current_level["height"])
+        for _ in self.floors.each():
+            art.dress(self.current_level)
+            self.props.arrive()     # On an upper floor, only the props that say so
+            self.closed_ways.arrive()
 
     def create_default_level(self):
         """Create a simple default level as fallback"""
@@ -619,6 +642,8 @@ class AsteroidFrontier:
                 berths = self.nav.berths(self.docked_location) if self.awakening.ship_flies() else [self.docked_location]
                 valid_destinations.extend(berths)
                 print(f"Can disembark to: {berths}")
+                if self.surface.exits_from_ship():
+                    valid_destinations.append(surface.NAME)
             # Always add EVA option from ship cabin
             valid_destinations.append("eva")
             print("Can perform EVA")
@@ -651,7 +676,7 @@ class AsteroidFrontier:
             default_connections = {
                 "psyche_township": ["shipyard_station", "ship_cabin"],
                 "shipyard_station": ["psyche_township", "ship_cabin"],
-                "rusty_rocket": ["ceres_port", "ship_cabin"],
+                "rusty_rocket": ["ceres_port"],
                 "ceres_port": ["rusty_rocket", "ship_cabin"],
                 "pallas_wardenhouse": ["the_core_museum", "ship_cabin"],
                 "the_core_museum": ["pallas_wardenhouse", "ship_cabin"]
@@ -678,19 +703,22 @@ class AsteroidFrontier:
             if current_location_id == "psyche_township":
                 valid_destinations.append("crash_site")
         elif "ship_cabin" not in valid_destinations and current_location_id != "ship_cabin" and \
-                self.body_of(getattr(self, "docked_location", None)) == here:
+                current_location_id != "rusty_rocket" and \
+                self.body_of(getattr(self, "docked_location", None)) == here:     # From the Rocket, walk back to the port
             valid_destinations.append("ship_cabin")
             print("Added ship_cabin as destination")
         if self.awakening.ship_flies() and current_location_id == "psyche_township":
             # The ground where it lay is a place to mine
             valid_destinations.append("old_crash_site")
+        if self.surface.exits_from(current_location_id):
+            valid_destinations.append(surface.NAME)
     
         print(f"Available destinations: {valid_destinations}")
         return valid_destinations
     
     def body_of(self, location_id):
         """The world a place is on, such as "psyche" or "ceres". A building is on its town's world,
-        and the Rusty Rocket, which goes round with Ceres, counts as Ceres."""
+        and Luna, which goes round with Earth, counts as Earth."""
         place = next((loc for loc in self.locations_data if loc.get("id") == location_id), {})
         if place.get("inside"):
             return self.body_of(place["inside"])
@@ -722,6 +750,10 @@ class AsteroidFrontier:
         # Check if we're in the ship cabin and trying to disembark
         if self.current_level and self.current_level.get("name") == "ship_cabin":
             if self.docked_location and location_id in self.get_available_destinations():
+                if location_id == surface.NAME:
+                    self.surface.set_out()
+                    return self.load_location(location_id)     # Down the ladder. The ship stays where it stands
+
                 # Disembarking to the docked location
                 print(f"Disembarking to {location_id}")
             
@@ -745,13 +777,15 @@ class AsteroidFrontier:
             return False
     
         # Regular location loading
+        if location_id == surface.NAME:
+            self.surface.set_out()
         success = self.load_location(location_id)
     
         if success:
-            # If traveling to a location, dock the ship there
-            if location_id not in ["ship_cabin", "space", "eva"]:
+            # Your ship stays where you landed it. Until it flies, though, "docked" only says where you are, and
+            # the first time you walk away from the crash site with it mended, it's brought to the township
+            if not self.awakening.ship_flies() or self.docked_location == "crash_site":
                 self.docked_location = location_id
-                print(f"Ship is now docked at {location_id}")
         
             # Reset game state
             self.game_state = GameState.OVERWORLD
@@ -1477,6 +1511,9 @@ class AsteroidFrontier:
         
     def draw_world(self):
         """The place you're in: tiles, then furniture and people. art.py picks the pictures."""
+        if self.surface.here():
+            self.surface.draw(screen)
+            return
         if self.current_level and "all_sprites" in self.current_level:
             view = screen.get_rect()
             self.props.draw_backdrop(screen, self.camera)
@@ -1494,6 +1531,7 @@ class AsteroidFrontier:
                         x = sprite.rect.x + left
                         if -TILE_SIZE < x < view.width:
                             screen.blit(sprite.image, (x, sprite.rect.y + top))
+        self.floors.draw_people_below(screen)
         self.people_artist.draw(screen, self.camera, self.player, self.npcs, self.home.to_draw() + self.props.to_draw(),
                                 self.props.drawn_over(), self.props.shadows())
 
@@ -1566,6 +1604,9 @@ class AsteroidFrontier:
             docked_at = self.docked_location.replace("_", " ").title()
             location_name = f"Ship Cabin (Docked at {docked_at})"
     
+        if self.floors.called():
+            location_name += ", " + self.floors.called()
+
         location_text = font.render(f"Location: {location_name}", True, WHITE)
         art.text_on_strip(screen, location_text, (SCREEN_WIDTH - location_text.get_width() - 10, 10))
     
@@ -1609,6 +1650,10 @@ class AsteroidFrontier:
     
         # Battery, goal, and what E does here
         self.awakening.draw(screen)
+
+        if self.surface.here():
+            self.surface.draw_ui(screen)     # It has its own keys
+            return
 
         # Controls hint
         here = "B: Decorate" if self.home.here() else "T: Trade"
@@ -2230,6 +2275,10 @@ class AsteroidFrontier:
                 
                 # Direct E key handling for NPC interactions and exits
                 if event.key == pygame.K_e and self.game_state == GameState.OVERWORLD:
+                    if self.surface.here():
+                        self.surface.use()
+                        return True
+
                     # First check exit tiles
                     if self.buildings.use() or self.check_exit_collision():
                         return True
@@ -2335,8 +2384,12 @@ class AsteroidFrontier:
                 self.awakening.notice_time -= dt     # Standing still while decorating or at the locker
             elif not menu_open:
                 # Only update player position if no menu is open
-                if self.current_level and "walls" in self.current_level:
-                    self.player.update(keys, dt, self.current_level["walls"])
+                if self.surface.here():
+                    self.surface.update(keys, dt)
+                elif self.current_level and "walls" in self.current_level:
+                    before = self.player.rect.topleft
+                    self.player.update(keys, dt, self.floors.walls())
+                    self.floors.step(before)
                 else:
                     # Fallback if no current level or walls
                     self.player.update(keys, dt, None)

@@ -36,7 +36,7 @@ class Music:
         """Whoever sings here, or None."""
         if self.game.game_state in (GameState.MAIN_MENU, GameState.SPACE_TRAVEL):
             return None
-        return next((person for person in self.game.npcs if getattr(person, "song", None)), None)
+        return next((person for person in self.game.floors.everybody() if getattr(person, "song", None)), None)
 
     def update(self, dt):
         singer = self.singer()
@@ -47,7 +47,7 @@ class Music:
         talks = self.game.dialogue_manager
         talking = talks.is_dialogue_active() and talks.current_npc is singer
         singer.singing = not talking
-        for person in self.game.npcs:        # The band plays on, whoever is talking
+        for person in self.game.floors.everybody():     # The band plays on, whoever is talking
             if getattr(person, "plays_along", False):
                 person.singing = True
         track = singer.song_while_talking if talking and singer.song_while_talking else singer.song

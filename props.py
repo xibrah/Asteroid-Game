@@ -48,6 +48,9 @@ class Props:
         self.placed, self.overhangs, self.backdrop = [], [], None
         settings = self.settings(level["name"])
         for prop in settings.get("props", []):
+            floors = self.game.floors
+            if prop.get("floor", 0) != floors.now or floors.hidden(floors.now, prop["x"], prop["y"]):
+                continue
             if "furniture" in prop:
                 prop = self.furniture(prop)
                 if prop is None:

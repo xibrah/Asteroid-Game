@@ -1,0 +1,41 @@
+# The Loud End, the gun shop in the machine depths under Psyche Township, where the noise bothers nobody.
+# The shop is at the bottom, and its shooting range runs north from the long counter. One letter is a metre in 3D.
+# Legend:
+# W = Rock
+# T = Counter
+# G = Counter with a gun to try on it (which gun: "counter" in assets/data/guns.json, left to right)
+# S = Crates
+# X = Lamp
+# E = Exit (to Psyche Township)
+# @ = Player starting position
+# 1 = Tully, who runs it
+# The small letters are the range. Only the 3D game uses them, and the flat one shows floor:
+# s = shelf with three cans   p = hanging plate   u = pop-up, behind a low box   r = a target that slides along its row
+# o = throws lumps of ore   t = the START sign   d = the MARK sign, for the aiming dot   n = the score board
+
+WWWWWWWWWWWWWWWWWWW
+WWWW     n     WWWW
+WWW             WWW
+WW p p       p p WW
+WW               WW
+WW r             WW
+WW               WW
+WW o   u   u   o WW
+WW               WW
+WWW t         d WWW
+WW   u  sss  u   WW
+WW               WW
+WW    ss   ss    WW
+WW               WW
+WWX             XWW
+WW               WW
+WW               WW
+WW               WW
+WWTTTTTGGTGGTTTTTWW
+WW               WW
+WW           T   WW
+WE @         T1  WW
+WE           T   WW
+WW           T SSWW
+WWX  X        XSSWW
+WWWWWWWWWWWWWWWWWWW

@@ -36,7 +36,8 @@ class Buildings:
                     return self.buildings[here]["inside"]
                 spot = [tile.rect.x // tile.rect.width, tile.rect.y // tile.rect.height]
                 for place_id, place in self.buildings.items():
-                    if place["inside"] == here and spot in self.entrance(place_id):
+                    if place["inside"] == here and spot in self.entrance(place_id) and \
+                            place.get("entrance_floor", self.game.floors.now) == self.game.floors.now:
                         return place_id
         return None
 
@@ -89,6 +90,7 @@ class Buildings:
 
     def stand_outside(self, building):
         """Put the player in the street, facing away from the building they just left."""
+        self.game.floors.go_to(self.buildings[building].get("entrance_floor"))     # Before looking at its walls
         walls = {(wall.rect.x, wall.rect.y) for wall in self.game.current_level["walls"]}
         player = self.game.player.rect
         size = player.width

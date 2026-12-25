@@ -6,6 +6,7 @@ from pathlib import Path
 
 # Import GameState from game_structure
 from game_structure import GameState
+from navigation import MOVED_BERTHS
 
 class SaveSystem:
     def __init__(self, game):
@@ -96,6 +97,15 @@ class SaveSystem:
             "jobs": self.game.jobs.save(),
             "factions": self.game.factions.save(),
 
+            # Where you parked the rover on the surface
+            "surface": self.game.surface.save(),
+
+            # The floor you're on, and the false walls you've found
+            "floors": self.game.floors.save(),
+
+            # Your best score at the gun shop's range
+            "gun_range": self.game.gun_range.save(),
+
             # What has happened in the story, such as who you've met
             "story_flags": self.game.dialogue_manager.game_flags,
 
@@ -181,6 +191,9 @@ class SaveSystem:
         self.game.home.load(save_data.get("home"))
         self.game.jobs.load(save_data.get("jobs"))
         self.game.factions.load(save_data.get("factions"))
+        self.game.surface.load(save_data.get("surface"))
+        self.game.floors.load_found(save_data.get("floors"))
+        self.game.gun_range.load(save_data.get("gun_range"))
         self.game.dialogue_manager.game_flags = dict(save_data.get("story_flags", {}))
 
         # Restore player data
@@ -262,10 +275,12 @@ class SaveSystem:
             
                 # Set docked location if applicable
                 if "docked_location" in save_data["current_location"] and save_data["current_location"]["docked_location"]:
-                    self.game.docked_location = save_data["current_location"]["docked_location"]
+                    docked = save_data["current_location"]["docked_location"]
+                    self.game.docked_location = MOVED_BERTHS.get(docked, docked)
             
                 # Load the location
                 self.game.load_location(location_id)
+                self.game.floors.put_back(save_data.get("floors"), save_data.get("player", {}).get("position"))
         
         # Restore ship data if space travel exists
         if "ship" in save_data and hasattr(self.game, 'space_travel') and hasattr(self.game.space_travel, 'ship'):
@@ -291,7 +306,12 @@ class SaveSystem:
         # Restore where the planets and the ship are (older saves don't have this)
         if "navigation" in save_data:
             self.game.nav.load(save_data["navigation"])
-            self.game.docked_location = save_data["current_location"]["docked_location"]
+            docked = save_data["current_location"]["docked_location"]
+            self.game.docked_location = MOVED_BERTHS.get(docked, docked)
+        elif self.game.awakening.ship_flies() and not save_data.get("current_location", {}).get("docked_location"):
+            # The oldest saves don't say where the ship is. It's on the world you're on, or you'd be stuck there
+            world = self.game.body_of(self.game.current_level["name"])
+            self.game.docked_location = self.game.nav.landing_place(world) if world else self.game.docked_location
 
         # Now the home, the neighbours and the time of day are known, put everybody on the map
         self.game.residents.arrive()

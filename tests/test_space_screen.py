@@ -46,7 +46,7 @@ def test_words_never_overlap():
         launch()
         full = {"iron": 40, "copper": 20, "gold": 12, "uranium": 11, "titanium": 10, "platinum": 7}
         places = list(g.space_travel.locations)
-        for ore, battery, close in itertools.product(({}, {"iron": 6}, full), (100, 9), (None, "rusty_rocket")):
+        for ore, battery, close in itertools.product(({}, {"iron": 6}, full), (100, 9), (None, "ceres")):
             g.collected_resources = dict(ore)
             g.awakening.battery = battery
             g.quest_log.show_banner()

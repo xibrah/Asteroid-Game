@@ -421,6 +421,31 @@
       "shop_inventory": []
     },
     {
+      "id": "gunsmith",
+      "marker": "apron",
+      "name": "Tully",
+      "faction": "psyche_township",
+      "position": {
+        "location": "gun_shop",
+        "x": 448,
+        "y": 672,
+        "map_number": 1
+      },
+      "color": [150, 110, 80],
+      "layers": ["body_2", "clothes_driller", "hair_braids"],
+      "description": "New, not from the books. A township local who runs The Loud End, the gun shop in the machine depths, because the noise bothers nobody down there.",
+      "dialogue": {
+        "default": ["Press T to see what I've got."],
+        "first_meeting": ["Try one on the range before you buy it. Press T to see what I've got."],
+        "returning_player": ["Gus says guns belong in the foundry. Gus also says the siege was a long month. I'm down here, aren't I? Press T to see what I've got."]
+      },
+      "quests": [],
+      "human": true,
+      "shop_name": "The Loud End",
+      "shop_tabs": ["goods"],
+      "shop_inventory": ["space_pistol", "mining_laser", "scattergun"]
+    },
+    {
       "id": "luna_clerk",
       "marker": "apron",
       "name": "Duty-Free Clerk",
@@ -1124,8 +1149,9 @@
       "faction": "independent",
       "position": {
         "location": "rusty_rocket",
-        "x": 640,
-        "y": 704
+        "x": 576,
+        "y": 448,
+        "floor": 1
       },
       "description": "The Rocket's janitor and maintenance robot.",
       "dialogue": {

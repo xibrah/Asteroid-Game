@@ -14,6 +14,45 @@ Your saves are safe: the tests save to a temporary folder, and check at the end 
 - `tests/test_*.py`: one file for each part of the game.
 - `tests/fixtures/`: copies of two old saves, to check that old saves still load.
 
+## 2026-12-25: The surface of Psyche, and a rover to drive on it
+
+Open ground between the township, the Shipyard's lift and the old crash site. It opens once your ship flies.
+- `surface.py`: the doors, what stands on the surface, and the drawing. `surface_ground.py` makes the hills from the letters of
+  `assets/surface/psyche.csv`. `surface_drive.py` does the driving, and the rover's parts in `assets/rovers/rover.csv` say how it handles.
+- The 3D game drives by the same sums. `tests/data/test_drive.json` is what they must both come to.
+- Tests: `tests/test_surface.py`.
+
+## 2026-12-25: The gun shop
+
+In the machine depths at the bottom of Psyche Township, through the east wall by the gear wheels. It opens in chapter four, like the other shops.
+It sells the Space Pistol, the Mining Laser and a new gun, Ruckus (`scattergun` in the files). The shop is The Loud End, and Tully runs it.
+- The range runs north from the long counter. Only the 3D game can shoot there. The flat one shows its floor, and nobody can walk onto it.
+- `gun_range.py`: which guns there are and which are yours, for the 3D game anywhere; the range's map; and your best score, which is saved.
+- `assets/data/guns.json`: how each gun handles. Name, damage and range stay in `items.json`.
+- `assets/maps/gun_shop.csv`: the shop and the range. Its small letters are listed at the top.
+- Tests: `tests/test_gun_shop.py`.
+
+## 2026-12-25: The Rusty Rocket stands on Ceres
+
+You land at Ceres Port and walk over to the Rocket. It's no longer a stop of its own in space or on the map, and N doesn't offer it.
+- From the Rocket the way out is the port. Your ship is boarded there.
+- Older saves: a ship docked at the Rocket is at the port now, and a course to the Rocket is a course to Ceres. The oldest
+  saves don't say where the ship is, so it's put on the world you're on.
+- Stella and the quest list say so too (`assets/dialogues/chapter_two.json`).
+- Tests: `tests/test_ceres_landing.py`.
+
+## 2026-12-25: Places can have floors, and the Rusty Rocket has two decks
+
+`floors.py` has the rules, and `stacked_places.py` puts them in the game. Its top comment says how to add a place.
+Stairs, lifts, openings you look down through, crawlways and false walls are all letters on the maps.
+- The Rocket's bar, stage and lounge are on the lower deck. Stairs on the right go up to a balcony that looks down on the stage,
+  with the cabins along it: four to let, then Lark and Zach's. The captain's hatch is up there too, still locked.
+- One map for each deck: `rusty_rocket.csv` and `rusty_rocket_balcony.csv`. A prop's "floor" says which.
+- From a floor with an opening you see the people and furniture below, dimmer.
+- A save made on a floor brings you back to your spot on it.
+- Mop sweeps the balcony now. Everybody else is where they were.
+- Tests: `tests/test_floors.py` on a made-up place, and `tests/test_rocket_decks.py`.
+
 ## 2026-12-25: Spacewalk repairs mend the hull
 
 The red patches on a spacewalk come from the hull you've really lost: one for each tenth missing, rounded up, at most 10.

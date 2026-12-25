@@ -1,0 +1,14 @@
+# The rover, seen from above, front at the top. One letter is 0.6 m. Built like the ships in assets/ships.
+# How it drives comes from its parts: surface_drive.py adds them up.
+# W wheel (letters that touch are one wheel): grip      M motor: pull       P power cell: top speed
+# C cab: you sit in the front of it                      O cargo rack        H hull       L headlamp
+# G gun mount: adds weight, and does nothing yet
+.LCCL.
+WCCCCW
+WCCCCW
+.HHHH.
+WHPPHW
+WHOOHW
+.OOOO.
+WMOOMW
+WMHHMW

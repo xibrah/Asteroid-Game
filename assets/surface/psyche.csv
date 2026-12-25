@@ -1,0 +1,51 @@
+# The ground of Psyche. One letter is 16 m, so this is about a kilometre across. surface_ground.py turns it into hills.
+# . metal ground   _ metal ground, levelled   1 2 3 higher ground   W cliffs   x the crack, too deep to drive
+# d dust: soft, and magnets hold less   s salt the reactor vented: slippery   b ribs of rock
+# Where the crack is one letter wide, with high ground (1) each side, you can jump it.
+# Y the foot of the station's lift   T the mine's airlock, down to the township   O the township's old way out
+# C the old crash site   @ where the rover starts
+# f somebody friendly could meet you here   h somebody hostile could: neither does anything yet
+WWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWW
+WWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWW
+WW........................................................WW
+WW........................................................WW
+WW.................11111111111............................WW
+WW...............1111111111xxx11.........ddddddd..........WW
+WW..............11123333322xxx111......ddddddddddd........WW
+WW..............11223333322xxx111.....ddddddddddddd.......WW
+WW..............112233333222xxx11.....ddddddddddddd.......WW
+WW..............112222222222xx111.....ddddddddddddd.......WW
+WW..11111.......111222222222xxx11......ddddddddddd........WW
+WW.1111111.......1111111111xxx11.b.......ddddddd..........WW
+WW.1111111.........11111111xxx....b.......................WW
+WW.1111111.................xxx............................WW
+WW.1111111................xxx......b.....b................WW
+WW.1111111........b.......xxx.............................WW
+WW.1111111...............xxx..................___.........WW
+WW.1111111...............xxx................._____........WW
+WW..11111...............xx..................____Y__.......WW
+WW...........ddddddd....xxx................._______.......WW
+WW.........dddddddd_____1x1_____............_______.......WW
+WW......b..dddddddd_____1x1_____.........._T_____@_.......WW
+WW.........ddddddddddd.xxx................___.____........WW
+WW.........ddddddddddd.xxx.........._.....___.............WW
+WW.........ddddddddddd.xxx........._O_....................WW
+WW...........ddddddd....xxx........._ssssss...............WW
+WW.......___............xxx........sssssssss..............WW
+WW......_____............xx........sssssssss..............WW
+WW......__C__............xxx......ssssssssss...b..........WW
+WW......_____.............xxx.....sssssssss...............WW
+WW.......___..............xxx.....sssss...........11111...WW
+WW..................b......xxx...................1111111..WW
+WW..........................xxx..................1111111..WW
+WW.........ddddddddd.b......xxx...111111111......1111111..WW
+WW.......ddddddddddddd.......xxx1111111111111....1111111..WW
+WW.......ddddddddddddd........xxx11111111111111..1111111..WW
+WW.......ddddddddddddd........xx111112222211111...11111...WW
+WW.......ddddddddddddd........11111222222222111...........WW
+WW.......ddddddddddddd........1b111222222222111...........WW
+WW.........ddddddddd..........11111222222222111...........WW
+WW..............................1111122222111.............WW
+WW................................111111111...............WW
+WWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWW
+WWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWW

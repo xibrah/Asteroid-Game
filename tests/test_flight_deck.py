@@ -18,7 +18,7 @@ def dock_at_psyche():
 def test_two_places_to_land():
     dock_at_psyche()
     check("the township comes first, then the flight deck",
-          quiet(g.get_available_destinations) == ["psyche_township", DECK, "eva"], quiet(g.get_available_destinations))
+          quiet(g.get_available_destinations) == ["psyche_township", DECK, "psyche_surface", "eva"], quiet(g.get_available_destinations))
     reached, options = leave(DECK)
     check("you can step out onto the flight deck", reached and g.current_level["name"] == DECK, options)
     check("on the pad", spot() == marker("@")[0], spot())

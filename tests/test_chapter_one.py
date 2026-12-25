@@ -124,7 +124,7 @@ def test_docking_lands_on_the_real_maps():
     working_ship()
     quiet(g.enter_ship_cabin)
     for place, room in (("psyche", "psyche_township"), ("ceres", "ceres_port"), ("pallas", "pallas_wardenhouse"),
-                        ("rusty_rocket", "rusty_rocket"), ("mars", "mars")):
+                        ("mars", "mars")):
         top_up()
         quiet(g.dock_at_location, place)
         g.game_state = S.OVERWORLD

@@ -66,7 +66,7 @@
         },
         "cv": {
           "remember": "stella_sent_you",
-          "text": "There's a journalist at the Rusty Rocket, out by Ceres. CV. A perpetual, like you, and good at asking questions. When you have a way to fly, go and be asked some. Until then, pay for your power and nobody here will bother you.",
+          "text": "There's a journalist at the Rusty Rocket, on Ceres, just off the port. CV. A perpetual, like you, and good at asking questions. When you have a way to fly, go and be asked some. Until then, pay for your power and nobody here will bother you.",
           "answers": [["I'll find CV.", null]]
         }
       }
@@ -75,7 +75,7 @@
       "who": "CV",
       "done": "cv_took_the_case",
       "needs_ship": true,
-      "goal": "Fly to the Rusty Rocket and find CV (in space, N picks a destination)",
+      "goal": "Fly to Ceres and find CV at the Rusty Rocket (in space, N picks a destination)",
       "nodes": {
         "start": {
           "text": "You walk like you're paying by the step. Low battery, or new to town? CV. I ask questions for a living.",
