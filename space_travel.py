@@ -231,6 +231,11 @@ class SpaceTravel:
                 self.near_location = loc_id
                 break
     
+    def space_view_state(self):
+        """What space looks like now, as plain dicts and lists, for VR. Reads and changes nothing (space_view.py)."""
+        import space_view
+        return space_view.space_view_state(self)
+
     def draw(self, screen):
         """Draw the space view with improved ship rotation handling"""
         # The far sky, then two nearer layers of stars, each moving faster than the last

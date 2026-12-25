@@ -4,6 +4,7 @@
 # The engineering lounge's high arching windows (V) look down from above. The central lift (E) goes up to the plaza.
 # Legend: W wall, V the lounge windows above, F dock floor plating, space = walkway, M machinery, S storage,
 # B workbench, T table, C chair, Z charging kiosk, E lift up to the plaza, @ arrival.
+# A the small airlock at the foot of the big door: out to the flight deck (flight_deck).
 # NPC Reference: 1 Chief Engineer Rodrigues, 2 Jack, 3 Priya
 WWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWW
 WWWWWVVVWWWWWVVVWWWWWVVVWWWWWVVVWWWWWVVVWWWWWW
@@ -20,8 +21,8 @@ W  FFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFF  W
 W  FFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFF  W
 W  FFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFF  W
 W  FFFFFFFFFFFFFFFFFFFFF1FFFFFFFFFFFFFFFFFF  W
-W  FFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFF  W
-WMMMM  SS  MMMM                MMMM  SS  MMMMW
+W  FFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFAAW
+WMMMM  SS  MMMM                MMMM  SS      W
 W                                            W
 W Z                                        S W
 W     2                                    S W

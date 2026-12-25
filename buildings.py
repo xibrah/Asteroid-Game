@@ -10,6 +10,9 @@
 #   "always_open": true          It doesn't wait for chapter four.
 #   "way_in", "way_out": "..."   What the hint says after "Press E to", going in and coming back out.
 #   "step_out": [32, 7]          Where you stand when you come out, instead of beside the entrance.
+#   "step_in": [5, 22]           Where you stand when you go in, instead of at the map's @.
+#
+# A building can be inside another one: the flight deck is reached from High Bay Three.
 
 import math
 
@@ -25,9 +28,9 @@ class Buildings:
     def nearby(self):
         """The building you're at the entrance of, or the town outside if you're at the way out. Or None."""
         here = self.game.current_level["name"]
-        kind = "exit" if here in self.buildings else "a"
         for tile in self.game.current_level["objects"]:
-            if getattr(tile, "tile_type", None) == kind and \
+            kind = getattr(tile, "tile_type", None)
+            if (kind == "a" or kind == "exit" and here in self.buildings and not getattr(tile, "is_pad", False)) and \
                     math.dist(tile.rect.center, self.game.player.rect.center) < REACH:
                 if kind == "exit":
                     return self.buildings[here]["inside"]
@@ -48,12 +51,17 @@ class Buildings:
     def is_open(self, building):
         return self.buildings[building].get("always_open", False) or self.game.scenes.happened(OPENS_AFTER)
 
+    def going_out(self, place):
+        """Is this the way out of the building you're in, rather than into another?"""
+        here = self.buildings.get(self.game.current_level["name"])
+        return here is not None and here["inside"] == place
+
     def prompt(self):
         """What pressing E would do here."""
         place = self.nearby()
         if not place:
             return ""
-        if place not in self.buildings:
+        if self.going_out(place):
             here = self.buildings[self.game.current_level["name"]]
             return "Press E to " + here.get("way_out", "go outside")
         building = self.buildings[place]
@@ -66,12 +74,15 @@ class Buildings:
         place = self.nearby()
         if not place:
             return False
-        leaving = self.game.current_level["name"]
-        if place in self.buildings and not self.is_open(place):
+        leaving, going_out = self.game.current_level["name"], self.going_out(place)
+        if not going_out and not self.is_open(place):
             return True
         self.game.load_location(place)
-        if place in self.buildings:
+        if not going_out:
             self.game.shops.remember("visited_" + place)
+            if "step_in" in self.buildings[place]:
+                across, down = self.buildings[place]["step_in"]
+                self.game.player.rect.topleft = (across * self.game.player.rect.width, down * self.game.player.rect.width)
         else:
             self.stand_outside(leaving)
         return True

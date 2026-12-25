@@ -14,17 +14,72 @@ Your saves are safe: the tests save to a temporary folder, and check at the end 
 - `tests/test_*.py`: one file for each part of the game.
 - `tests/fixtures/`: copies of two old saves, to check that old saves still load.
 
+## 2026-12-25: Spacewalk repairs mend the hull
+
+The red patches on a spacewalk come from the hull you've really lost: one for each tenth missing, rounded up, at most 10.
+A whole hull has none. Mending one (E beside it) gives back its share of what was lost, and the last makes the hull
+whole. The patches stay on the ship (`ship.hull_patches`), so going out again shows the same ones; more damage adds
+more, and a tow clears them. After loading a save they're made again from the missing hull (`hull_patches.py`).
+- Tests: `tests/test_spacewalk_repairs.py`.
+
+## 2026-12-25: What space looks like, for VR
+
+`game.space_travel.space_view_state()` (`space_view.py`) returns your ship, the faction ships, rocks, loose ore, shots,
+floating words and the Sun within 1500 steps, as plain dicts and lists ready for JSON. It reads and changes nothing,
+and draws nothing.
+- Every asteroid and piece of loose ore has an `id` now, counted up as they're made (`asteroid.py`), so VR can follow
+  one from frame to frame. A rock also keeps its colour. Neither draws a random number.
+- `ship.max_shield_strength` is the full shield from the start, not only after a shield upgrade.
+- Space can't be replayed from a seed alone: the first rocks and each faction ship's first cooldown are rolled when
+  the game starts. The test re-rolls them after seeding.
+- Tests: `tests/test_space_view.py`, including the same seeded flight with and without it, which must end the same.
+
+## 2026-12-25: Home furniture as fixed props
+
+A map's `_props.json` can stand a piece of home furniture, so a chair looks the same at home, in a bar and in VR:
+`{"furniture": "chair", "x": 5, "y": 3, "flip": false}`. The name is an id in `assets/data/furniture.json`, which gives
+its size, picture and whether it blocks; x and y are its bottom-left tile. You can't pick it up. An unknown name is left
+out with a warning (`props.py`).
+- Tests: `tests/test_furniture_props.py`.
+
+## 2026-12-25: The Shipyard's flight deck, a second place to land at Psyche
+
+`flight_deck` is the open deck beside High Bay Three, like an aircraft carrier's. It's Psyche Station's landing pad.
+- Dock at Psyche and leave your ship: the list has the township first, then the flight deck. `ALSO_LANDS_AT` in
+  `navigation.py` lists the extra places. Your ship is wherever you stepped out last.
+- On pad B1, E takes you back to your ship or on to the plaza.
+- The small airlock at the foot of High Bay Three's big door leads out to it. So a building can be inside another
+  building now (`buildings.py`), and "step_in" says where you stand when you go in. The big door itself doesn't open yet.
+- High Bay Three: four machines moved out from in front of the airlock, and the keel sits one row higher, because the
+  way from the lift was only one tile wide.
+- New people: the Deck Chief and the Launch Signaller, with one placeholder line each.
+- Tests: `tests/test_flight_deck.py`.
+
+## 2026-12-25: Real objects in the Wardenhouse, the Core Museum and Ceres Port
+
+The rooms, doors and people are where they were. What used to be picture letters on the floor (guard posts, cells,
+stores, monitors, glass cases, old robots, the memorial) are props now, in each map's `_props.json`.
+- They block your way, the same in this game and in VR. In the Wardenhouse and Ceres Port the tables and chairs do too.
+- Ceres Port has a navy shuttle, cargo, market stalls, lockers, and its worker robots, which are props too (no R on the map).
+- The Wardenhouse's long desk stood across the control room's door, so it's two desks with the door between them.
+- Tests: `tests/test_maps.py` checks that everything can be reached by a route two tiles wide.
+
 ## 2026-12-25: Ruby's staff at the Rusty Rocket
 
 Seven people work the Rocket now, each with a hello, an everyday line and one thing to ask about.
-- Companions: Dot (small), Velvet (medium) and Duchess (large) are robots; Marisol and Theo are human, and take gifts.
+- Companions: Dot (small), Velvet (medium) and Duchess (large), all robots. Marisol and Theo are guests. Humans take gifts.
 - The Bouncer stands inside the airlock. The books say he shows off his guns, so his forearms are guns.
   He's the map's 5, where the R was. The others stand by x and y in `npcs.json`, like the band.
 - Mop, the janitor robot, is in the hall outside the guest rooms.
 - Everybody new is there by choice; only Lark has a debt. Names, looks and words are placeholders (Lore okayed the words).
 - "size" on Dot and Duchess is for VR. This game ignores it, and their pictures are drawn at their real size.
   VR uses `rocket_dot_vr.png` and `rocket_duchess_vr.png` instead, and scales them.
-- Zack is still missing, and the map's 3 is still his.
+- Zach the barback stands behind the bar, on the map's 3. He's gone once you have a home, which is when Ruby says he missed
+  his shift, and back when `found_zack` happens (nothing sets that yet). "away" in `npcs.json` does this for anybody.
+- Company for the night: ask Dot, Velvet or Duchess, and if she says yes, Ruby's room includes her (50 credits more) and the
+  night has its own pages. One of the three has a night off each day, in turn, and says no. `company.py` has the rules and
+  `assets/dialogues/company.json` the words. Without company, or at Jess's, a room is as before.
+- It's spelled "Zach" wherever players see it. Ids like `find_zack` keep the old spelling, because saves use them.
 - Tests: `tests/test_rocket_staff.py`.
 
 ## 2026-12-25: The Shipyard's new plaza, and High Bay Three

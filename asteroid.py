@@ -1,6 +1,10 @@
+import itertools
 import random
 import math
 import pygame
+
+_ids = itertools.count(1)    # Every asteroid and piece of loose ore gets the next number, so VR can follow it
+
 
 class Resource:
     """Class for resources that can be collected from asteroids"""
@@ -77,6 +81,7 @@ class ResourceRegistry:
 class Asteroid:
     """Class for asteroids that can be mined for resources"""
     def __init__(self, x, y, size=None, resource_registry=None):
+        self.id = next(_ids)
         # Position and movement
         self.x = x
         self.y = y
@@ -142,6 +147,7 @@ class Asteroid:
         g = max(0, min(255, base_color[1] + random.randint(-20, 20)))
         b = max(0, min(255, base_color[2] + random.randint(-20, 20)))
         asteroid_color = (r, g, b)
+        self.color = asteroid_color     # For space_view.py
         
         # Draw the asteroid shape
         center = (self.size + 2, self.size + 2)
@@ -271,6 +277,7 @@ class Asteroid:
 class ResourceParticle:
     """Class for resource particles that can be collected"""
     def __init__(self, x, y, vel_x, vel_y, resource_name, color, amount=1):
+        self.id = next(_ids)
         self.x = x
         self.y = y
         self.vel_x = vel_x

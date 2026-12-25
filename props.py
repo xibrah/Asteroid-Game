@@ -8,6 +8,11 @@
 #
 # Every charger (Z on a map) stands as a kiosk, a prop the maps don't have to list.
 #
+# A map can also stand home furniture as a fixed prop, so a chair looks the same in your home, the bar and
+# the Rocket: {"furniture": "chair", "x": 5, "y": 3, "flip": false}. The name is an id in
+# assets/data/furniture.json. Like every prop, x and y are its bottom-left tile. Its size, picture and whether
+# it's solid come from furniture.json; flip is optional. You can't pick it up or move it.
+#
 # Also here: the edge of a cave ceiling, drawn over you, and a picture far behind the map that moves slowly.
 
 import json
@@ -23,6 +28,7 @@ from map_system import Tile
 SHADOWS = True             # Soft shadows under people and props.
 BACKDROP_SPEED = .3        # How fast a backdrop moves compared to the map, if the place doesn't say.
 KIOSK = "charging_kiosk"   # The picture that stands wherever a map has a Z.
+FURNITURE = "furniture:"   # Before the name, in the id of a piece of furniture standing as a prop.
 
 MAPS = os.path.join("assets", "maps")
 TILE = 32
@@ -42,6 +48,10 @@ class Props:
         self.placed, self.overhangs, self.backdrop = [], [], None
         settings = self.settings(level["name"])
         for prop in settings.get("props", []):
+            if "furniture" in prop:
+                prop = self.furniture(prop)
+                if prop is None:
+                    continue
             self.place(level, prop)
         for tile in level["objects"]:     # You charge from the tile beside it: awakening.py looks after that
             if tile.tile_type == CHARGER:
@@ -55,6 +65,20 @@ class Props:
             return {}
         with open(filename, encoding="utf-8") as file:
             return json.load(file)
+
+    def furniture(self, entry):
+        """A furniture entry as a prop: its id is "furniture:<name>", and its footprint is its size in
+        furniture.json, solid or not. None, with a warning, if furniture.json has no such piece."""
+        piece = self.game.home.pieces.get(entry["furniture"])
+        if piece is None:
+            print(f"Warning: no furniture called {entry['furniture']!r} in furniture.json; leaving it out")
+            return None
+        width, height = piece["size"]
+        prop = dict(entry, id=FURNITURE + entry["furniture"], piece=piece, size=[width, height],
+                    footprint=[(BLOCK if piece["solid"] else NOTHING) * width] * height)
+        if piece["on"] == "wall" or piece.get("flat"):
+            prop["flat"] = True          # Drawn under everybody, as at home
+        return prop
 
     # ---- Standing on the map ----
 
@@ -91,7 +115,7 @@ class Props:
                     walls.remove(wall)
 
         bottom_left = (prop["x"] * TILE, (prop["y"] + 1) * TILE)
-        over = art.picture("props", prop["id"] + "_over")
+        over = None if "piece" in prop else art.picture("props", prop["id"] + "_over")
         if over and prop.get("flip"):
             over = pygame.transform.flip(over, True, False)
         # Only an _over picture, like string lights over a street: nothing is drawn under the people
@@ -101,6 +125,8 @@ class Props:
         self.placed.append((prop, line, place, image, over and (over.get_rect(bottomleft=bottom_left), over)))
 
     def picture(self, prop):
+        if "piece" in prop:          # Furniture looks as it does at home
+            return art.furniture(prop["piece"], prop.get("flip", False))
         image = art.picture("props", prop["id"])
         if not image:     # Until there's a picture: an outline of its size, with its name
             width, height = self.size(prop)

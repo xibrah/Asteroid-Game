@@ -122,13 +122,14 @@ def test_hostile_ships_attack():
     g.player.reputation["earth"] = -30
     yacht = first(fleet, "yacht")
     beside_you(space, yacht, 300)
+    fleet.pick.seed(118)                     # Whether each shot hits is random: the same every run
     for _ in range(20 * 30):                 # Its shots can miss, so give it time
         fleet.update(1 / 30, g.nav)
         if space.ship.hull_strength < 10 ** 6:
             break
     check("a hostile yacht attacks on sight", yacht.target is fleet.player and space.ship.hull_strength < 10 ** 6)
     screen = pygame.Surface((1024, 768))
-    space.camera_offset = [space.ship_pos[0] - 512, space.ship_pos[1] - 384]
+    space.camera_offset = [yacht.pos[0] - 512, yacht.pos[1] - 384]     # Wherever it has flown, its label's on screen
     fleet.draw(screen, space.camera_offset)
     x, y = int(yacht.pos[0] - space.camera_offset[0]), int(yacht.pos[1] - space.camera_offset[1])
     reds = [screen.get_at((px, py))[:3] for px in range(x - 30, x + 30) for py in range(int(y - yacht.size - 24), int(y - yacht.size - 8))]

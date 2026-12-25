@@ -54,11 +54,11 @@
     },
     {
       "id": "find_zack",
-      "title": "Find Zack",
-      "about": "Zack tends the tables at the Rusty Rocket. He missed his shift, and his bed hasn't been slept in. Ruby would like to know if you hear his name. There is no trail yet.",
+      "title": "Find Zach",
+      "about": "Zach tends the tables at the Rusty Rocket. He missed his shift, and his bed hasn't been slept in. Ruby would like to know if you hear his name. There is no trail yet.",
       "open": true,
       "steps": [
-        {"id": "found_zack", "text": "Find out what happened to Zack"}
+        {"id": "found_zack", "text": "Find out what happened to Zach"}
       ]
     }
   ]

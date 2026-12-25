@@ -4,7 +4,8 @@ from collections import deque
 from driver import *
 import test_chapter_four as chapter_four
 
-REDRAWN = ("psyche_township", "rusty_rocket", "shipyard_station", "high_bay")
+FITTED_OUT = ("pallas_wardenhouse", "the_core_museum", "ceres_port")     # The old rooms, with real objects in them
+REDRAWN = ("psyche_township", "rusty_rocket", "shipyard_station", "high_bay", "flight_deck") + FITTED_OUT
 
 
 def tiles(kind):
@@ -80,7 +81,7 @@ def test_pictures_block_the_way():
     for place in REDRAWN:
         quiet(g.load_location, place)
         solid = solid_tiles()
-        for letter in map_system.SOLID_HERE[place + ".csv"].lower():
+        for letter in map_system.SOLID_HERE.get(place + ".csv", "").lower():
             check(f"{place}: {letter} is solid", set(tiles(letter)) <= solid)
         for prop, *_ in g.props.placed:
             for spot, letter in g.props.tiles(prop):
@@ -88,3 +89,29 @@ def test_pictures_block_the_way():
                     check(f"{place}: {prop['id']} blocks {spot}", spot in solid)
                 elif letter == "_":
                     check(f"{place}: {prop['id']} is walkable at {spot}", spot not in solid)
+
+
+def test_two_tiles_wide():
+    """In these places, no door, exit, person or charger is behind a one-tile gap."""
+    chapter_four.settled()
+    for place in FITTED_OUT + ("high_bay", "flight_deck"):
+        quiet(g.load_location, place)
+        open_tiles = reachable()
+        wide = {(x, y) for x, y in open_tiles if any(
+            {(x + a, y + b), (x + a + 1, y + b), (x + a, y + b + 1), (x + a + 1, y + b + 1)} <= open_tiles
+            for a in (0, -1) for b in (0, -1))}
+        start = tuple(value // TILE for value in g.current_level["player_start"])
+        seen, waiting = {start}, [start]
+        while waiting:
+            for spot in beside(waiting.pop()) & wide - seen:
+                seen.add(spot)
+                waiting.append(spot)
+        for spot in tiles("door") + tiles("exit"):
+            check(f"{place}: {spot} is on a wide route", spot in seen)
+        for spot in tiles("a"):
+            check(f"{place}: the way in at {spot} is on a wide route", beside(spot) & seen)
+        for spot in tiles("z"):
+            check(f"{place}: charger at {spot} is on a wide route", beside(spot) & seen)
+        for person in g.npcs:
+            spot = (person.rect.centerx // TILE, person.rect.centery // TILE)
+            check(f"{place}: {person.name} is on a wide route", spot in seen)

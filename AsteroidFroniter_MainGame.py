@@ -23,6 +23,7 @@ from residents import Residents
 import factions
 from factions import FactionPoints
 from shops import Shops
+from company import Company
 from gifts import Gifts
 from jobs import Jobs
 from buildings import Buildings
@@ -109,6 +110,7 @@ class AsteroidFrontier:
         self.factions = FactionPoints(self)
         self.shops = Shops(self)
         self.gifts = Gifts(self)
+        self.company = Company(self)
         self.jobs = Jobs(self)
         self.buildings = Buildings(self)
         self.closed_ways = ClosedWays(self)
@@ -171,6 +173,11 @@ class AsteroidFrontier:
             print(f"Error loading NPCs: {e}")
             return []
 
+    def is_away(self, npc_data):
+        """People can leave for a while. "away" in npcs.json is two story flags: gone after the first, back after the second."""
+        gone, back = npc_data.get("away", (None, None))
+        return self.scenes.happened(gone) and not self.scenes.happened(back)
+
     def load_npcs_from_json(self, location_id):
         """Load NPCs for a location from the npcs.json file"""
         try:
@@ -183,7 +190,7 @@ class AsteroidFrontier:
             # Find NPCs for this location
             for npc_data in npcs_data:
                 position = npc_data.get("position", {})
-                if position.get("location") == location_id:
+                if position.get("location") == location_id and not self.is_away(npc_data):
                     # Get NPC position: the number on the map if they have one, so the map can move them
                     x = position.get("x", 0)
                     y = position.get("y", 0)
@@ -607,8 +614,10 @@ class AsteroidFrontier:
         if current_location_id == "ship_cabin":
             # If docked, player can disembark to the docked location
             if hasattr(self, 'docked_location') and self.docked_location:
-                valid_destinations.append(self.docked_location)
-                print(f"Can disembark to: {self.docked_location}")
+                # Some worlds have more than one place to land, once your ship flies
+                berths = self.nav.berths(self.docked_location) if self.awakening.ship_flies() else [self.docked_location]
+                valid_destinations.extend(berths)
+                print(f"Can disembark to: {berths}")
             # Always add EVA option from ship cabin
             valid_destinations.append("eva")
             print("Can perform EVA")
@@ -711,12 +720,12 @@ class AsteroidFrontier:
     
         # Check if we're in the ship cabin and trying to disembark
         if self.current_level and self.current_level.get("name") == "ship_cabin":
-            if hasattr(self, 'docked_location') and self.docked_location == location_id:
+            if self.docked_location and location_id in self.get_available_destinations():
                 # Disembarking to the docked location
                 print(f"Disembarking to {location_id}")
             
-                # Store the destination before we load the location
-                destination = self.docked_location
+                # Store the destination before we load the location. The ship is at that berth now
+                destination = self.docked_location = location_id
             
                 # The ship stays docked here while we're away
             
@@ -987,6 +996,11 @@ class AsteroidFrontier:
     
         # Draw the ship based on layout
         repair_points = []
+        # The red patches come from the hull you've lost, and stay on the ship till mended (hull_patches.py)
+        import hull_patches
+        ship = getattr(getattr(self, "space_travel", None), "ship", None)
+        spots = [(x, y) for y, row in enumerate(ship_layout) for x, tile in enumerate(row) if tile == 'H']
+        patched = {tuple(patch["tile"]): patch for patch in hull_patches.sync(ship, spots)} if ship else {}
     
         for y, row in enumerate(ship_layout):
             for x, tile in enumerate(row):
@@ -999,7 +1013,7 @@ class AsteroidFrontier:
                         pygame.draw.rect(ship_image, (50, 50, 50), rect, 1)  # Add border
                 
                     # Add damage points for certain areas (to enable repair)
-                    if tile == 'H' and random.random() < 0.1:  # Random hull damage
+                    if tile == 'H' and (x, y) in patched:     # Hull damage
                         # Draw damage
                         damage_size = tile_size - 4
                         damage_rect = pygame.Rect(x * tile_size + 2 + edge, y * tile_size + 2 + edge, damage_size, damage_size)
@@ -1011,6 +1025,7 @@ class AsteroidFrontier:
                         repair_point.image.fill((150, 50, 50))
                         repair_point.rect = damage_rect.copy()
                         repair_point.repair_type = "hull"
+                        repair_point.patch = patched[(x, y)]
                         repair_point.relative_pos = (x * tile_size + 2 + edge, y * tile_size + 2 + edge)
                         repair_points.append(repair_point)
     
@@ -1192,6 +1207,9 @@ class AsteroidFrontier:
             # Remove this repair point
             self.current_level["objects"].remove(repair_point)
             self.current_level["all_sprites"].remove(repair_point)
+            import hull_patches
+            if getattr(repair_point, "patch", None):     # Its share of the hull comes back
+                hull_patches.mend(self.space_travel.ship, repair_point.patch)
             print("Hull damage repaired!")
     
         elif repair_type == "engine":

@@ -492,11 +492,11 @@
       "title": "The Runaway Barback",
       "giver": "ruby",
       "type": "side_quest",
-      "description": "Help Ruby find Zack, a young Martian who recently started working at The Rusty Rocket but has gone missing.",
-      "long_description": "Zack, a young man who escaped indentured service on Mars, has been working as a barback at The Rusty Rocket. After receiving threatening messages from his former Martian employers, he's disappeared. Ruby is concerned for his safety and wants you to find him before the Martian debt collectors do.",
+      "description": "Help Ruby find Zach, a young Martian who recently started working at The Rusty Rocket but has gone missing.",
+      "long_description": "Zach, a young man who escaped indentured service on Mars, has been working as a barback at The Rusty Rocket. After receiving threatening messages from his former Martian employers, he's disappeared. Ruby is concerned for his safety and wants you to find him before the Martian debt collectors do.",
       "objectives": [
         {
-          "description": "Search Zack's quarters for clues",
+          "description": "Search Zach's quarters for clues",
           "target": 1,
           "location": "rusty_rocket",
           "type": "inspect"
@@ -508,19 +508,19 @@
           "type": "talk"
         },
         {
-          "description": "Track Zack to his hiding place",
+          "description": "Track Zach to his hiding place",
           "target": 1,
           "location": "ceres_port",
           "type": "find"
         },
         {
-          "description": "Protect Zack from Martian debt collectors",
+          "description": "Protect Zach from Martian debt collectors",
           "target": 1,
           "location": "ceres_port",
           "type": "combat"
         },
         {
-          "description": "Return Zack safely to The Rusty Rocket",
+          "description": "Return Zach safely to The Rusty Rocket",
           "target": 1,
           "location": "rusty_rocket",
           "type": "escort"
@@ -544,7 +544,7 @@
         "offer": [
           {
             "speaker": "ruby",
-            "text": "I'm worried about Zack, my new barback. He didn't show up for his shift, and his room hasn't been touched since yesterday."
+            "text": "I'm worried about Zach, my new barback. He didn't show up for his shift, and his room hasn't been touched since yesterday."
           },
           {
             "speaker": "ruby",
@@ -566,7 +566,7 @@
         "in_progress": [
           {
             "speaker": "ruby",
-            "text": "Have you found any sign of Zack? I'm getting more concerned by the hour."
+            "text": "Have you found any sign of Zach? I'm getting more concerned by the hour."
           }
         ],
         "completion": [
@@ -576,7 +576,7 @@
           },
           {
             "speaker": "ruby",
-            "text": "Zack told me how you stood up for him. That took courage. The Rusty Rocket won't forget this debt."
+            "text": "Zach told me how you stood up for him. That took courage. The Rusty Rocket won't forget this debt."
           },
           {
             "speaker": "ruby",
@@ -586,7 +586,7 @@
         "failure": [
           {
             "speaker": "ruby",
-            "text": "I've just received word that Zack was taken off-station by those Martian thugs. Back to indenture, or worse."
+            "text": "I've just received word that Zach was taken off-station by those Martian thugs. Back to indenture, or worse."
           },
           {
             "speaker": "ruby",

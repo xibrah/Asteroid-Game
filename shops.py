@@ -8,6 +8,7 @@
 import json
 import os
 
+from company import PRICE as COMPANY_PRICE
 from item_inventory import Item
 from residents import DAY_SECONDS
 
@@ -63,11 +64,16 @@ class Shops:
         for item_id in keeper.shop_inventory:
             item = self.items[item_id]
             price = PRICES.get(item_id, item["value"])
+            note = self.words["goods"].get(item_id, item["description"])
+            guest = self.game.company.with_room(keeper) if item_id == ROOM else None
+            if guest:     # Agreed with one of Ruby's companions (company.py)
+                price += COMPANY_PRICE
+                note = self.game.company.words["room_note"].format(name=guest)
             kept = item["type"] != "service"
             rows.append({
                 "id": item_id,
                 "name": item["name"],
-                "note": self.words["goods"].get(item_id, item["description"]),
+                "note": note,
                 "price": price,
                 "can_afford": self.game.player.credits >= price,
                 # One tool is enough. You can carry several of anything that stacks
@@ -88,19 +94,21 @@ class Shops:
         self.game.factions.award(f"buy:{keeper.id}")
 
         if item_id == ROOM:
-            self.sleep()
+            self.sleep(keeper)
             return ""
         return f"Bought: {row['name']}."
 
     def remember(self, fact):
         self.game.dialogue_manager.game_flags[fact] = True
 
-    def sleep(self):
+    def sleep(self, keeper):
         """A night in a rented room: a full battery, some time gone by, and a save."""
         self.remember("rented_room")
+        company = self.game.company.spend_night(keeper)
         self.game.awakening.battery = 100
         self.game.nav.update(SLEEP_SECONDS)
         self.game.residents.settle()
         self.game.close_shop()
         saved = self.game.save_system.save_game(SLEEP_SAVE)
-        self.game.awakening.story = list(self.words["sleep"] if saved else self.words["sleep_not_saved"])
+        pages = self.words["sleep"] if saved else self.words["sleep_not_saved"]
+        self.game.awakening.story = company + pages[-1:] if company else list(pages)     # The last is about the save

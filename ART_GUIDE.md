@@ -98,7 +98,8 @@ The first picture is also the face in conversations, at three times the size.
 | lark_singing | Lark singing. All four pictures play in turn; the first is the same calm pose |
 | rocket_bouncer | The Rusty Rocket's bouncer, whose forearms are guns |
 | rocket_dot, rocket_velvet, rocket_duchess | Ruby's robot companions: small, medium and large |
-| rocket_marisol, rocket_theo | Ruby's human companions |
+| rocket_marisol, rocket_theo | Guests at the Rusty Rocket |
+| rocket_zach | Zach, the barback |
 | rocket_mop | The Rocket's janitor robot |
 | asul | Asul, who runs the Shipyard Station's operations. She's too perfect, and nothing else gives her away: exact symmetry, and pictures 1 and 3 are the same, so she never breathes |
 | storekeeper | Lars |
