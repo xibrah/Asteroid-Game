@@ -6,11 +6,10 @@ import math
 import json
 
 # Import game modules
-from game_structure import GameState, Player
-from map_system import Level, Tile, Camera
-from character_system import Character, Player as PlayerCharacter, NPC as NPCCharacter
+from game_structure import GameState
+from map_system import Level, Camera
+from character_system import Player as PlayerCharacter, NPC as NPCCharacter
 from dialogue_quest_system import DialogueManager, QuestManager
-from item_inventory import Inventory, ItemFactory
 from space_travel_system import SystemMap, Location
 from save_system import SaveSystem, SaveLoadMenu
 from merchant_system import MerchantSystem
@@ -52,11 +51,7 @@ COUNTER_RANGE = TILE_SIZE * 3    # How far E reaches across a counter: two tiles
 FPS = 60
 
 # Colors
-BLACK = (0, 0, 0)
 WHITE = (255, 255, 255)
-RED = (255, 0, 0)
-BLUE = (0, 0, 255)
-SPACE_BG = (5, 5, 20)
 
 # Set up the display - pure Pygame, no OpenGL
 screen = pygame.display.set_mode((SCREEN_WIDTH, SCREEN_HEIGHT))
@@ -91,9 +86,7 @@ class AsteroidFrontier:
         self.npcs = pygame.sprite.Group()
         
         # Load game data from files
-        self.npcs_data = self.load_npcs()
         self.locations_data = self.load_locations()
-        self.quests_data = self.load_quests()
         self.items_data = self.load_items()
         
         # Create solar system map
@@ -102,11 +95,7 @@ class AsteroidFrontier:
         
         # The ship, its cargo and the space around it
         self.create_space_travel()
-        self.in_space_mode = False
         
-        # Create locations
-        self.locations = self.create_locations()
-
         # A new game opens in the wreck, with nothing
         self.ship_upgrades = {}      # Upgrade id -> level bought
         self.awakening = Awakening(self)
@@ -151,7 +140,6 @@ class AsteroidFrontier:
         
         # Menu system
         self.active_tab = 0  # 0: Items, 1: Self, 2: Map, 3: Quests, 4: Settings
-        self.menu_open = False  # Track if the menu is open
     
         # Game flags
         self.show_inventory = False
@@ -294,16 +282,6 @@ class AsteroidFrontier:
             print(f"Error loading locations: {e}")
             return []
 
-    def load_quests(self):
-        """Load quest data from JSON file"""
-        try:
-            with open(os.path.join('assets', 'quests', 'quests.json'), 'r') as file:
-                data = json.load(file)
-                return data["quests"]
-        except (FileNotFoundError, json.JSONDecodeError) as e:
-            print(f"Error loading quests: {e}")
-            return []
-
     def load_items(self):
         """Load item data from JSON file"""
         try:
@@ -413,84 +391,6 @@ class AsteroidFrontier:
         else:
             return (200, 200, 200)  # Default gray for neutrals
 
-    def create_locations(self):
-        """Create detailed location information"""
-        locations = {}
-        
-        # Psyche Township
-        locations["psyche_township"] = {
-            "map_file": "psyche_township.csv",
-            "npcs": [
-                {
-                    "name": "Stella",
-                    "x": 10,
-                    "y": 8,
-                    "dialogue": ["Welcome to Psyche Township!", "I'm Governor Stella Vega."],
-                    "quest": None
-                },
-                {
-                    "name": "Gus",
-                    "x": 15,
-                    "y": 12,
-                    "dialogue": ["As mayor, I'm trying to keep the peace here.", "The Earth garrison is causing trouble."],
-                    "quest": {
-                        "id": "q001",
-                        "title": "Supply Run",
-                        "description": "Collect supplies for the township.",
-                        "objectives": ["Collect 5 supply crates"],
-                        "reward_credits": 100,
-                        "reward_xp": 50
-                    }
-                },
-                {
-                    "name": "#27",
-                    "x": 9,
-                    "y": 8,
-                    "dialogue": ["Unit designation 27 acknowledges your presence.", "Security protocols are active."],
-                    "quest": None
-                }
-            ],
-            "items": [
-                {"id": "medkit", "x": 12, "y": 10, "quantity": 1},
-                {"id": "space_pistol", "x": 18, "y": 15, "quantity": 1}
-            ],
-            "services": ["shop", "repair", "inn"]
-        }
-        
-        # Rusty Rocket (on Ceres)
-        locations["rusty_rocket"] = {
-            "map_file": "rusty_rocket.csv",
-            "npcs": [
-                {
-                    "name": "Ruby",
-                    "x": 8,
-                    "y": 5,
-                    "dialogue": ["Welcome to The Rusty Rocket!", "We offer the finest hospitality in the Belt."],
-                    "quest": None
-                },
-                {
-                    "name": "CV",
-                    "x": 15,
-                    "y": 7,
-                    "dialogue": ["Looking for news? I've got stories from all over the system.", "Just don't believe everything Earth tells you."],
-                    "quest": {
-                        "id": "q002",
-                        "title": "The Truth Behind the News",
-                        "description": "Help CV gather information for his next exposé.",
-                        "objectives": ["Record 3 garrison conversations"],
-                        "reward_credits": 150,
-                        "reward_xp": 75
-                    }
-                }
-            ],
-            "items": [
-                {"id": "energy_pack", "x": 10, "y": 12, "quantity": 2}
-            ],
-            "services": ["inn", "drinks"]
-        }
-        
-        return locations
-    
     def load_location(self, location_id):
         """Load a specific location's map and NPCs"""
         print(f"Loading location: {location_id}")
@@ -1136,57 +1036,6 @@ class AsteroidFrontier:
     
         # Return to ship cabin
         return self.enter_ship_cabin()
-        print(f"Loading location: {location_id}")
-    
-        try:
-            # Special handling for ship cabin
-            if location_id == "ship_cabin":
-                # Load the ship cabin map file
-                map_file = "mvp_ship_cabin.csv"
-                level = Level(location_id, map_file, SCREEN_WIDTH, SCREEN_HEIGHT, TILE_SIZE)
-                self.current_level = level.get_data()
-            else:
-                # Check if location exists in our data
-                location_data = None
-                for loc in self.locations_data:
-                    if loc.get('id') == location_id:
-                        location_data = loc
-                        break
-            
-                # Get map file name
-                map_file = f"{location_id}.csv" # Use .csv extension
-                if location_data and 'map_file' in location_data:
-                    map_file = location_data['map_file']
-            
-                # Load map using Level class
-                level = Level(location_id, map_file, SCREEN_WIDTH, SCREEN_HEIGHT, TILE_SIZE)
-                self.current_level = level.get_data()
-        
-            # Place player at starting position
-            if hasattr(self, 'player') and "player_start" in self.current_level:
-                # First, ensure we have a valid start position
-                if self.current_level["player_start"][0] > 0 and self.current_level["player_start"][1] > 0:
-                    self.player.rect.x = self.current_level["player_start"][0]
-                    self.player.rect.y = self.current_level["player_start"][1]
-                    print(f"Placing player at start position: ({self.player.rect.x}, {self.player.rect.y})")
-                else:
-                    # Fallback: Place player in the center of the map
-                    self.player.rect.x = self.current_level["width"] // 2
-                    self.player.rect.y = self.current_level["height"] // 2
-                    print(f"Using fallback player position: ({self.player.rect.x}, {self.player.rect.y})")
-
-            # Load NPCs from JSON
-            self.npcs = self.load_npcs_from_json(location_id)
-        
-            # Update camera with map size
-            self.camera.set_map_size(self.current_level["width"], self.current_level["height"])
-        
-            return True
-        
-        except Exception as e:
-            print(f"ERROR in load_location: {e}")
-            self.create_default_level()
-            return False  # Still return False to indicate failure
     
     def check_repair_interaction(self):
         """Check if player is interacting with repair points during EVA"""
@@ -1380,17 +1229,6 @@ class AsteroidFrontier:
             self.merchant_system.game = self
     
         return self.merchant_system
-    
-    def update_merchant_menu(self, dt):
-        """Update the merchant menu state"""
-        if self.game_state != GameState.MERCHANT:
-            return
-    
-        # Check for escape key to exit merchant menu
-        keys = pygame.key.get_pressed()
-        if keys[pygame.K_ESCAPE]:
-            self.game_state = GameState.OVERWORLD
-            print("Exiting merchant menu")
     
     def handle_merchant_events(self, event):
         """Handle events for the merchant menu"""
@@ -2219,7 +2057,6 @@ class AsteroidFrontier:
                         if self.current_level and 'name' in self.current_level:
                             self.load_location(self.current_level['name'])
                             self.game_state = GameState.OVERWORLD
-                            self.in_space_mode = False
                         else:
                             # Fallback to main menu
                             self.game_state = GameState.MAIN_MENU

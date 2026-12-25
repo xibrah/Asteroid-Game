@@ -17,13 +17,13 @@ def asul():
     out = sh.copy()
     T, H = 32, 44
     def cell(c, r): return sh.crop((c * T, r * H, c * T + T, r * H + H))
-    def sym(img):                                     # exact symmetry: the left half, mirrored
+    def sym(img):                                     # the left half, mirrored
         left = img.crop((0, 0, 16, H)); img = img.copy()
         img.paste(left.transpose(Image.FLIP_LEFT_RIGHT), (16, 0)); return img
     for r in range(4):
         stand = cell(0, r)
         if r in (0, 3): stand = sym(stand)
-        out.paste(stand, (0, r * H)); out.paste(stand, (2 * T, r * H))     # no breath: both standing frames identical
+        out.paste(stand, (0, r * H)); out.paste(stand, (2 * T, r * H))     # the two standing frames
         step = cell(1, r)
         out.paste(step, (T, r * H))
         if r in (0, 3): out.paste(step.transpose(Image.FLIP_LEFT_RIGHT), (3 * T, r * H))   # the other step, an exact mirror
