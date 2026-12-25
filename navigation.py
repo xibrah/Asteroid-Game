@@ -28,6 +28,7 @@ PART_OF = {
     "ceres_port": "ceres",
     "pallas_wardenhouse": "pallas",
     "the_core_museum": "pallas",
+    "luna_spaceport": "luna",
 }
 
 # Where you step out when you dock at a dot on the map.
@@ -35,6 +36,7 @@ LANDS_AT = {
     "psyche": "psyche_township",
     "ceres": "ceres_port",
     "pallas": "pallas_wardenhouse",
+    "luna": "luna_spaceport",
 }
 
 

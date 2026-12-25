@@ -1,0 +1,10 @@
+{
+  "backdrop": {"speed": 0.15},
+  "props": [
+    {"id": "patrol_yacht", "x": 12, "y": 8, "footprint": ["........", "########", "########"]},
+    {"id": "gantry", "x": 2, "y": 8, "footprint": ["..", "..", "..", "..", "..", "##"]},
+    {"id": "gantry", "x": 20, "y": 8, "flip": true, "footprint": ["..", "..", "..", "..", "##", "##"]},
+    {"id": "antenna", "x": 25, "y": 4, "footprint": [".", ".", "."]},
+    {"id": "dish", "x": 30, "y": 4, "footprint": ["..", ".."]}
+  ]
+}

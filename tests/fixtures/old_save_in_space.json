@@ -1,0 +1,59 @@
+{
+  "meta": {
+    "version": "0.1",
+    "timestamp": "2026-12-19T11:14:21.232473",
+    "save_name": "quicksave"
+  },
+  "player": {
+    "position": {
+      "x": 448,
+      "y": 461
+    },
+    "health": 100,
+    "max_health": 100,
+    "credits": 545
+  },
+  "inventory": {
+    "items": [
+      {
+        "id": "iron",
+        "name": "Iron",
+        "type": "resource",
+        "quantity": 14,
+        "value": 20
+      },
+      {
+        "id": "gold",
+        "name": "Gold",
+        "type": "resource",
+        "quantity": 3,
+        "value": 20
+      },
+      {
+        "id": "copper",
+        "name": "Copper",
+        "type": "resource",
+        "quantity": 15,
+        "value": 20
+      }
+    ]
+  },
+  "resources": {},
+  "current_location": {
+    "id": "rusty_rocket",
+    "docked_location": null
+  },
+  "ship": {
+    "hull_strength": 56,
+    "shield_strength": 5.5,
+    "thrust_power": 0.12100000000000001,
+    "rotation_speed": 3.3000000000000003,
+    "max_speed": 4.95
+  },
+  "game_flags": {
+    "tutorial_completed": false
+  },
+  "visited_locations": [
+    "psyche_township"
+  ]
+}

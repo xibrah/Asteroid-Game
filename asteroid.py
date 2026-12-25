@@ -489,6 +489,16 @@ class AsteroidField:
         
         return destroyed_asteroids
     
+    def mine(self, asteroid, amount):
+        """Somebody else mines an asteroid (a township miner): it wears down and, mined out, it's gone.
+        Its ore goes into their hold, so none is left floating for you. Returns True when it's gone."""
+        if asteroid not in self.asteroids:
+            return True
+        if asteroid.take_damage(amount):
+            self.asteroids.remove(asteroid)
+            return True
+        return False
+
     def check_player_collision(self, player_x, player_y, player_radius):
         """Check if player collides with asteroids"""
         for asteroid in self.asteroids:

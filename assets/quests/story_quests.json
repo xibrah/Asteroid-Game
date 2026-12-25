@@ -1,5 +1,5 @@
 {
-  "how_this_works": "The quest log, in story order. 'about' is what the right-hand pane says. 'steps' are the sub-points, in order: 'id' ties a step to the game (see quest_log.py), 'text' is yours to rewrite. 'surprise': true hides the steps that are still to come.",
+  "how_this_works": "The quest log, in story order. 'about' is what the right-hand pane says. 'steps' are the sub-points, in order: 'id' ties a step to the game (see quest_log.py), 'text' is yours to rewrite. 'surprise': true hides the steps that are still to come. 'open': true means the steps can be done in any order, and none of them is shown as a banner.",
   "quests": [
     {
       "id": "awakening",
@@ -35,6 +35,30 @@
         {"id": "carve", "text": "Carve out the plot"},
         {"id": "door", "text": "Make and fit a door"},
         {"id": "connect", "text": "Join the township's power"}
+      ]
+    },
+    {
+      "id": "settling_in",
+      "title": "Chapter four: Settling in",
+      "about": "You have a door, and it has a street outside it. There's a store, a bar with rooms, and people who live here. None of it is urgent.",
+      "open": true,
+      "steps": [
+        {"id": "visited_township_store", "text": "Visit the new township store"},
+        {"id": "met_neighbours", "text": "Meet your neighbours"},
+        {"id": "gave_gift", "text": "Give somebody something to eat or drink"},
+        {"id": "did_job", "text": "Do a job for the Mining Coordinator"},
+        {"id": "decorated", "text": "Put some furniture in your home"},
+        {"id": "rented_room", "text": "Rent a room for the night"},
+        {"id": "heard_about_zack", "text": "Look in on Ruby at the Rusty Rocket"}
+      ]
+    },
+    {
+      "id": "find_zack",
+      "title": "Find Zack",
+      "about": "Zack tends the tables at the Rusty Rocket. He missed his shift, and his bed hasn't been slept in. Ruby would like to know if you hear his name. There is no trail yet.",
+      "open": true,
+      "steps": [
+        {"id": "found_zack", "text": "Find out what happened to Zack"}
       ]
     }
   ]

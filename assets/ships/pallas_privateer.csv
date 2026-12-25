@@ -1,0 +1,22 @@
+# Pallas privateer: patched together, lopsided, armed.
+# Style: pallas
+# Legend:
+# E = Empty space
+# H = Hull/Structure
+# C = Cockpit/Helm
+# T = Thruster
+# S = Steering thruster
+# W = Weapon mount
+# P = Power core
+# G = Shield generator
+# O = Cargo hold
+# X = Special equipment
+
+EEEWEEEEE
+EEHHCHEEE
+EHHHHHHWE
+SHHOHHHHE
+EHHHPHHSE
+EEHHHHHEE
+EHHEHHHHE
+ETEETETEE

@@ -5,6 +5,8 @@ import pygame
 import json
 import os
 
+import art
+
 class DialogueNode:
     def __init__(self, text, responses=None, actions=None):
         self.text = text
@@ -121,6 +123,8 @@ class DialogueManager:
         scene = self.story.conversation(npc) if self.story else None
         if scene:
             self.dialogue_tree = scene
+            if hasattr(npc, "resident") or npc.id == "coordinator":     # Story scenes have no small talk
+                self.story.game.gifts.add_to(npc, scene)
             self.active_dialogue = scene.get_node("start")
             return self.active_dialogue
 
@@ -165,7 +169,7 @@ class DialogueManager:
                     if isinstance(messages, list) and messages:
                         # Don't add topics that are conditionally shown elsewhere
                         if topic != "quest_offer" and topic != "quest_accept" and topic != "quest_decline":
-                            responses.append((f"Tell me about {topic.replace('_', ' ')}.", topic))
+                            responses.append((f"Tell me about {topic.replace('about_', '').replace('_', ' ')}.", topic))
         
             if has_quest and not quest_offered:
                 responses.append(("I heard you might have work for me?", "quest_offer"))
@@ -235,10 +239,13 @@ class DialogueManager:
     
             self.dialogue_tree.add_node("exit", "See you around!", [], {"end_dialogue": True})
     
+            if self.story:
+                self.story.game.gifts.add_to(npc, self.dialogue_tree)
+
             # Start the dialogue
             self.active_dialogue = self.dialogue_tree.get_node("start")
             return self.active_dialogue
-    
+
         else:
             # Use the original method for NPCs without full dialogue data
             # Your existing code for loading default dialogue here...
@@ -358,6 +365,9 @@ class DialogueManager:
                     # Set current node to else path
                     self.active_dialogue.current_node = flag_check["else"]
         
+        if "call" in actions:
+            actions.pop("call")()     # Once only: a node's actions are looked at again when you leave it
+
         if "open_shop" in actions and self.current_npc:
             # In a real game, you'd open the shop interface
             pass
@@ -398,6 +408,7 @@ class DialogueManager:
         
         # Draw NPC name
         if self.current_npc:
+            art.draw_portrait(target, self.current_npc, dialogue_box)
             name_text = self.name_font.render(self.current_npc.name, True, (255, 255, 255))
             target.blit(name_text, (box_x + 20, box_y + 15))
         
@@ -541,7 +552,10 @@ class QuestManager:
             quest.objective_targets = quest_data.get("objective_targets", [1] * len(quest.objectives))
             quest.credit_reward = quest_data.get("credit_reward", 0)
             quest.xp_reward = quest_data.get("xp_reward", 0)
-            quest.reputation_changes = quest_data.get("reputation_changes", {})
+            # Faction points: quests.json has them under rewards.reputation. The older reputation_changes works too
+            quest.reputation_changes = dict(quest_data.get("rewards", {}).get("reputation", {}))
+            for faction, change in quest_data.get("reputation_changes", {}).items():
+                quest.reputation_changes[faction] = quest.reputation_changes.get(faction, 0) + change
             quest.prerequisite_quests = quest_data.get("prerequisite_quests", [])
             
             # Would also handle item rewards here

@@ -1,0 +1,84 @@
+{
+  "_about": "Faction ships in space: who they are, how they fight, and what fighting them costs you. Read by space_npcs.py. Speeds are steps a second (your ship's top speed is about 300), times are seconds, ranges are steps. Your ship has about 56 hull and fires for 30.",
+
+  "points": {
+    "_about": "Faction points you lose for shooting a faction's ships. A hit costs points at most once every hit_every_seconds, per faction. The freighter flies for Mars.",
+    "hit": -2,
+    "hit_every_seconds": 1.0,
+    "destroy": -15,
+    "enemy_bonus": {
+      "_about": "Shooting a faction's enemies pleases the other side. These are the only points fighting earns.",
+      "_how": "who is pleased: {whose ships you shot: points}",
+      "pallas": {"earth": {"hit": 1, "destroy": 5}},
+      "earth": {"pallas": {"destroy": 5}}
+    }
+  },
+
+  "attitude": {
+    "_about": "How a faction's ships treat you, from your points with them. Below wary_below they shadow you and hail you; at hostile_at or less they attack you on sight.",
+    "wary_below": -10,
+    "hostile_at": -25,
+    "provoked_until_out_of": 900,
+    "allies_join_within": 700
+  },
+
+  "kinds": {
+    "yacht":     {"name": "Earth patrol yacht",  "faction": "earth",           "layout": "earth_patrol_yacht.csv", "hull": 120, "shield": 30, "damage": 6, "range": 380, "cooldown": 1.2, "accuracy": 0.6, "speed": 140, "sensor": 650},
+    "cutter":    {"name": "Martian cutter",      "faction": "mars",            "layout": "mars_cutter.csv",        "hull": 160, "shield": 40, "damage": 8, "range": 400, "cooldown": 1.0, "accuracy": 0.65, "speed": 160, "sensor": 700},
+    "privateer": {"name": "Pallas privateer",    "faction": "pallas",          "layout": "pallas_privateer.csv",   "hull": 100, "shield": 0,  "damage": 6, "range": 360, "cooldown": 1.1, "accuracy": 0.6, "speed": 150, "sensor": 650,
+                 "_mining": "Pallas is a miners' union: between fights, privateers mine. They look within mine_scan_range of themselves, but no further than max_detour from their route, and never take a rock somebody else has claimed. An enemy within sensor range (an Earth yacht, a freighter, or you if Pallas is hostile) and they drop it.",
+                 "mine_scan_range": 900, "max_detour": 1200, "mine_distance": 45, "beam_range": 110, "mine_rate": 6},
+    "freighter": {"name": "Rodgers freighter",   "faction": "mars",            "layout": "rodgers_freighter.csv",  "hull": 220, "shield": 0,  "damage": 0, "range": 0,   "cooldown": 1.0, "accuracy": 0,   "speed": 50,  "sensor": 500},
+    "miner":     {"name": "Township miner",      "faction": "psyche_township", "layout": "psyche_miner.csv",       "hull": 60, "shield": 0, "damage": 0, "range": 0, "cooldown": 1.0, "accuracy": 0, "speed": 70, "sensor": 500,
+                 "_mining": "Miners look for asteroids within scan_range of their work area, wait mine_distance from the rock's edge, beam it from up to beam_range off its edge, and wear it down by mine_rate health a second (asteroids have 40 to 120).",
+                 "scan_range": 900, "mine_distance": 45, "beam_range": 110, "mine_rate": 8}
+  },
+
+  "_fleet_about": "Every ship in space. A path is [\"circle\", place, how far out, speed] (negative speed goes the other way), [\"between\", place, place, speed], [\"escort\", which ship in this list, how far right, how far back] or [\"mine\", place, how far out, where round it in degrees]. Ships that are shot down come back home after respawn_seconds.",
+  "fleet": [
+    {"kind": "yacht",     "path": ["circle", "earth", 420, 60]},
+    {"kind": "yacht",     "path": ["circle", "luna", 260, 45]},
+    {"kind": "yacht",     "path": ["circle", "ceres", 380, 55]},
+    {"kind": "cutter",    "path": ["circle", "mars", 450, 70]},
+    {"kind": "freighter", "path": ["between", "mars", "ceres", 40]},
+    {"kind": "cutter",    "path": ["escort", 4, -150, 90]},
+    {"kind": "cutter",    "path": ["escort", 4, 150, 90]},
+    {"kind": "privateer", "path": ["circle", "pallas", 380, 65]},
+    {"kind": "privateer", "path": ["between", "pallas", "ceres", 70]},
+    {"kind": "miner",     "path": ["mine", "psyche", 260, 30]},
+    {"kind": "miner",     "path": ["mine", "psyche", 320, 150]},
+    {"kind": "miner",     "path": ["mine", "psyche", 220, 260]}
+  ],
+
+  "fights": {
+    "_about": "Who fights whom without you. They shoot at npc_damage of their usual damage, and break off at break_off_at of their hull, except one fight in fight_to_the_end, which goes on until a ship is shot down. Miners call call_for_help ships within help_within when they're shot.",
+    "enemies": {"privateer": ["yacht", "freighter"], "yacht": ["privateer"]},
+    "npc_damage": 0.5,
+    "break_off_at": 0.5,
+    "fight_to_the_end": 0.15,
+    "repair_per_second": 2,
+    "call_for_help": ["mars"],
+    "help_within": 2500,
+    "respawn_seconds": 120
+  },
+
+  "colors": {
+    "earth": [77, 166, 255], "mars": [242, 166, 94], "pallas": [190, 140, 220], "psyche_township": [143, 222, 93],
+    "hostile": [235, 86, 75]
+  },
+
+  "words": {
+    "_about": "Placeholders. {name} is the ship's name.",
+    "wary": {
+      "earth": "Earth patrol to unregistered vessel: we are watching you.",
+      "mars": "Martian cutter here. Keep your distance, pilot.",
+      "pallas": "Pallas privateer. You're a long way from friends.",
+      "psyche_township": "Township miner here. Leave us be."
+    },
+    "help": "Mayday, mayday, a township miner is under fire!",
+    "shot_down": [
+      "...",
+      "HULL BREACHED.\nA tug found what was left of you, and towed your ship to {place}.\nThey patched the hull, and left a bill: {fee} credits."
+    ]
+  }
+}

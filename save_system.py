@@ -35,6 +35,7 @@ class SaveSystem:
                 "health": self.game.player.health,
                 "max_health": getattr(self.game.player, 'max_health', 100),
                 "credits": getattr(self.game.player, 'credits', 0),
+                "reputation": dict(self.game.player.reputation),     # Faction points
                 # Add other player attributes here
             },
             
@@ -81,6 +82,13 @@ class SaveSystem:
 
             # The plot, and how much of it is built
             "homestead": self.game.homestead.save(),
+
+            # The neighbours, who likes you, the job you're on, and which faction points were earned today
+            "residents": self.game.residents.save(),
+            "gifts": self.game.gifts.save(),
+            "home": self.game.home.save(),
+            "jobs": self.game.jobs.save(),
+            "factions": self.game.factions.save(),
 
             # What has happened in the story, such as who you've met
             "story_flags": self.game.dialogue_manager.game_flags,
@@ -161,6 +169,11 @@ class SaveSystem:
         # Restore battery and repairs first: the maps show what's been fixed
         self.game.awakening.load(save_data.get("awakening"))
         self.game.homestead.load(save_data.get("homestead"))
+        self.game.residents.load(save_data.get("residents"))
+        self.game.gifts.load(save_data.get("gifts"))
+        self.game.home.load(save_data.get("home"))
+        self.game.jobs.load(save_data.get("jobs"))
+        self.game.factions.load(save_data.get("factions"))
         self.game.dialogue_manager.game_flags = dict(save_data.get("story_flags", {}))
 
         # Restore player data
@@ -175,18 +188,29 @@ class SaveSystem:
             if hasattr(self.game.player, 'max_health'):
                 self.game.player.max_health = save_data["player"].get("max_health", 100)
             
-            # Credits
+            # Credits. Older saves kept what you owed as credits below zero: that's owed to the Mars bank now
             self.game.player.credits = save_data["player"].get("credits", 0)
+            self.game.factions.owe_old_debt()
+
+            # Faction points. Older saves don't have them, and start from zero.
+            points = save_data["player"].get("reputation", {})
+            for faction in self.game.player.reputation:
+                self.game.player.reputation[faction] = points.get(faction, 0)
         
         # Restore inventory if player has inventory system
         if "inventory" in save_data and hasattr(self.game.player, 'inventory'):
             # Clear current inventory
-            if hasattr(self.game.player.inventory, 'items'):
-                self.game.player.inventory.items = []
+            self.game.player.inventory.clear()     # The weight too, or it grows with every load
             
             # Add saved items
             from item_inventory import Item
             for item_data in save_data["inventory"].get("items", []):
+                known = self.game.shops.make_item(item_data.get("id"), item_data.get("quantity", 1))
+                if known:
+                    self.game.player.inventory.items.append(known)
+                    self.game.player.inventory.weight += known.weight * known.quantity
+                    continue
+
                 item = Item(
                     item_data.get("id", "unknown"),
                     item_data.get("name", "Unknown Item"),
@@ -234,18 +258,15 @@ class SaveSystem:
             self.game.space_travel.ship.hull_strength = save_data["ship"].get("hull_strength", 100)
             self.game.space_travel.ship.shield_strength = save_data["ship"].get("shield_strength", 0)
             
-            # Movement properties
-            self.game.space_travel.thrust_power = save_data["ship"].get("thrust_power", 0.1)
+            # Movement properties. Thrust and top speed are worked out from the upgrades, below.
             self.game.space_travel.rotation_speed = save_data["ship"].get("rotation_speed", 3)
-            self.game.space_travel.max_speed = save_data["ship"].get("max_speed", 5)
         
-        # Restore upgrades. Engines and shields are in the ship data above; the rest are worked out again.
+        # Restore upgrades. Shields are in the ship data above; the rest are worked out again from the
+        # levels bought. Level 0 matters too: it puts the ship back to how it started.
         self.game.ship_upgrades = dict(save_data.get("ship_upgrades", {}))
-        self.game.space_travel.weapon_damage = 30
         for upgrade in self.game.initialize_merchant_system().available_upgrades:
-            level = self.game.ship_upgrades.get(upgrade.id, 0)
-            if level and upgrade.id in ("weapon", "cargo"):
-                upgrade.apply_upgrade(self.game, level - 1)
+            if upgrade.id in ("weapon", "engine", "cargo"):
+                upgrade.apply_upgrade(self.game, self.game.ship_upgrades.get(upgrade.id, 0))
 
         # Restore game flags
         if "game_flags" in save_data:
@@ -256,6 +277,11 @@ class SaveSystem:
         if "navigation" in save_data:
             self.game.nav.load(save_data["navigation"])
             self.game.docked_location = save_data["current_location"]["docked_location"]
+
+        # Now the home, the neighbours and the time of day are known, put everybody on the map
+        self.game.residents.arrive()
+        if self.game.homestead.powered and not self.game.scenes.happened("chapter_four"):
+            self.game.begin_chapter_four()     # A home finished before there was a chapter four
 
         # Restore visited locations
         if "visited_locations" in save_data:
@@ -376,12 +402,16 @@ class SaveLoadMenu:
         # Input for new save name
         self.input_active = False
         self.input_text = ""
-        self.max_input_length = 20
+        self.max_input_length = 40     # Longer names scroll inside the box
     
     def handle_event(self, event, game):
         """Handle events for the save/load menu"""
         if event.type == pygame.KEYDOWN:
-            # Cancel menu with Escape
+            # Escape while typing a name stops typing; otherwise it closes the menu
+            if event.key == pygame.K_ESCAPE and self.input_active:
+                self.input_active = False
+                self.input_text = ""
+                return True
             if event.key == pygame.K_ESCAPE:
                 game.game_state = GameState.OVERWORLD
                 return True
@@ -399,7 +429,9 @@ class SaveLoadMenu:
                     self.input_text = self.input_text[:-1]
                 else:
                     # Add character if it's valid and not too long
-                    if event.unicode.isprintable() and len(self.input_text) < self.max_input_length:
+                    # Only what can go in a file name
+                    allowed = event.unicode.isalnum() or event.unicode in " -_'"
+                    if allowed and len(self.input_text) < self.max_input_length:
                         self.input_text += event.unicode
                 return True
             
@@ -470,18 +502,22 @@ class SaveLoadMenu:
         # Draw save items
         item_y = panel_rect.y + 80
         
-        # For save menu, add "New Save" option at the top
+        # For save menu, add "New Save" option at the top. While you type a name, the box takes its place.
         if game.game_state == GameState.SAVE_MENU:
-            # Highlight if selected
+            row = pygame.Rect(panel_rect.x + 20, item_y - 5, panel_width - 40, 40)
             if self.selected_index == 0:
-                new_save_rect = pygame.Rect(panel_rect.x + 20, item_y - 5, panel_width - 40, 40)
-                pygame.draw.rect(screen, (70, 70, 100), new_save_rect)
-            
-            new_save_text = self.font.render("Create New Save", True, (255, 255, 255))
-            screen.blit(new_save_text, (panel_rect.x + 30, item_y))
-            item_y += 50
+                pygame.draw.rect(screen, (70, 70, 100), row)
+            if self.input_active:
+                self.draw_name_box(screen, row)
+            else:
+                new_save_text = self.font.render("Create New Save", True, (255, 255, 255))
+                screen.blit(new_save_text, (panel_rect.x + 30, item_y))
+            item_y += 55
         
-        # Display active saves with scrolling
+        # Display active saves with scrolling, as many as fit above the controls
+        self.max_visible_items = max(1, (panel_rect.bottom - 45 - item_y) // 60)
+        if self.selected_index - (game.game_state == GameState.SAVE_MENU) >= self.scroll_offset + self.max_visible_items:
+            self.scroll_offset = self.selected_index - (game.game_state == GameState.SAVE_MENU) - self.max_visible_items + 1
         visible_saves = self.save_items[self.scroll_offset:self.scroll_offset + self.max_visible_items]
         
         for i, save in enumerate(visible_saves):
@@ -503,15 +539,15 @@ class SaveLoadMenu:
             except:
                 timestamp_str = save["timestamp"]
             
-            # Draw save info
-            save_name = self.font.render(save["save_name"], True, (255, 255, 255))
+            # Draw save info, cut short if it's too long for the row
+            save_name = self.fit(self.font.render(save["save_name"], True, (255, 255, 255)), panel_width - 60)
             details = self.font_small.render(
                 f"Location: {save['location'].replace('_', ' ').title()} | Credits: {save['credits']} | {timestamp_str}", 
                 True, (200, 200, 200)
             )
             
             screen.blit(save_name, (panel_rect.x + 30, item_y))
-            screen.blit(details, (panel_rect.x + 30, item_y + 25))
+            screen.blit(self.fit(details, panel_width - 60), (panel_rect.x + 30, item_y + 25))
             
             item_y += 60
         
@@ -526,34 +562,32 @@ class SaveLoadMenu:
         max_offset = max(0, len(self.save_items) - self.max_visible_items)
         if self.scroll_offset < max_offset:
             pygame.draw.polygon(screen, (255, 255, 255), [
-                (panel_rect.centerx - 10, panel_rect.bottom - 20),
-                (panel_rect.centerx + 10, panel_rect.bottom - 20),
-                (panel_rect.centerx, panel_rect.bottom - 10)
+                (panel_rect.right - 40, panel_rect.bottom - 28),
+                (panel_rect.right - 20, panel_rect.bottom - 28),
+                (panel_rect.right - 30, panel_rect.bottom - 18)
             ])
         
-        # Draw save name input if active
-        if self.input_active:
-            input_rect = pygame.Rect(panel_rect.x + 100, panel_rect.centery, 400, 40)
-            pygame.draw.rect(screen, (30, 30, 30), input_rect)
-            pygame.draw.rect(screen, (150, 150, 150), input_rect, 2)
-            
-            prompt = self.font.render("Enter save name:", True, (255, 255, 255))
-            screen.blit(prompt, (input_rect.x - 90, input_rect.y + 10))
-            
-            input_surface = self.font.render(self.input_text, True, (255, 255, 255))
-            screen.blit(input_surface, (input_rect.x + 10, input_rect.y + 10))
-            
-            # Draw blinking cursor
-            if pygame.time.get_ticks() % 1000 < 500:
-                cursor_x = input_rect.x + 10 + input_surface.get_width()
-                pygame.draw.line(screen, (255, 255, 255), 
-                               (cursor_x, input_rect.y + 5), 
-                               (cursor_x, input_rect.y + 35), 2)
-        
-        # Draw controls hint
-        if not self.input_active:
-            controls = self.font_small.render(
-                "↑/↓: Navigate | Enter: Select | Esc: Cancel", 
-                True, (200, 200, 200)
-            )
-            screen.blit(controls, (panel_rect.centerx - controls.get_width() // 2, panel_rect.bottom - 30))
+        # The keys, at the bottom
+        hint = "Type a name | Enter: Save | Backspace: Delete | Esc: Back" if self.input_active else \
+            "Up/Down: Navigate | Enter: Select | Esc: Cancel"
+        controls = self.font_small.render(hint, True, (200, 200, 200))
+        screen.blit(controls, (panel_rect.centerx - controls.get_width() // 2, panel_rect.bottom - 30))
+
+    def fit(self, text, width):
+        """The words, cut off on the right if they're wider than this."""
+        return text.subsurface((0, 0, min(width, text.get_width()), text.get_height())) if text.get_width() > width else text
+
+    def draw_name_box(self, screen, row):
+        """'Name:' and the box you type in. A long name scrolls, so you always see its end and the cursor."""
+        label = self.font.render("Name:", True, (255, 255, 255))
+        screen.blit(label, (row.x + 10, row.centery - label.get_height() // 2))
+        box = pygame.Rect(row.x + 20 + label.get_width(), row.y + 4, row.right - 30 - label.get_width() - row.x, row.height - 8)
+        pygame.draw.rect(screen, (30, 30, 30), box)
+        pygame.draw.rect(screen, (150, 150, 150), box, 2)
+        typed = self.font.render(self.input_text, True, (255, 255, 255))
+        room = box.width - 20
+        shown = typed.subsurface((typed.get_width() - room, 0, room, typed.get_height())) if typed.get_width() > room else typed
+        screen.blit(shown, (box.x + 8, box.centery - typed.get_height() // 2))
+        if pygame.time.get_ticks() % 1000 < 500:
+            cursor_x = box.x + 9 + shown.get_width()
+            pygame.draw.line(screen, (255, 255, 255), (cursor_x, box.y + 5), (cursor_x, box.bottom - 6), 2)

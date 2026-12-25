@@ -2,12 +2,15 @@
   "npcs": [
     {
       "id": "stella_vega",
+      "color": [70, 110, 220],
+      "marker": "long_hair",
       "name": "Stella Vega",
-      "faction": "mars",
+      "faction": "psyche_township",
       "position": {
         "location": "psyche_township",
         "x": 1088,
-        "y": 128
+        "y": 128,
+        "map_number": 1
       },
       "portrait": "stella_portrait.png",
       "sprite": "stella_sprite.png",
@@ -32,17 +35,22 @@
           "There aren't many like it left, and Earth would certainly like to get their hands on it."
         ]
       },
+      "human": true,
+      "likes": ["drink_whiskey"],
       "quests": ["maintain_neutrality", "shipyard_sabotage"],
       "shop_inventory": []
     },
     {
       "id": "gus",
+      "color": [190, 60, 60],
+      "marker": "top_hat",
       "name": "Mayor Gus",
       "faction": "psyche_township",
       "position": {
         "location": "psyche_township",
         "x": 800,
-        "y": 352
+        "y": 352,
+        "map_number": 3
       },
       "portrait": "gus_portrait.png",
       "sprite": "gus_sprite.png",
@@ -66,17 +74,22 @@
           "That woman's been through hell and back. Kidnapped by Pallas, fighting to reclaim her station... she's earned my respect."
         ]
       },
+      "human": true,
+      "likes": ["township_ration_pack"],
       "quests": ["supply_run", "power_plant_expansion"],
       "shop_inventory": []
     },
     {
       "id": "robot_27",
+      "color": [70, 80, 70],
+      "marker": "horns",
       "name": "#27",
       "faction": "pallas",
       "position": {
         "location": "psyche_township",
         "x": 704,
-        "y": 224
+        "y": 224,
+        "map_number": 2
       },
       "portrait": "robot_27_portrait.png",
       "sprite": "robot_27_sprite.png",
@@ -106,12 +119,15 @@
     },
     {
       "id": "ruby",
+      "color": [220, 50, 120],
+      "marker": "antenna",
       "name": "Ruby",
       "faction": "independent",
       "position": {
         "location": "rusty_rocket",
         "x": 320,
-        "y": 96
+        "y": 96,
+        "map_number": 1
       },
       "portrait": "ruby_portrait.png",
       "sprite": "ruby_sprite.png",
@@ -137,16 +153,21 @@
         ]
       },
       "quests": ["find_zack", "lost_companion"],
+      "shop_name": "The Rusty Rocket",
+      "shop_tabs": ["goods", "upgrades", "resources"],
       "shop_inventory": ["drink_whiskey", "drink_martian_ale", "room_standard"]
     },
     {
       "id": "cv",
+      "color": [60, 170, 170],
+      "marker": "cap",
       "name": "CV",
       "faction": "independent",
       "position": {
         "location": "rusty_rocket",
         "x": 768,
-        "y": 416
+        "y": 416,
+        "map_number": 2
       },
       "portrait": "cv_portrait.png",
       "sprite": "cv_sprite.png",
@@ -176,12 +197,15 @@
     },
     {
       "id": "leo",
+      "color": [240, 140, 50],
+      "marker": "goggles",
       "name": "Leo",
       "faction": "independent",
       "position": {
         "location": "psyche_township",
         "x": 928,
-        "y": 864
+        "y": 864,
+        "map_number": 7
       },
       "portrait": "leo_portrait.png",
       "sprite": "leo_sprite.png",
@@ -205,7 +229,421 @@
         ]
       },
       "quests": ["robot_repair", "decommissioning_trouble"],
+      "human": true,
+      "likes": ["drink_martian_ale"],
+      "shop_tabs": ["upgrades", "resources"],
       "shop_inventory": ["domestic_robot", "porter_robot", "repair_kit"]
+    },
+    {
+      "id": "storekeeper",
+      "marker": "apron",
+      "name": "Lars",
+      "faction": "psyche_township",
+      "position": {
+        "location": "township_store",
+        "x": 864,
+        "y": 352,
+        "map_number": 1
+      },
+      "color": [200, 140, 60],
+      "description": "Lars runs the new township general store. Once your home has power, whoever is on shift stands here instead: see shifts.json.",
+      "dialogue": {
+        "default": ["Press T to see what I've got."],
+        "first_meeting": ["First week open, and I've sold two ration packs, both to my sister. Have a look around (T)."],
+        "returning_player": ["Back again! The shelves haven't moved. Have a look (T)."],
+        "about_the_store": ["It was a storage room until they needed it less than they needed a store. I kept the shelves."]
+      },
+      "quests": [],
+      "human": true,
+      "likes": ["drink_martian_ale"],
+      "shop_name": "Township General Store",
+      "shop_tabs": ["goods", "furniture"],
+      "shop_inventory": ["township_ration_pack", "mining_tool_basic", "repair_kit"]
+    },
+    {
+      "id": "bartender",
+      "marker": "beard",
+      "name": "Jess",
+      "faction": "psyche_township",
+      "position": {
+        "location": "township_bar",
+        "x": 448,
+        "y": 96,
+        "map_number": 1
+      },
+      "color": [170, 90, 150],
+      "description": "Jess runs the township's bar, and rents out the rooms behind it. Once your home has power, whoever is on shift stands here instead: see shifts.json.",
+      "dialogue": {
+        "default": ["Drinks, and rooms by the night (T)."],
+        "first_meeting": ["Drinks out here, rooms in the back. I've never had a robot stay. There's a socket by the bed, if that's what you do (T)."],
+        "returning_player": ["Your usual room? It's free. They're mostly free (T)."],
+        "about_the_rooms": ["Haulers stay when the lift is down. Last month that was everybody."]
+      },
+      "quests": [],
+      "human": true,
+      "likes": ["township_ration_pack"],
+      "shop_name": "Township Bar and Rooms",
+      "shop_tabs": ["goods"],
+      "shop_inventory": ["drink_martian_ale", "drink_whiskey", "room_standard"]
+    },
+    {
+      "id": "coordinator",
+      "marker": "hard_hat",
+      "name": "Bob",
+      "faction": "psyche_township",
+      "position": {
+        "location": "mining_office",
+        "x": 352,
+        "y": 256,
+        "map_number": 1
+      },
+      "color": [210, 200, 80],
+      "description": "Bob hands out digging jobs. Their words are in chapter_four.json, under jobs. Once your home has power, whoever is on shift stands here instead: see shifts.json.",
+      "dialogue": {
+        "default": ["Come back when you want work."]
+      },
+      "human": true,
+      "likes": ["drink_whiskey"],
+      "quests": [],
+      "shop_inventory": []
+    },
+    {
+      "id": "luna_clerk",
+      "marker": "apron",
+      "name": "Duty-Free Clerk",
+      "faction": "earth",
+      "position": {"location": "luna_spaceport", "x": 1056, "y": 928, "map_number": 1},
+      "color": [200, 205, 220],
+      "layers": ["body_3", "clothes_cook", "hair_bun"],
+      "description": "PLACEHOLDER, for Max to name and write. Sells jars of regolith to people who've just landed. Knows Luna and the spaceport, and nothing about the Belt.",
+      "dialogue": {
+        "default": ["Welcome to Luna. Authentic lunar regolith, one jar per traveller, duty free."]
+      },
+      "human": true,
+      "quests": [],
+      "shop_inventory": []
+    },
+    {
+      "id": "luna_customs",
+      "marker": "cap",
+      "name": "Customs Officer",
+      "faction": "earth",
+      "position": {"location": "luna_spaceport", "x": 640, "y": 896, "map_number": 2},
+      "color": [70, 95, 150],
+      "layers": ["body_2", "clothes_customs", "hair_short"],
+      "description": "PLACEHOLDER, for Max to name and write. Earth customs at Luna. Checks who lands and what they carry. Knows Earth's rules, and nothing about who you are.",
+      "dialogue": {
+        "default": ["Thumb on the scanner, please. Anything to declare?"]
+      },
+      "human": true,
+      "quests": [],
+      "shop_inventory": []
+    },
+    {
+      "id": "commander_davis",
+      "marker": "cap",
+      "name": "Commander Davis",
+      "faction": "earth",
+      "position": {
+        "location": "ceres_port",
+        "x": 0,
+        "y": 0,
+        "map_number": 1
+      },
+      "color": [
+        60,
+        80,
+        140
+      ],
+      "layers": [
+        "body_4",
+        "clothes_navy",
+        "hair_bun"
+      ],
+      "description": "PLACEHOLDER line, for Max to rewrite. Commander Jacqueline Davis, Earth Republican Navy: she runs Earth's port on Ceres and sat on the committee for Stella's cruiser contract. Doesn't know you.",
+      "dialogue": {
+        "default": [
+          "Commander Davis, Earth Republican Navy. If you've business with the navy, keep it brief."
+        ]
+      },
+      "human": true,
+      "quests": [],
+      "shop_inventory": []
+    },
+    {
+      "id": "major_butler",
+      "marker": "cap",
+      "name": "Major Butler",
+      "faction": "earth",
+      "position": {
+        "location": "ceres_port",
+        "x": 0,
+        "y": 0,
+        "map_number": 2
+      },
+      "color": [
+        60,
+        80,
+        140
+      ],
+      "layers": [
+        "body_1",
+        "clothes_navy",
+        "hair_shaved"
+      ],
+      "description": "PLACEHOLDER line, for Max to rewrite. Major Levi Butler, quartermaster of the Earth garrison, under orders to keep the cruisers coming. Doesn't know you.",
+      "dialogue": {
+        "default": [
+          "Major Butler, quartermaster. If it isn't on a requisition, I can't help you."
+        ]
+      },
+      "human": true,
+      "quests": [],
+      "shop_inventory": []
+    },
+    {
+      "id": "agent_lao",
+      "marker": null,
+      "name": "Agent Lao",
+      "faction": "earth",
+      "position": {
+        "location": "ceres_port",
+        "x": 0,
+        "y": 0,
+        "map_number": 4
+      },
+      "color": [
+        150,
+        150,
+        160
+      ],
+      "layers": [
+        "body_3",
+        "clothes_plain",
+        "hair_short"
+      ],
+      "description": "PLACEHOLDER line, for Max to rewrite. Agent Lao, Earth intelligence, quietly helpful to the right people (in the books, they help arm Stella's ship). In plain clothes; doesn't say what they do. Doesn't know you.",
+      "dialogue": {
+        "default": [
+          "Just passing through. Nice port, isn't it?"
+        ]
+      },
+      "human": true,
+      "quests": [],
+      "shop_inventory": []
+    },
+    {
+      "id": "ceres_port_admin",
+      "marker": "goggles",
+      "name": "Port Administrator",
+      "faction": "earth",
+      "position": {
+        "location": "ceres_port",
+        "x": 0,
+        "y": 0,
+        "map_number": 3
+      },
+      "color": [
+        150,
+        150,
+        160
+      ],
+      "layers": [
+        "body_2",
+        "clothes_hauler",
+        "hair_curly"
+      ],
+      "description": "PLACEHOLDER line, for Max to rewrite. An extra: runs the docks at Ceres Port.",
+      "dialogue": {
+        "default": [
+          "Docking fees are posted. The robots handle the cargo, so stay out of their way."
+        ]
+      },
+      "human": true,
+      "quests": [],
+      "shop_inventory": []
+    },
+    {
+      "id": "ceres_navy_rating",
+      "marker": "cap",
+      "name": "Navy Rating",
+      "faction": "earth",
+      "position": {
+        "location": "ceres_port",
+        "x": 0,
+        "y": 0,
+        "map_number": 5
+      },
+      "color": [
+        60,
+        80,
+        140
+      ],
+      "layers": [
+        "body_1",
+        "clothes_navy",
+        "hair_short"
+      ],
+      "description": "PLACEHOLDER line, for Max to rewrite. An extra: an Earth navy rating on guard by the military section.",
+      "dialogue": {
+        "default": [
+          "Military section, civilian. Not past this door."
+        ]
+      },
+      "human": true,
+      "quests": [],
+      "shop_inventory": []
+    },
+    {
+      "id": "volger",
+      "marker": "beard",
+      "name": "Volger",
+      "faction": "pallas",
+      "position": {
+        "location": "pallas_wardenhouse",
+        "x": 0,
+        "y": 0,
+        "map_number": 1
+      },
+      "color": [
+        170,
+        60,
+        60
+      ],
+      "layers": [
+        "body_4",
+        "clothes_pallas",
+        "hair_shaved"
+      ],
+      "description": "PLACEHOLDER line, for Max to rewrite. Volger, syndicalist revolutionary who runs Pallas from the old warden's house; once an Earth intelligence officer, disgraced and imprisoned in the Martian War. Doesn't know you.",
+      "dialogue": {
+        "default": [
+          "A visitor. Pallas welcomes anyone who isn't Earth. You aren't Earth, are you?"
+        ]
+      },
+      "human": true,
+      "quests": [],
+      "shop_inventory": []
+    },
+    {
+      "id": "pallas_robot_guard",
+      "marker": "antenna",
+      "name": "Robot Guard",
+      "faction": "pallas",
+      "position": {
+        "location": "pallas_wardenhouse",
+        "x": 0,
+        "y": 0,
+        "map_number": 2
+      },
+      "picture": "robot_guard",
+      "color": [
+        120,
+        120,
+        130
+      ],
+      "description": "PLACEHOLDER line, for Max to rewrite. An extra: one of the old robot guards, now working for Pallas.",
+      "dialogue": {
+        "default": [
+          "HALT. State your business in the warden's house."
+        ]
+      },
+      "human": false,
+      "quests": [],
+      "shop_inventory": []
+    },
+    {
+      "id": "pallas_clerk",
+      "marker": null,
+      "name": "Prison Administrator",
+      "faction": "pallas",
+      "position": {
+        "location": "pallas_wardenhouse",
+        "x": 0,
+        "y": 0,
+        "map_number": 3
+      },
+      "color": [
+        170,
+        60,
+        60
+      ],
+      "layers": [
+        "body_2",
+        "clothes_pallas",
+        "hair_long"
+      ],
+      "description": "PLACEHOLDER line, for Max to rewrite. An extra: keeps the wardenhouse's records, now for the union instead of Earth.",
+      "dialogue": {
+        "default": [
+          "The prison runs on paperwork. The union's paperwork, these days."
+        ]
+      },
+      "human": true,
+      "quests": [],
+      "shop_inventory": []
+    },
+    {
+      "id": "core_curator",
+      "marker": "scarf",
+      "name": "Museum Curator",
+      "faction": "pallas",
+      "position": {
+        "location": "the_core_museum",
+        "x": 0,
+        "y": 0,
+        "map_number": 1
+      },
+      "color": [
+        170,
+        60,
+        60
+      ],
+      "layers": [
+        "body_3",
+        "clothes_cook",
+        "hair_braids"
+      ],
+      "description": "PLACEHOLDER line, for Max to rewrite. An extra: looks after the Core museum.",
+      "dialogue": {
+        "default": [
+          "Welcome to the Core. Please don't touch the exhibits. Some of them still work."
+        ]
+      },
+      "human": true,
+      "quests": [],
+      "shop_inventory": []
+    },
+    {
+      "id": "core_visitor",
+      "marker": null,
+      "name": "Museum Visitor",
+      "faction": "independent",
+      "position": {
+        "location": "the_core_museum",
+        "x": 0,
+        "y": 0,
+        "map_number": 3
+      },
+      "color": [
+        150,
+        150,
+        160
+      ],
+      "layers": [
+        "body_1",
+        "clothes_driller",
+        "hair_curly"
+      ],
+      "description": "PLACEHOLDER line, for Max to rewrite. An extra: someone visiting the museum.",
+      "dialogue": {
+        "default": [
+          "I had a cousin held here. They never told us what for."
+        ]
+      },
+      "human": true,
+      "quests": [],
+      "shop_inventory": []
     }
   ]
 }

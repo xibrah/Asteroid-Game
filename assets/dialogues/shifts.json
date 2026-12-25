@@ -1,0 +1,62 @@
+{
+  "how_this_works": "PLACEHOLDERS, for Max to rewrite. Who works behind each counter in Psyche Township, and when. Workers are neighbours too: they walk about town off shift, and you can talk to them and give them gifts anywhere. 'counters' are keyed by the shopkeeper's id in npcs.json, which still says what the shop sells and where the counter is. Each shift runs 'from' one hour 'to' another on a 24-hour clock (18 to 2 runs past midnight); nobody on shift means the counter is closed. 'workers': a name of null is picked from the neighbours' names in residents.json, and so is a nature or likes left out. 'picture' is a drawing in assets/art/characters; without one they're dressed like neighbours, in the clothes of 'clothes'. 'title' is what they call their job. 'lines' are what they say about it. The game's clock reads 'day_starts_at' when a new game begins, and a day lasts DAY_SECONDS in residents.py.",
+  "day_starts_at": 8,
+  "closed": "Closed. Back at {time}. It's {now} now.",
+  "trade_hint": "(Press T to trade.)",
+  "counters": {
+    "storekeeper": [
+      {"from": 8, "to": 16, "worker": "storekeeper"},
+      {"from": 16, "to": 24, "worker": "store_clerk"}
+    ],
+    "bartender": [
+      {"from": 10, "to": 18, "worker": "jess"},
+      {"from": 18, "to": 2, "worker": "night_bartender"}
+    ],
+    "coordinator": [
+      {"from": 6, "to": 14, "worker": "coordinator"}
+    ]
+  },
+  "workers": {
+    "storekeeper": {
+      "name": "Lars",
+      "picture": "storekeeper",
+      "marker": "apron",
+      "title": "storekeeper",
+      "nature": "cheerful",
+      "likes": ["drink_martian_ale"],
+      "lines": ["First week open, and I've sold two ration packs, both to my sister.", "It was a storage room until they needed it less than they needed a store. I kept the shelves."]
+    },
+    "store_clerk": {
+      "name": null,
+      "clothes": "ore_sorter",
+      "marker": "scarf",
+      "title": "evening clerk at the store",
+      "lines": ["Evenings are quiet. People buy what they forgot in the morning.", "I count the stock twice. Once for the boss, once for me."]
+    },
+    "jess": {
+      "name": "Jess",
+      "picture": "bartender",
+      "marker": "beard",
+      "title": "bartender",
+      "nature": "chatty",
+      "likes": ["township_ration_pack"],
+      "lines": ["Drinks out here, rooms in the back. I've never had a robot stay. There's a socket by the bed.", "Haulers stay when the lift is down. Last month that was everybody."]
+    },
+    "night_bartender": {
+      "name": null,
+      "clothes": "hauler",
+      "marker": "cap",
+      "title": "night bartender",
+      "lines": ["The night crowd tips worse and talks more.", "If anybody's asleep at the bar, leave them. That's the rule."]
+    },
+    "coordinator": {
+      "name": "Bob",
+      "picture": "coordinator",
+      "marker": "hard_hat",
+      "title": "mining coordinator",
+      "nature": "gruff",
+      "likes": ["drink_whiskey"],
+      "lines": ["Off the clock means off the clock. Come by the office in the morning."]
+    }
+  }
+}

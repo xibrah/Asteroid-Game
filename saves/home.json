@@ -1,0 +1,523 @@
+{
+  "meta": {
+    "version": "0.1",
+    "timestamp": "2026-12-21T17:46:52.203216",
+    "save_name": "hom,e"
+  },
+  "player": {
+    "position": {
+      "x": 548,
+      "y": 348
+    },
+    "health": 100,
+    "max_health": 100,
+    "credits": 2111,
+    "reputation": {
+      "earth": 0,
+      "mars": 0,
+      "pallas": 0,
+      "psyche_township": 20
+    }
+  },
+  "inventory": {
+    "items": []
+  },
+  "resources": {},
+  "current_location": {
+    "id": "home",
+    "docked_location": "psyche_township"
+  },
+  "ship": {
+    "hull_strength": 56,
+    "shield_strength": 5.5,
+    "thrust_power": 0.12100000000000001,
+    "rotation_speed": 3.3000000000000003,
+    "max_speed": 4.95
+  },
+  "game_flags": {
+    "tutorial_completed": false
+  },
+  "navigation": {
+    "clock": 2432.00933333598,
+    "destination": "psyche",
+    "ship_pos": [
+      2487.7309471561875,
+      8054.52197197229
+    ]
+  },
+  "ship_upgrades": {
+    "charger": 1
+  },
+  "awakening": {
+    "battery": 90.68522637693958,
+    "fixed": [
+      "hull",
+      "power",
+      "helm"
+    ],
+    "has_nav_core": true
+  },
+  "homestead": {
+    "claimed": true,
+    "carved": [
+      [
+        4,
+        2
+      ],
+      [
+        4,
+        3
+      ],
+      [
+        3,
+        2
+      ],
+      [
+        3,
+        3
+      ],
+      [
+        2,
+        2
+      ],
+      [
+        3,
+        1
+      ],
+      [
+        2,
+        3
+      ],
+      [
+        3,
+        4
+      ],
+      [
+        1,
+        2
+      ],
+      [
+        2,
+        1
+      ],
+      [
+        3,
+        0
+      ],
+      [
+        1,
+        3
+      ],
+      [
+        2,
+        4
+      ],
+      [
+        3,
+        5
+      ],
+      [
+        0,
+        2
+      ],
+      [
+        1,
+        1
+      ],
+      [
+        2,
+        0
+      ],
+      [
+        0,
+        3
+      ],
+      [
+        1,
+        4
+      ],
+      [
+        2,
+        5
+      ],
+      [
+        0,
+        1
+      ],
+      [
+        1,
+        0
+      ],
+      [
+        0,
+        4
+      ],
+      [
+        1,
+        5
+      ],
+      [
+        0,
+        0
+      ],
+      [
+        0,
+        5
+      ]
+    ],
+    "carved_from": "plot_corner",
+    "shape": [
+      [
+        0,
+        0,
+        "k"
+      ],
+      [
+        0,
+        1,
+        "k"
+      ],
+      [
+        0,
+        2,
+        "k"
+      ],
+      [
+        0,
+        3,
+        "k"
+      ],
+      [
+        0,
+        4,
+        "k"
+      ],
+      [
+        0,
+        5,
+        "k"
+      ],
+      [
+        1,
+        0,
+        "k"
+      ],
+      [
+        1,
+        1,
+        "k"
+      ],
+      [
+        1,
+        2,
+        "k"
+      ],
+      [
+        1,
+        3,
+        "k"
+      ],
+      [
+        1,
+        4,
+        "k"
+      ],
+      [
+        1,
+        5,
+        "k"
+      ],
+      [
+        2,
+        0,
+        "k"
+      ],
+      [
+        2,
+        1,
+        "k"
+      ],
+      [
+        2,
+        2,
+        "k"
+      ],
+      [
+        2,
+        3,
+        "k"
+      ],
+      [
+        2,
+        4,
+        "k"
+      ],
+      [
+        2,
+        5,
+        "k"
+      ],
+      [
+        3,
+        0,
+        "k"
+      ],
+      [
+        3,
+        1,
+        "k"
+      ],
+      [
+        3,
+        2,
+        "k"
+      ],
+      [
+        3,
+        3,
+        "k"
+      ],
+      [
+        3,
+        4,
+        "k"
+      ],
+      [
+        3,
+        5,
+        "k"
+      ],
+      [
+        4,
+        2,
+        "l"
+      ],
+      [
+        4,
+        3,
+        "l"
+      ],
+      [
+        4,
+        5,
+        "o"
+      ]
+    ],
+    "carving_done": true,
+    "door": true,
+    "powered": true
+  },
+  "residents": [
+    {
+      "name": "Cass",
+      "job": "driller",
+      "nature": "cheerful",
+      "likes": [
+        "township_ration_pack"
+      ],
+      "color": [
+        149,
+        125,
+        133
+      ],
+      "talks": 2
+    },
+    {
+      "name": "Hollis",
+      "job": "cook",
+      "nature": "gruff",
+      "likes": [
+        "drink_whiskey"
+      ],
+      "color": [
+        101,
+        206,
+        212
+      ],
+      "talks": 1
+    },
+    {
+      "name": "Juno",
+      "job": "pipe_fitter",
+      "nature": "shy",
+      "likes": [
+        "drink_martian_ale"
+      ],
+      "color": [
+        137,
+        143,
+        220
+      ],
+      "talks": 1
+    },
+    {
+      "name": "Lise",
+      "job": "ore_sorter",
+      "nature": "worrier",
+      "likes": [
+        "township_ration_pack"
+      ],
+      "color": [
+        151,
+        169,
+        171
+      ],
+      "talks": 2
+    },
+    {
+      "name": "Imre",
+      "job": "hauler",
+      "nature": "chatty",
+      "likes": [
+        "drink_whiskey"
+      ],
+      "color": [
+        97,
+        137,
+        177
+      ],
+      "talks": 1
+    },
+    {
+      "name": "Lars",
+      "worker": "storekeeper",
+      "job": null,
+      "nature": "cheerful",
+      "likes": [
+        "drink_martian_ale"
+      ],
+      "talks": 0
+    },
+    {
+      "name": "Anneke",
+      "worker": "store_clerk",
+      "job": null,
+      "nature": "gruff",
+      "likes": [
+        "drink_martian_ale"
+      ],
+      "talks": 1
+    },
+    {
+      "name": "Jess",
+      "worker": "jess",
+      "job": null,
+      "nature": "chatty",
+      "likes": [
+        "township_ration_pack"
+      ],
+      "talks": 0
+    },
+    {
+      "name": "Dov",
+      "worker": "night_bartender",
+      "job": null,
+      "nature": "gruff",
+      "likes": [
+        "township_ration_pack"
+      ],
+      "talks": 1
+    },
+    {
+      "name": "Bob",
+      "worker": "coordinator",
+      "job": null,
+      "nature": "gruff",
+      "likes": [
+        "drink_whiskey"
+      ],
+      "talks": 1
+    }
+  ],
+  "gifts": {
+    "friends": {
+      "luna_customs": 1,
+      "volger": 1,
+      "core_curator": 1
+    },
+    "last_day": {
+      "luna_customs": 4,
+      "volger": 5,
+      "core_curator": 5
+    }
+  },
+  "home": {
+    "owned": {},
+    "placed": [
+      {
+        "id": "locker",
+        "x": 13,
+        "y": 9,
+        "flip": false
+      },
+      {
+        "id": "charging_dock",
+        "x": 22,
+        "y": 9,
+        "flip": false
+      },
+      {
+        "id": "rug",
+        "x": 20,
+        "y": 9,
+        "flip": true
+      },
+      {
+        "id": "rug",
+        "x": 13,
+        "y": 9,
+        "flip": true
+      },
+      {
+        "id": "shelf",
+        "x": 12,
+        "y": 13,
+        "flip": false
+      },
+      {
+        "id": "bed",
+        "x": 15,
+        "y": 12,
+        "flip": true
+      }
+    ],
+    "ore": {
+      "gold": 10,
+      "uranium": 2
+    },
+    "items": {}
+  },
+  "jobs": {
+    "job": null,
+    "last_done": null
+  },
+  "factions": {
+    "last_day": {
+      "meet_neighbour": 6,
+      "buy:storekeeper": 1,
+      "gift": 5
+    },
+    "mars_debt": 0
+  },
+  "story_flags": {
+    "leo_looked": true,
+    "stella_sent_you": true,
+    "cv_took_the_case": true,
+    "ruby_asked": true,
+    "want_home": true,
+    "gus_offered_claim": true,
+    "has_home": true,
+    "chapter_four": true,
+    "visited_township_store": true,
+    "visited_home": true,
+    "decorated": true,
+    "heard_about_zack": true,
+    "rented_room": true,
+    "gave_gift": true
+  },
+  "visited_locations": [
+    "crash_site",
+    "psyche_township",
+    "rusty_rocket"
+  ]
+}

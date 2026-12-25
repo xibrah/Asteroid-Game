@@ -6,6 +6,14 @@ import csv
 import os
 import random
 
+# Letters you can't walk through, on top of rock and walls. The same letters are open on the other maps.
+SOLID_HERE = {
+    "psyche_township.csv": "PVGX",      # Neighbours' doors, carved windows, plant beds, lamp posts
+    "rusty_rocket.csv": "PVX",          # The captain's hatch, windows, lamps
+    "shipyard_station.csv": "VGX",      # Windows, the fountain, palms
+    "luna_spaceport.csv": "PVGX",       # The locked back room, windows, regolith jars, thumb-scan pillars
+}
+
 class Tile(pygame.sprite.Sprite):
     def __init__(self, image, x, y, tile_type):
         super().__init__()
@@ -18,6 +26,7 @@ class Tile(pygame.sprite.Sprite):
 class Map:
     def __init__(self, map_file, tile_size):
         self.tile_size = tile_size
+        self.solid = SOLID_HERE.get(map_file, "")
         self.start_x, self.start_y = 0, 0  # Starting position for the player
         self.walls = pygame.sprite.Group()
         self.floor_tiles = pygame.sprite.Group()
@@ -27,6 +36,7 @@ class Map:
         self.all_sprites = pygame.sprite.Group()
         self.npc_positions = {}  # Dictionary to store NPC starting positions
         self.layout = []  # Store raw layout for easier access
+        self.markers = {}  # Every letter on the map -> the tiles it's on, as it was in the file
         
         # Colors for different tile types
         self.tile_colors = {
@@ -51,9 +61,12 @@ class Map:
             'N': (205, 205, 225),  # Titanium vein - Pale
             'J': (170, 45, 45),    # Hull breach - Red
             'Q': (190, 160, 40),   # Broken power coupling - Yellow
+            'Y': (110, 90, 150),   # Bed - Purple
+            'A': (0, 150, 90),     # Entrance to a building - Green
             'K': (126, 112, 88),   # Rock you can carve into a home - Raw metal
             'L': (126, 112, 88),   # Rock where the home's door goes
-            'O': (90, 80, 40)      # The home's power meter - Dull brass
+            'O': (90, 80, 40),     # The home's power meter - Dull brass
+            '~': (0, 0, 0)         # Void: nothing there. A backdrop shows through, if the place has one
         }
         
         # Load the map data
@@ -98,6 +111,7 @@ class Map:
                         
                         # Create the appropriate tile based on the character
                         self.create_tile(char, pos_x, pos_y, x, y)
+                        self.markers.setdefault(char, []).append((x, y))
                     
                     y += 1  # Move to next row
             
@@ -141,6 +155,17 @@ class Map:
             self.walls.add(rock)
             self.all_sprites.add(rock)
             
+        elif char == '~':  # Void: you can't walk into it, and props.py may show a backdrop through it
+            void = Tile(self.create_placeholder_tile(self.tile_colors['~']), pos_x, pos_y, 'void')
+            self.walls.add(void)
+            self.all_sprites.add(void)
+            
+        elif char == 'A':  # Entrance to a building: solid, and buildings.py opens it with E
+            entrance = Tile(self.create_placeholder_tile(self.tile_colors['A']), pos_x, pos_y, 'a')
+            self.walls.add(entrance)
+            self.objects.add(entrance)
+            self.all_sprites.add(entrance)
+            
         elif char == 'D':  # Door
             door = Tile(self.create_placeholder_tile(self.tile_colors['D']), pos_x, pos_y, 'door')
             self.doors.add(door)
@@ -166,6 +191,8 @@ class Map:
                 self.floor_tiles.add(tile)
             else:
                 self.objects.add(tile)
+            if char in self.solid:
+                self.walls.add(tile)
                 
             self.all_sprites.add(tile)
             
@@ -251,6 +278,12 @@ class Camera:
             y = min(0, y)  # top limit
             y = max(-(self.map_height - self.height), y)  # bottom limit
         
+        # A map smaller than the screen goes in the middle
+        if 0 < self.map_width < self.width:
+            x = (self.width - self.map_width) // 2
+        if 0 < self.map_height < self.height:
+            y = (self.height - self.map_height) // 2
+        
         # Update camera position
         self.camera = pygame.Rect(x, y, self.width, self.height)
 
@@ -274,7 +307,8 @@ class Level:
             "player_start": (self.map.start_x, self.map.start_y),
             "width": self.map.width,
             "height": self.map.height,
-            "layout": self.map.layout
+            "layout": self.map.layout,
+            "markers": self.map.markers
         }
         
     def get_data(self):
