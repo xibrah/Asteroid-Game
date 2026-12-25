@@ -13,6 +13,8 @@ SOLID_HERE = {
     "shipyard_station.csv": "VGXTCBMS", # Windows, the fountain, palms, and all the furniture
     "high_bay.csv": "VTCBMS",           # The lounge's windows, and everything standing on the floor
     "luna_spaceport.csv": "PVGX",       # The locked back room, windows, regolith jars, thumb-scan pillars
+    "pallas_wardenhouse.csv": "TC",     # Tables and chairs. Everything else that blocks is a prop
+    "ceres_port.csv": "TCR",            # Tables, chairs and the worker robots
 }
 
 class Tile(pygame.sprite.Sprite):

@@ -6,22 +6,19 @@
 # D = Door
 # T = Table
 # C = Chair
-# M = Monitor/Computer
-# S = Storage
-# G = Guard Post
-# P = Prison Cell
+# The guard posts, cells, store racks, monitors and banners are in pallas_wardenhouse_props.json
 # E = Exit (to another area)
 # @ = Player starting position
 # 1-9 = NPC positions (see bottom for references)
 
 WWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWW
-WGGGGWWWWWWWWWWWWWWWWWWWWWWWWGGGGGGW
-WG  GWPPPPPWSSSSSSSSSSSSSSSSW      W
-WG  GWPPPPPWSSSSSSSSSSSSSSSSW      W
-WG  GDPPPPPWSSSSSSSSSSSSSSSSW      W
-WG  GDPPPPPWSSSSSSSSSSSSSSSSW      W
-WG  GWWWWWWWWWWWWDDWWWWWWWWWW      W
-WG                                 W
+W    WWWWWWWWWWWWWWWWWWWWWWWW      W
+W    W     W                W      W
+W    W     W                W      W
+W    D     W                W      W
+W    D     W                W      W
+W    WWWWWWWWWWWWDDWWWWWWWWWW      W
+W                                  W
 W                                  W
 WWWWWWWWWW                   WWWWWWW
 W        W                   W     W
@@ -31,16 +28,16 @@ W        W                   W     W
 WWWWWWWWWW        3          WWWDDWW
 W                                  W
 W                                  W
-W   MM          TTTTTT            GW
-W            1  CCCCCC  2         GW
-W   MM        WWWDDWWWWW          GW
-W            WFFFFFFFFFW          GW
-W            WFTTTTTTFFW          GW
-W            WFCCCCCCFFW          GW
-W            WFFFFFFFFFW          GW
-W            WFMMMMMMFFW          GW
-W            WFFFFFFFFFW          GW
-W            WWWWDDWWWWW          GW
+W             TT    TT             W
+W            1CC    CC  2          W
+W             WWWDDWWWWW           W
+W            WFFFFFFFFFW           W
+W            WTTFFFFFTTW           W
+W            WCCFFFFFCCW           W
+W            WFFFFFFFFFW           W
+W            WFFFFFFFFFW           W
+W            WFFFFFFFFFW           W
+W            WWWWDDWWWWW           W
 WWWWWWWWWWWWWWWWWEEWWWWWWWWWWWWWWWWW
 
 # NPC Reference:

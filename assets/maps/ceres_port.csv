@@ -6,22 +6,21 @@
 # D = Door
 # T = Table
 # C = Chair
-# M = Military/Security
 # R = Robot Worker
 # V = Viewport/Window
-# S = Shop/Stall
+# The shuttle, cargo, stalls and navy lockers are in ceres_port_props.json
 # E = Exit (to another area)
 # H = Hangar/Dock Area
 # @ = Player starting position
 # 1-9 = NPC positions (see bottom for references)
 
 WWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWW
-WHHHHHHHHHHHHWSSSSSSSSSWMMMMMMMMMEWW
-WHHHHHHHHHHHHWSSSSSSSSSWMMMMMMMMMEWW
-WHHHHHHHHHHHHWSSSSSSSSSWMMMMMMMMMWWW
-WHHHHHHHHHHHHDSSSSSSSSSDMMMMMMMMMWWW
-WHHHHHHHHHHHHDSSSSSSSSSDMMMMMMMMMWWW
-WHHHHHHHHHHHHWSSSSSSSSSWMMMMMMMMMWWW
+WHHHHHHHHHHHHW         W         EWW
+WHHHHHHHHHHHHW         W         EWW
+WHHHHHHHHHHHHW         W         WWW
+WHHHHHHHHHHHHD         D         WWW
+WHHHHHHHHHHHHD         D         WWW
+WHHHHHHHHHHHHW         W         WWW
 WHHHHHHHHHHHHWWWWWDDWWWWWWWWDDWWWWWW
 WHHHHHHHHHHHHW         3   5  TTCWWW
 WHHHHHHHHHHHHW               4TTCWWW
@@ -29,19 +28,19 @@ WHHHHHHHHHHHHD      Z  @      TTCWWW
 WHHHHHHHHHHHHD                TTCWWW
 WHHHHHHHHHHHHW                   WWW
 WWWWWWWWDDWWWWW                  WWW
-WSSSSSSSSSSSSW         R  R      WWW
-WSSSSSSSSSSSSW                   WWW
-WSSSSSSSSSSSSW    R           WWWWWW
-WSSSSSSSSSSSSW              2 WMMMWW
-WSSSSSSSSSSSSW                DMMMWW
-WSSSSSSSSSSSSW         1      DMMMWW
-WSSSSSSSSSSSSW                WMMMWW
-WSSSSSSSSSSSSW      R         WWWWWW
-WSSSSSSSSSSSSW                   EWW
-WSSSSSSSSSSSSW         R         EWW
-WSSSSSSSSSSSSW                   WWW
-WSSSSSSSSSSSSW  R    R  R        WWW
-WSSSSSSSSSSSSW                   WWW
+W            W         R  R      WWW
+W            W                   WWW
+W            W    R           WWWWWW
+W            W              2 W   WW
+W            W                D   WW
+W            W         1      D   WW
+W            W                W   WW
+W            W      R         WWWWWW
+W            W                   EWW
+W            W         R         EWW
+W            W                   WWW
+W            W  R    R  R        WWW
+W            W                   WWW
 WWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWW
 
 # NPC Reference:
