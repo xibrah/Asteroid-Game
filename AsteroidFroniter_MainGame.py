@@ -996,6 +996,11 @@ class AsteroidFrontier:
     
         # Draw the ship based on layout
         repair_points = []
+        # The red patches come from the hull you've lost, and stay on the ship till mended (hull_patches.py)
+        import hull_patches
+        ship = getattr(getattr(self, "space_travel", None), "ship", None)
+        spots = [(x, y) for y, row in enumerate(ship_layout) for x, tile in enumerate(row) if tile == 'H']
+        patched = {tuple(patch["tile"]): patch for patch in hull_patches.sync(ship, spots)} if ship else {}
     
         for y, row in enumerate(ship_layout):
             for x, tile in enumerate(row):
@@ -1008,7 +1013,7 @@ class AsteroidFrontier:
                         pygame.draw.rect(ship_image, (50, 50, 50), rect, 1)  # Add border
                 
                     # Add damage points for certain areas (to enable repair)
-                    if tile == 'H' and random.random() < 0.1:  # Random hull damage
+                    if tile == 'H' and (x, y) in patched:     # Hull damage
                         # Draw damage
                         damage_size = tile_size - 4
                         damage_rect = pygame.Rect(x * tile_size + 2 + edge, y * tile_size + 2 + edge, damage_size, damage_size)
@@ -1020,6 +1025,7 @@ class AsteroidFrontier:
                         repair_point.image.fill((150, 50, 50))
                         repair_point.rect = damage_rect.copy()
                         repair_point.repair_type = "hull"
+                        repair_point.patch = patched[(x, y)]
                         repair_point.relative_pos = (x * tile_size + 2 + edge, y * tile_size + 2 + edge)
                         repair_points.append(repair_point)
     
@@ -1201,6 +1207,9 @@ class AsteroidFrontier:
             # Remove this repair point
             self.current_level["objects"].remove(repair_point)
             self.current_level["all_sprites"].remove(repair_point)
+            import hull_patches
+            if getattr(repair_point, "patch", None):     # Its share of the hull comes back
+                hull_patches.mend(self.space_travel.ship, repair_point.patch)
             print("Hull damage repaired!")
     
         elif repair_type == "engine":

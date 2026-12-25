@@ -14,6 +14,14 @@ Your saves are safe: the tests save to a temporary folder, and check at the end 
 - `tests/test_*.py`: one file for each part of the game.
 - `tests/fixtures/`: copies of two old saves, to check that old saves still load.
 
+## 2026-12-25: Spacewalk repairs mend the hull
+
+The red patches on a spacewalk come from the hull you've really lost: one for each tenth missing, rounded up, at most 10.
+A whole hull has none. Mending one (E beside it) gives back its share of what was lost, and the last makes the hull
+whole. The patches stay on the ship (`ship.hull_patches`), so going out again shows the same ones; more damage adds
+more, and a tow clears them. After loading a save they're made again from the missing hull (`hull_patches.py`).
+- Tests: `tests/test_spacewalk_repairs.py`.
+
 ## 2026-12-25: What space looks like, for VR
 
 `game.space_travel.space_view_state()` (`space_view.py`) returns your ship, the faction ships, rocks, loose ore, shots,
