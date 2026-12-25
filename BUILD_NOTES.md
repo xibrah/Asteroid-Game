@@ -14,6 +14,14 @@ Your saves are safe: the tests save to a temporary folder, and check at the end 
 - `tests/test_*.py`: one file for each part of the game.
 - `tests/fixtures/`: copies of two old saves, to check that old saves still load.
 
+## 2026-12-25: Home furniture as fixed props
+
+A map's `_props.json` can stand a piece of home furniture, so a chair looks the same at home, in a bar and in VR:
+`{"furniture": "chair", "x": 5, "y": 3, "flip": false}`. The name is an id in `assets/data/furniture.json`, which gives
+its size, picture and whether it blocks; x and y are its bottom-left tile. You can't pick it up. An unknown name is left
+out with a warning (`props.py`).
+- Tests: `tests/test_furniture_props.py`.
+
 ## 2026-12-25: The Shipyard's flight deck, a second place to land at Psyche
 
 `flight_deck` is the open deck beside High Bay Three, like an aircraft carrier's. It's Psyche Station's landing pad.
