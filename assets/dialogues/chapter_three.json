@@ -16,7 +16,7 @@
           "answers": [["To live in.", "place"]]
         },
         "place": {
-          "text": "Then here's how it works, same as for everybody. There's raw metal at the south end of town. You pay for the claim, you carve it out yourself, you hang a door, and you pay to join the power. Do that, and it's yours.",
+          "text": "Then here's how it works, same as for everybody. There's raw metal high on the west wall. You pay for the claim, you carve it out yourself, you hang a door, and you pay to join the power. Do that, and it's yours.",
           "answers": [["Same as for everybody?", "same"], ["What's the catch?", "catch"]]
         },
         "same": {
@@ -33,12 +33,12 @@
         },
         "named": {
           "remember": ["gus_offered_claim", "signed_new_droid"],
-          "text": "New_Droid. Looks better on paper than you'd think. South end, through the bottom-left room. Bring your credits, and mind your fingers.",
+          "text": "New_Droid. Looks better on paper than you'd think. West wall, up past the boulder homes. Bring your credits, and mind your fingers.",
           "answers": [["Thank you, Mayor.", null]]
         },
         "blank": {
           "remember": ["gus_offered_claim", "signed_blank"],
-          "text": "Blank it is. I'll pencil in 'the neighbour'. South end, through the bottom-left room. Bring your credits, and mind your fingers.",
+          "text": "Blank it is. I'll pencil in 'the neighbour'. West wall, up past the boulder homes. Bring your credits, and mind your fingers.",
           "answers": [["Thank you, Mayor.", null]]
         }
       }
@@ -47,8 +47,8 @@
   "homestead": {
     "goals": {
       "save_up": "Save up for your claim ({have}/{price} credits). Shoot asteroids (Space), then sell the ore to Leo",
-      "claim": "Stake your claim: the raw metal at the south end of Psyche Township ({price} credits)",
-      "carve": "Carve out your home at the south end of Psyche Township ({left} pieces left)",
+      "claim": "Stake your claim: the raw metal high on Psyche Township's west wall ({price} credits)",
+      "carve": "Carve out your home on Psyche Township's west wall ({left} pieces left)",
       "door": "Fit a door to your home ({have}/{amount} iron)",
       "save_up_power": "Save up to connect your power ({have}/{price} credits). Shoot asteroids, sell to Leo",
       "power": "Connect the power at the meter on your back wall ({price} credits)"

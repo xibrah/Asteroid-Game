@@ -39,6 +39,7 @@ pygame.init()
 SCREEN_WIDTH = 1024
 SCREEN_HEIGHT = 768
 TILE_SIZE = 32
+TALK_RANGE = TILE_SIZE * 2.5     # How far T reaches to a shopkeeper: across a counter
 FPS = 60
 
 # Colors
@@ -670,6 +671,9 @@ class AsteroidFrontier:
                 self.body_of(getattr(self, "docked_location", None)) == here:
             valid_destinations.append("ship_cabin")
             print("Added ship_cabin as destination")
+        if self.awakening.ship_flies() and current_location_id == "psyche_township":
+            # The ground where it lay is a place to mine
+            valid_destinations.append("old_crash_site")
     
         print(f"Available destinations: {valid_destinations}")
         return valid_destinations
@@ -1263,34 +1267,19 @@ class AsteroidFrontier:
         return min(near, key=lambda pair: pair[0])[1] if near else None
 
     def check_merchant_interaction(self):
-        """Check if player is interacting with a merchant NPC"""
+        """T: trade with the nearest shopkeeper in reach."""
         # Make sure we're in the right game state and have NPCs
-        if self.game_state != GameState.OVERWORLD or not hasattr(self, 'npcs'):
+        if self.game_state != GameState.OVERWORLD:
             return False
-    
-        # Check each NPC
-        for npc in self.npcs:
-            # If NPC is a merchant and player is close enough
-            if getattr(npc, "shop_tabs", None):
-                # Calculate distance to NPC
-                npc_x, npc_y = npc.rect.x, npc.rect.y
-                player_x, player_y = self.player.rect.x, self.player.rect.y
-                dx = player_x - npc_x
-                dy = player_y - npc_y
-                distance = math.sqrt(dx**2 + dy**2)
-            
-                # If player is close enough to interact
-                if distance < TILE_SIZE * 2:
-                    # Check for T key press
-                    keys = pygame.key.get_pressed()
-                    if keys[pygame.K_t]:
-                        print(f"Interacting with merchant: {npc.name}")
-                        self.enter_merchant_mode(npc)
-                        return True
-                
-                    # Return False to indicate we're near a merchant but not interacting yet
-                    return False
-    
+        keeper = self.nearest_merchant()
+        if keeper is None:
+            return False
+        # Check for T key press
+        keys = pygame.key.get_pressed()
+        if keys[pygame.K_t]:
+            print(f"Interacting with merchant: {keeper.name}")
+            self.enter_merchant_mode(keeper)
+            return True
         return False
         
     def close_shop(self):

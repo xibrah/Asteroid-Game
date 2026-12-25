@@ -5,7 +5,7 @@
     "driller": {
       "title": "driller",
       "marker": "hard_hat",
-      "lines": ["My hands still shake an hour after a shift. You get used to it.", "We hit a good seam today. Good seams make for short tempers.", "I could hear somebody carving at the south end for days. That was you, wasn't it?"]
+      "lines": ["My hands still shake an hour after a shift. You get used to it.", "We hit a good seam today. Good seams make for short tempers.", "I could hear somebody carving up on the west wall for days. That was you, wasn't it?"]
     },
     "hauler": {
       "title": "hauler",
@@ -38,7 +38,7 @@
       "thanks": "For me? You can't even have any, and you thought of me. Sit down. Well, stand down."
     },
     "gruff": {
-      "first": "{name}. I'm a {job}. You're the robot from the south end.",
+      "first": "{name}. I'm a {job}. You're the robot from up the west wall.",
       "again": "You again.",
       "known": "Hm. Morning, or whatever it is.",
       "friend": "Good. It's you.",
