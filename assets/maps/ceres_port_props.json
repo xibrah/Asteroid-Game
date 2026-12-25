@@ -18,6 +18,14 @@
     {"id": "cargo_stack", "x": 9, "y": 21, "footprint": ["##", "##"]},
     {"id": "cargo_stack", "x": 1, "y": 25, "footprint": ["##", "##"]},
     {"id": "cargo_stack", "x": 5, "y": 25, "footprint": ["##", "##"]},
-    {"id": "cargo_stack", "x": 9, "y": 25, "footprint": ["##", "##"]}
+    {"id": "cargo_stack", "x": 9, "y": 25, "footprint": ["##", "##"]},
+    {"id": "worker_robot", "x": 23, "y": 14, "footprint": ["#"]},
+    {"id": "worker_robot", "x": 26, "y": 14, "footprint": ["#"]},
+    {"id": "worker_robot", "x": 18, "y": 16, "footprint": ["#"]},
+    {"id": "worker_robot", "x": 20, "y": 21, "footprint": ["#"]},
+    {"id": "worker_robot", "x": 23, "y": 23, "footprint": ["#"]},
+    {"id": "worker_robot", "x": 16, "y": 25, "footprint": ["#"]},
+    {"id": "worker_robot", "x": 21, "y": 25, "footprint": ["#"]},
+    {"id": "worker_robot", "x": 24, "y": 25, "footprint": ["#"]}
   ]
 }
