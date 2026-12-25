@@ -43,7 +43,7 @@ def test_reachable():
     layout = g.current_level["layout"]
     inside = {(x, y) for y, row in enumerate(layout) for x, letter in enumerate(row) if letter not in "W~"}
     sealed = inside - seen - solid
-    check("only the locked back room is out of reach", sealed == BACK_ROOM, sorted(sealed - BACK_ROOM))
+    check("only the locked back room is out of reach", sealed == BACK_ROOM - solid, sorted(sealed ^ (BACK_ROOM - solid)))
 
 
 def test_shackleton_is_closed():

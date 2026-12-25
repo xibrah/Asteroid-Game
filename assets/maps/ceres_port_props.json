@@ -1,0 +1,31 @@
+{
+  "props": [
+    {"id": "navy_shuttle", "x": 1, "y": 7, "footprint": ["..........", "..........", "..........", "##########", "##########"]},
+    {"id": "cargo_stack", "x": 1, "y": 11, "footprint": ["##", "##"]},
+    {"id": "cargo_stack", "x": 4, "y": 11, "footprint": ["##", "##"]},
+    {"id": "port_stall_a", "x": 14, "y": 2, "footprint": ["###"]},
+    {"id": "port_stall_b", "x": 17, "y": 2, "footprint": ["###"]},
+    {"id": "port_stall_a", "x": 20, "y": 2, "footprint": ["###"]},
+    {"id": "navy_locker", "x": 24, "y": 2, "footprint": ["##"]},
+    {"id": "navy_locker", "x": 26, "y": 2, "footprint": ["##"]},
+    {"id": "navy_locker", "x": 28, "y": 2, "footprint": ["##"]},
+    {"id": "navy_locker", "x": 32, "y": 17, "footprint": ["##"]},
+    {"id": "cargo_stack", "x": 1, "y": 17, "footprint": ["##", "##"]},
+    {"id": "cargo_stack", "x": 5, "y": 17, "footprint": ["##", "##"]},
+    {"id": "cargo_stack", "x": 9, "y": 17, "footprint": ["##", "##"]},
+    {"id": "cargo_stack", "x": 1, "y": 21, "footprint": ["##", "##"]},
+    {"id": "cargo_stack", "x": 5, "y": 21, "footprint": ["##", "##"]},
+    {"id": "cargo_stack", "x": 9, "y": 21, "footprint": ["##", "##"]},
+    {"id": "cargo_stack", "x": 1, "y": 25, "footprint": ["##", "##"]},
+    {"id": "cargo_stack", "x": 5, "y": 25, "footprint": ["##", "##"]},
+    {"id": "cargo_stack", "x": 9, "y": 25, "footprint": ["##", "##"]},
+    {"id": "worker_robot", "x": 23, "y": 14, "footprint": ["#"]},
+    {"id": "worker_robot", "x": 26, "y": 14, "footprint": ["#"]},
+    {"id": "worker_robot", "x": 18, "y": 16, "footprint": ["#"]},
+    {"id": "worker_robot", "x": 20, "y": 21, "footprint": ["#"]},
+    {"id": "worker_robot", "x": 23, "y": 23, "footprint": ["#"]},
+    {"id": "worker_robot", "x": 16, "y": 25, "footprint": ["#"]},
+    {"id": "worker_robot", "x": 21, "y": 25, "footprint": ["#"]},
+    {"id": "worker_robot", "x": 24, "y": 25, "footprint": ["#"]}
+  ]
+}

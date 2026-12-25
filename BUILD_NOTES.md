@@ -14,6 +14,15 @@ Your saves are safe: the tests save to a temporary folder, and check at the end 
 - `tests/test_*.py`: one file for each part of the game.
 - `tests/fixtures/`: copies of two old saves, to check that old saves still load.
 
+## 2026-12-25: Real objects in the Wardenhouse, the Core Museum and Ceres Port
+
+The rooms, doors and people are where they were. What used to be picture letters on the floor (guard posts, cells,
+stores, monitors, glass cases, old robots, the memorial) are props now, in each map's `_props.json`.
+- They block your way, the same in this game and in VR. In the Wardenhouse and Ceres Port the tables and chairs do too.
+- Ceres Port has a navy shuttle, cargo, market stalls, lockers, and its worker robots, which are props too (no R on the map).
+- The Wardenhouse's long desk stood across the control room's door, so it's two desks with the door between them.
+- Tests: `tests/test_maps.py` checks that everything can be reached by a route two tiles wide.
+
 ## 2026-12-25: Ruby's staff at the Rusty Rocket
 
 Seven people work the Rocket now, each with a hello, an everyday line and one thing to ask about.

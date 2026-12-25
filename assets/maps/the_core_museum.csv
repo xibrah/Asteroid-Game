@@ -4,43 +4,38 @@
 # F = Floor
 # Z = Charging station
 # D = Door
-# T = Table/Display
-# G = Glass Case
-# P = Former Prison Cell (now exhibit)
-# X = Robot Exhibit
-# S = Security Station
-# M = Memorial
+# The displays, cells, robots, security desk and memorial are in the_core_museum_props.json
 # E = Exit (to another area)
 # @ = Player starting position
 # 1-9 = NPC positions (see bottom for references)
 
 WWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWW
-WS      WPPPPPPPPPPWXXXXXXXXXXXXXXXW
-WS 2    WPPPPPPPPPPWXXXXXXXXXXXXXXXW
-WS      WPPPPPPPPPPWXXXXXXXXXXXXXXXW
-WWWWDDWWWPPPPPPPPPPWXXXXXXXXXXXXXXXW
-W       WPPPPPPPPPPWXXXXXXXXXXXXXXXW
-W       WPPPPPPPPPPWXXXXXXXXXXXXXXXW
-W   @ Z WPPPPPPPPPPWWWWWWWWDDWWWWWWW
-W       WPPPPPPPPPPW               W
-W  TTTT WPPPPPPPPPPW               W
-W  GGGG WPPPPPPPPPPW               W
-W       DPPPPPPPPPPD   1           W
-W  TTTT DPPPPPPPPPPD               W
-W  GGGG WPPPPPPPPPPW               W
-W       WPPPPPPPPPPW               W
-WWWWDDWWWPPPPPPPPPPWWWWWWWWWWWWWWWWW
-WM                                 W
-WM                                 W
-WM                                 W
-WM                                 W
-WM            3                    W
-WM                                 W
-WM                                 W
-WM                                 W
-WM                                 W
-WM                                 W
-WM                                 W
+W       W          W               W
+W  2    W          W               W
+W       W          W               W
+WWWWDDWWW          W               W
+W       W          W               W
+W       W          W               W
+W   @ Z W          WWWWWWWWDDWWWWWWW
+W       W          W               W
+W       W          W               W
+W       W          W               W
+W       D          D   1           W
+W       D          D               W
+W       W          W               W
+W       W          W               W
+WWWWDDWWW          WWWWWWWWWWWWWWWWW
+W                                  W
+W                                  W
+W                                  W
+W                                  W
+W             3                    W
+W                                  W
+W                                  W
+W                                  W
+W                                  W
+W                                  W
+W                                  W
 WWWWWWWWWWWWWWWEEWWWWWWWWWWWWWWWWWWW
 
 # NPC Reference:
