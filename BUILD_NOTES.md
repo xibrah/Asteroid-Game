@@ -14,6 +14,14 @@ Your saves are safe: the tests save to a temporary folder, and check at the end 
 - `tests/test_*.py`: one file for each part of the game.
 - `tests/fixtures/`: copies of two old saves, to check that old saves still load.
 
+## 2026-12-25: The surface of Psyche, and a rover to drive on it
+
+Open ground between the township, the Shipyard's lift and the old crash site. It opens once your ship flies.
+- `surface.py`: the doors, what stands on the surface, and the drawing. `surface_ground.py` makes the hills from the letters of
+  `assets/surface/psyche.csv`. `surface_drive.py` does the driving, and the rover's parts in `assets/rovers/rover.csv` say how it handles.
+- The 3D game drives by the same sums. `tests/data/test_drive.json` is what they must both come to.
+- Tests: `tests/test_surface.py`.
+
 ## 2026-12-25: The gun shop
 
 In the machine depths at the bottom of Psyche Township, through the east wall by the gear wheels. It opens in chapter four, like the other shops.

@@ -24,6 +24,7 @@ TRAVELS_WITH = {"luna": "earth"}
 PART_OF = {
     "crash_site": "psyche",
     "old_crash_site": "psyche",
+    "psyche_surface": "psyche",
     "psyche_township": "psyche",
     "shipyard_station": "psyche",
     "flight_deck": "psyche",

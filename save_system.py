@@ -97,6 +97,9 @@ class SaveSystem:
             "jobs": self.game.jobs.save(),
             "factions": self.game.factions.save(),
 
+            # Where you parked the rover on the surface
+            "surface": self.game.surface.save(),
+
             # The floor you're on, and the false walls you've found
             "floors": self.game.floors.save(),
 
@@ -188,6 +191,7 @@ class SaveSystem:
         self.game.home.load(save_data.get("home"))
         self.game.jobs.load(save_data.get("jobs"))
         self.game.factions.load(save_data.get("factions"))
+        self.game.surface.load(save_data.get("surface"))
         self.game.floors.load_found(save_data.get("floors"))
         self.game.gun_range.load(save_data.get("gun_range"))
         self.game.dialogue_manager.game_flags = dict(save_data.get("story_flags", {}))

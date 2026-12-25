@@ -25,7 +25,8 @@ def test_there_and_back():
     leave(PLACE)
     check("you can walk there", g.current_level["name"] == PLACE, g.current_level["name"])
     _, options = leave("psyche_township")
-    check("the way back is the township or your ship", options == ["psyche_township", "ship_cabin"], options)
+    check("the way back is the township, your ship or the surface", options == ["psyche_township", "ship_cabin", "psyche_surface"],
+          options)
     check("back in town", g.current_level["name"] == "psyche_township")
     leave(PLACE)
     quiet(g.save_system.save_game, "mining")
