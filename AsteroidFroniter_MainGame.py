@@ -312,10 +312,7 @@ class AsteroidFrontier:
         
             # Outer system
             {"id": "jupiter", "name": "Jupiter", "faction": "independent", "radius": 850, "angle": 80},
-            {"id": "saturn", "name": "Saturn", "faction": "independent", "radius": 1000, "angle": 200},
-        
-            # Special locations
-            {"id": "rusty_rocket", "name": "Rusty Rocket", "faction": "independent", "radius": 640, "angle": 50}
+            {"id": "saturn", "name": "Saturn", "faction": "independent", "radius": 1000, "angle": 200}
         ]
     
         # Store the locations for space travel use
@@ -353,13 +350,10 @@ class AsteroidFrontier:
             "mars": ["earth", "psyche", "ceres"],
         
             # Asteroid belt connections
-            "ceres": ["mars", "vesta", "psyche", "rusty_rocket"],
+            "ceres": ["mars", "vesta", "psyche"],
             "psyche": ["mars", "pallas", "vesta", "ceres"],
             "vesta": ["ceres", "psyche"],
             "pallas": ["psyche"],
-        
-            # Special location connections
-            "rusty_rocket": ["ceres"],
         
             # Outer system connections
             "jupiter": ["saturn"],
@@ -668,7 +662,7 @@ class AsteroidFrontier:
             default_connections = {
                 "psyche_township": ["shipyard_station", "ship_cabin"],
                 "shipyard_station": ["psyche_township", "ship_cabin"],
-                "rusty_rocket": ["ceres_port", "ship_cabin"],
+                "rusty_rocket": ["ceres_port"],
                 "ceres_port": ["rusty_rocket", "ship_cabin"],
                 "pallas_wardenhouse": ["the_core_museum", "ship_cabin"],
                 "the_core_museum": ["pallas_wardenhouse", "ship_cabin"]
@@ -695,7 +689,8 @@ class AsteroidFrontier:
             if current_location_id == "psyche_township":
                 valid_destinations.append("crash_site")
         elif "ship_cabin" not in valid_destinations and current_location_id != "ship_cabin" and \
-                self.body_of(getattr(self, "docked_location", None)) == here:
+                current_location_id != "rusty_rocket" and \
+                self.body_of(getattr(self, "docked_location", None)) == here:     # From the Rocket, walk back to the port
             valid_destinations.append("ship_cabin")
             print("Added ship_cabin as destination")
         if self.awakening.ship_flies() and current_location_id == "psyche_township":
@@ -707,7 +702,7 @@ class AsteroidFrontier:
     
     def body_of(self, location_id):
         """The world a place is on, such as "psyche" or "ceres". A building is on its town's world,
-        and the Rusty Rocket, which goes round with Ceres, counts as Ceres."""
+        and Luna, which goes round with Earth, counts as Earth."""
         place = next((loc for loc in self.locations_data if loc.get("id") == location_id), {})
         if place.get("inside"):
             return self.body_of(place["inside"])
@@ -765,10 +760,10 @@ class AsteroidFrontier:
         success = self.load_location(location_id)
     
         if success:
-            # If traveling to a location, dock the ship there
-            if location_id not in ["ship_cabin", "space", "eva"]:
+            # Your ship stays where you landed it. Until it flies, though, "docked" only says where you are, and
+            # the first time you walk away from the crash site with it mended, it's brought to the township
+            if not self.awakening.ship_flies() or self.docked_location == "crash_site":
                 self.docked_location = location_id
-                print(f"Ship is now docked at {location_id}")
         
             # Reset game state
             self.game_state = GameState.OVERWORLD

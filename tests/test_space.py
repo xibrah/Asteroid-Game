@@ -44,7 +44,7 @@ def test_tow():
 
 def test_tow_goes_to_the_nearest_charger():
     chapter_three()
-    for place in ("ceres", "pallas", "rusty_rocket"):
+    for place in ("ceres", "pallas"):
         launch()
         g.space_travel.ship_pos = list(g.nav.space_position(place))
         g.awakening.battery = .001

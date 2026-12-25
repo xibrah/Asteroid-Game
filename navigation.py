@@ -18,7 +18,7 @@ SUN = (1000, 1000)       # Centre of the system map.
 EARTH_ORBIT = 350        # Earth's distance from the Sun on the map.
 
 # These stay beside a bigger neighbour instead of drifting away from it.
-TRAVELS_WITH = {"luna": "earth", "rusty_rocket": "ceres"}
+TRAVELS_WITH = {"luna": "earth"}
 
 # Places you walk around in, and which dot on the map they belong to.
 PART_OF = {
@@ -28,6 +28,7 @@ PART_OF = {
     "shipyard_station": "psyche",
     "flight_deck": "psyche",
     "ceres_port": "ceres",
+    "rusty_rocket": "ceres",     # Bolted down just off the port: you land there and walk over
     "pallas_wardenhouse": "pallas",
     "the_core_museum": "pallas",
     "luna_spaceport": "luna",
@@ -45,6 +46,9 @@ LANDS_AT = {
 ALSO_LANDS_AT = {
     "psyche": ["flight_deck"],
 }
+
+# Older saves can have the ship docked at the Rocket, from when it was a stop of its own in space.
+MOVED_BERTHS = {"rusty_rocket": "ceres_port"}
 
 
 class Navigation:
@@ -165,6 +169,6 @@ class Navigation:
 
     def load(self, data):
         self.clock = data["clock"]
-        self.destination = data["destination"]
+        self.destination = self.place_for(data["destination"])     # An older save can be on its way to the Rocket
         self.ship_pos = data["ship_pos"]
         self.move_places()

@@ -6,6 +6,7 @@ from pathlib import Path
 
 # Import GameState from game_structure
 from game_structure import GameState
+from navigation import MOVED_BERTHS
 
 class SaveSystem:
     def __init__(self, game):
@@ -266,7 +267,8 @@ class SaveSystem:
             
                 # Set docked location if applicable
                 if "docked_location" in save_data["current_location"] and save_data["current_location"]["docked_location"]:
-                    self.game.docked_location = save_data["current_location"]["docked_location"]
+                    docked = save_data["current_location"]["docked_location"]
+                    self.game.docked_location = MOVED_BERTHS.get(docked, docked)
             
                 # Load the location
                 self.game.load_location(location_id)
@@ -296,7 +298,12 @@ class SaveSystem:
         # Restore where the planets and the ship are (older saves don't have this)
         if "navigation" in save_data:
             self.game.nav.load(save_data["navigation"])
-            self.game.docked_location = save_data["current_location"]["docked_location"]
+            docked = save_data["current_location"]["docked_location"]
+            self.game.docked_location = MOVED_BERTHS.get(docked, docked)
+        elif self.game.awakening.ship_flies() and not save_data.get("current_location", {}).get("docked_location"):
+            # The oldest saves don't say where the ship is. It's on the world you're on, or you'd be stuck there
+            world = self.game.body_of(self.game.current_level["name"])
+            self.game.docked_location = self.game.nav.landing_place(world) if world else self.game.docked_location
 
         # Now the home, the neighbours and the time of day are known, put everybody on the map
         self.game.residents.arrive()

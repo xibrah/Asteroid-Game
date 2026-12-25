@@ -93,4 +93,4 @@ def test_only_by_ship():
     go_to("rusty_rocket")
     g.docked_location = "ceres_port"
     options = quiet(g.get_available_destinations)
-    check("from the Rusty Rocket, your ship at Ceres Port", "ship_cabin" in options and "ceres_port" in options, options)
+    check("from the Rusty Rocket you walk back to the port, where your ship is", options == ["ceres_port"], options)

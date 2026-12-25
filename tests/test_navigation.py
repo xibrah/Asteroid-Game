@@ -51,7 +51,7 @@ def test_fly_and_dock():
     check("fly from Psyche to Ceres by the arrow", fly_to("ceres") is not None)
     key(pygame.K_e)
     port = g.docked_location
-    check("docked there", port in ("ceres_port", "rusty_rocket"), port)
+    check("docked there", port == "ceres_port", port)
     top_up()
     g.game_state = S.OVERWORLD
     quiet(g.travel_to_location, port)
@@ -86,8 +86,8 @@ def test_planets_move():
     for _ in range(400):
         g.nav.update(30)
         where = g.nav.space_position
-        gaps.append((math.dist(where("earth"), where("luna")), math.dist(where("ceres"), where("rusty_rocket"))))
-    check("Luna stays by Earth, and the Rusty Rocket by Ceres", all(a < 620 and b < 360 for a, b in gaps))
+        gaps.append(math.dist(where("earth"), where("luna")))
+    check("Luna stays by Earth", max(gaps) < 620)
 
 
 def test_saving_in_space():

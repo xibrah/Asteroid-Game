@@ -14,6 +14,15 @@ Your saves are safe: the tests save to a temporary folder, and check at the end 
 - `tests/test_*.py`: one file for each part of the game.
 - `tests/fixtures/`: copies of two old saves, to check that old saves still load.
 
+## 2026-12-25: The Rusty Rocket stands on Ceres
+
+You land at Ceres Port and walk over to the Rocket. It's no longer a stop of its own in space or on the map, and N doesn't offer it.
+- From the Rocket the way out is the port. Your ship is boarded there.
+- Older saves: a ship docked at the Rocket is at the port now, and a course to the Rocket is a course to Ceres. The oldest
+  saves don't say where the ship is, so it's put on the world you're on.
+- Stella and the quest list say so too (`assets/dialogues/chapter_two.json`).
+- Tests: `tests/test_ceres_landing.py`.
+
 ## 2026-12-25: Places can have floors, and the Rusty Rocket has two decks
 
 `floors.py` has the rules, and `stacked_places.py` puts them in the game. Its top comment says how to add a place.
