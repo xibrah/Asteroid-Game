@@ -4,7 +4,8 @@
 #   python tools/make_props.py [art_dir]        (default assets/art)
 #
 # Writes assets/art/props/<id>.png (and <id>_over.png where a prop has a part drawn over the player)
-# and assets/art/backdrops/psyche_township.png, shipyard_station.png and luna_spaceport.png. ART_GUIDE.md says how props are placed.
+# and assets/art/backdrops/psyche_township.png and luna_spaceport.png. ART_GUIDE.md says how props are placed.
+# The Shipyard has its own: make_plaza.py (the plaza) and make_high_bay.py (the dry docks below).
 
 import math
 import os
@@ -165,35 +166,35 @@ def marvin_house():
 
 
 def headgear():
-    """Shaft 3's old headgear, now the township's lift up to the shipyard. 4 x 5."""
-    rng = random.Random(3)
-    img = canvas(4 * T, 5 * T)
+    """Shaft 3's old headgear, now the township's lift up to the shipyard. 4 x 4: it stands behind the
+    exit tiles, so you walk up to the cage door instead of into the frame."""
+    img = canvas(4 * T, 4 * T)
     steel, d = STEEL, shade(STEEL, .6)
     for x0, x1 in ((10, 54), (118, 74)):                                       # two A-frame legs
-        for i in range(140):
-            x = x0 + (x1 - x0) * i // 140
-            y = 156 - i
+        for i in range(110):
+            x = x0 + (x1 - x0) * i // 110
+            y = 126 - i
             rect(img, x, y, x + 3, y, steel if i % 12 else BRASS)
-    for y in range(40, 156, 22):                                               # cross braces
-        hline(img, 20 + (156 - y) // 5, 108 - (156 - y) // 5, y, d)
-    cx, cy = 64, 22                                                            # the sheave wheel
+    for y in range(34, 126, 18):                                               # cross braces
+        hline(img, 20 + (126 - y) // 4, 108 - (126 - y) // 4, y, d)
+    cx, cy = 64, 20                                                            # the sheave wheel
     for a in range(0, 360, 4):
         r = math.radians(a)
-        px(img, cx + int(18 * math.cos(r)), cy + int(18 * math.sin(r)), shade(steel, 1.3))
-        px(img, cx + int(17 * math.cos(r)), cy + int(17 * math.sin(r)), d)
+        px(img, cx + int(16 * math.cos(r)), cy + int(16 * math.sin(r)), shade(steel, 1.3))
+        px(img, cx + int(15 * math.cos(r)), cy + int(15 * math.sin(r)), d)
     for a in range(0, 180, 30):
         r = math.radians(a)
-        for k in range(-16, 17):
+        for k in range(-14, 15):
             px(img, cx + int(k * math.cos(r)), cy + int(k * math.sin(r)), steel)
-    shaded_box(img, 60, 18, 68, 26, BRASS)
-    vline(img, 63, 26, 100, (39, 39, 54)); vline(img, 65, 26, 100, (39, 39, 54))   # cables
-    shaded_box(img, 46, 100, 82, 150, shade(STEEL, .9))                        # the cage
-    rect(img, 50, 104, 78, 146, (30, 30, 44))
+    shaded_box(img, 60, 16, 68, 24, BRASS)
+    vline(img, 63, 24, 78, (39, 39, 54)); vline(img, 65, 24, 78, (39, 39, 54))    # cables
+    shaded_box(img, 46, 78, 82, 123, shade(STEEL, .9))                         # the cage, its door at the bottom
+    rect(img, 50, 82, 78, 123, (30, 30, 44))
     for x in range(52, 78, 5):
-        vline(img, x, 104, 146, shade(STEEL, 1.15))
-    for x in range(46, 83, 6):                                                  # hazard stripes
-        rect(img, x, 150, x + 2, 153, (255, 180, 70))
-    rect(img, 40, 6, 42, 9, (235, 86, 75)); rect(img, 86, 6, 88, 9, (235, 86, 75))   # warning lights
+        vline(img, x, 82, 123, shade(STEEL, 1.15))
+    for x in range(46, 83, 6):                                                  # hazard stripes on the sill
+        rect(img, x, 124, x + 2, 127, (255, 180, 70))
+    rect(img, 40, 4, 42, 7, (235, 86, 75)); rect(img, 86, 4, 88, 7, (235, 86, 75))   # warning lights
     return outline(img)
 
 
@@ -629,40 +630,41 @@ def claim_stake():
     return outline(img)
 
 
-# ---------------------------------------------------------------- the shipyard's sky
+# ---------------------------------------------------------------- the old crash site
 
-def sky_backdrop():
-    """Open space over the shipyard on Psyche's surface: stars, a faint haze of the belt, a few far rocks.
-    512 x 256 and seamless, so it can repeat behind the ~ tiles. It scrolls slower than the ground."""
-    rng = random.Random(53)
-    w, h = 512, 256
-    img = Image.new("RGBA", (w, h), rgba((39, 39, 54)))
-    haze = [(50, 41, 71), (62, 35, 71), (71, 59, 120)]
-    for _ in range(900):                                     # the haze: a soft band that wraps round
-        x = rng.randint(0, w - 1)
-        y = int(h * .55 + 38 * math.sin(x / w * 2 * math.pi) + rng.gauss(0, 22)) % h
-        c = haze[0] if rng.random() < .6 else haze[1] if rng.random() < .8 else haze[2]
-        for dx in range(rng.randint(2, 5)):
-            img.putpixel(((x + dx) % w, y), rgba(c))
-    for _ in range(420):                                     # faint stars
-        img.putpixel((rng.randint(0, w - 1), rng.randint(0, h - 1)),
-                     rgba(rng.choice([(126, 126, 143), (96, 96, 112), (75, 91, 171)])))
-    for _ in range(70):                                      # bright stars
-        img.putpixel((rng.randint(0, w - 1), rng.randint(0, h - 1)),
-                     rgba(rng.choice([(255, 255, 235), (194, 194, 209), (77, 166, 255), (255, 228, 120)])))
-    for _ in range(9):                                       # the brightest, with a little cross
-        x, y = rng.randint(0, w - 1), rng.randint(0, h - 1)
-        c = rng.choice([(255, 255, 235), (102, 255, 227), (255, 181, 112)])
-        img.putpixel((x, y), rgba(c))
-        for dx, dy in ((1, 0), (-1, 0), (0, 1), (0, -1)):
-            img.putpixel(((x + dx) % w, (y + dy) % h), rgba((126, 126, 143)))
-    for _ in range(4):                                       # far asteroids of the belt, lit from one side
-        cx, cy, r = rng.randint(0, w - 1), rng.randint(0, h - 1), rng.randint(2, 4)
-        for y in range(-r, r + 1):
-            for x in range(-r - 1, r + 2):
-                if (x / (r + 1)) ** 2 + (y / r) ** 2 <= 1:
-                    c = (126, 126, 143) if x + y < -1 else (96, 96, 112) if x + y < 2 else (67, 67, 79)
-                    img.putpixel(((cx + x) % w, (cy + y) % h), rgba(c))
+def hull_scrap(seed=1):
+    """A torn piece of your old hull, standing in the ground where the ship lay. 1 x 1.25."""
+    rng = random.Random(seed)
+    img = canvas(T, 40)
+    d, m, l = ramp(STEEL)
+    y = 14
+    for x in range(3, 29):                                       # a plate with a ripped top edge
+        y = max(3, min(22, y + rng.choice((-4, -2, 0, 1, 3))))
+        vline(img, x, y, 36, m)
+        px(img, x, y, l); px(img, x, y + 1, l)
+        if x % 9 == 3:
+            vline(img, x, y + 2, 35, d)                          # ribs
+    hline(img, 3, 28, 28, d)
+    for x in range(6, 28, 5):
+        px(img, x, 31, l)                                        # rivets
+    for _ in range(14):                                          # scorch marks
+        px(img, rng.randint(4, 27), rng.randint(24, 35), (67, 67, 79))
+    return outline(img)
+
+
+def crash_scar():
+    """The groove the ship left: scraped dark metal and scorched dust. 7 x 11, lies flat."""
+    rng = random.Random(12)
+    w, h = 7 * T, 11 * T
+    img = canvas(w, h)
+    cx, cy = w / 2, h / 2
+    for y in range(h):
+        wobble = 6 * math.sin(y / 60)
+        for x in range(w):
+            e = ((x - cx - wobble) / (w * .42)) ** 2 + ((y - cy) / (h * .47)) ** 2
+            groove = (x + int(wobble)) % 17 < 5                  # long scrapes, the way she slid
+            if e < 1 and rng.random() < min(1, (1 - e) * 2) * (.85 if groove else .22):     # specks at the edge
+                px(img, x, y, (39, 39, 54))
     return img
 
 
@@ -925,7 +927,37 @@ def customs_sign():
     return outline(img)
 
 
+def charging_kiosk():
+    """A public charging kiosk for robots: a steel post with a glowing cyan ring and bolt, a small screen,
+    and a coiled cable with a plug. Generic, no lettering. 1 x 2 (32 x 60), base on the bottom row."""
+    w, h = T, 60
+    img = canvas(w, h)
+    cyan, glow, deep = A.CYAN, (102, 255, 227), (30, 90, 120)
+    steel, dark = STEEL, shade(STEEL, .55)
+    rect(img, 4, h - 6, 27, h - 1, dark); hline(img, 4, 27, h - 6, shade(STEEL, .9))      # the foot plate
+    shaded_box(img, 8, 6, 23, h - 6, steel)                                                # the post
+    vline(img, 9, 8, h - 8, shade(STEEL, 1.25))                                             # light down one edge
+    shaded_box(img, 6, 2, 25, 9, shade(STEEL, 1.1))                                         # the cap
+    hline(img, 7, 24, 8, glow)                                                              # a glowing strip under it
+    rect(img, 10, 12, 21, 18, (39, 39, 54)); rect(img, 11, 13, 20, 17, deep)               # the small screen
+    hline(img, 12, 16, 15, glow); px(img, 18, 15, LIT)                                      # a charge bar, no words
+    for y in range(21, 36):                                                                 # the glowing ring and bolt
+        for x in range(8, 24):
+            r = (x - 15.5) ** 2 + (y - 28) ** 2
+            if r <= 49:
+                px(img, x, y, cyan if r > 30 else deep)
+    for x, y in ((17, 23), (16, 24), (15, 25), (14, 26), (13, 27), (14, 28), (15, 28), (16, 28), (17, 28),
+                 (16, 29), (15, 30), (14, 31), (13, 32)):
+        px(img, x + 1, y, (255, 255, 235))
+    rect(img, 21, 38, 23, 41, dark)                                                         # the socket
+    for i, (x, y) in enumerate(((24, 40), (25, 42), (26, 44), (26, 46), (25, 48), (24, 49), (25, 50), (26, 51))):
+        px(img, x, y, (39, 39, 54) if i % 2 else (67, 67, 79))                              # the coiled cable
+    rect(img, 25, 52, 28, 53, shade(STEEL, 1.1)); px(img, 29, 52, BRASS); px(img, 29, 53, BRASS)   # the plug, hung up
+    return outline(img)
+
+
 PROPS = {
+    "charging_kiosk": charging_kiosk,
     "boulder_home_a": lambda: boulder_home("a"),
     "boulder_home_b": lambda: boulder_home("b"),
     "boulder_home_c": lambda: boulder_home("c"),
@@ -937,6 +969,9 @@ PROPS = {
     "pipes_over": pipes_over,
     "brothel_front": brothel_front,
     "claim_stake": claim_stake,
+    "hull_scrap_a": lambda: hull_scrap(1),
+    "hull_scrap_b": lambda: hull_scrap(4),
+    "crash_scar": crash_scar,
     "city_hall": city_hall,
     "leo_townhouse": leo_townhouse,
     "memorial": memorial,
@@ -983,9 +1018,6 @@ def save_all(art_dir="assets/art"):
     path = os.path.join(art_dir, "backdrops", "psyche_township.png")
     os.makedirs(os.path.dirname(path), exist_ok=True)
     A.to_palette(backdrop()).save(path)
-    print("wrote", path)
-    path = os.path.join(art_dir, "backdrops", "shipyard_station.png")
-    A.to_palette(sky_backdrop()).save(path)
     print("wrote", path)
     path = os.path.join(art_dir, "backdrops", "luna_spaceport.png")
     A.to_palette(luna_backdrop()).save(path)
