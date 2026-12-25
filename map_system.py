@@ -10,7 +10,8 @@ import random
 SOLID_HERE = {
     "psyche_township.csv": "PVGX",      # Neighbours' doors, carved windows, plant beds, lamp posts
     "rusty_rocket.csv": "PVX",          # The captain's hatch, windows, lamps
-    "shipyard_station.csv": "VGX",      # Windows, the fountain, palms
+    "shipyard_station.csv": "VGXTCBMS", # Windows, the fountain, palms, and all the furniture
+    "high_bay.csv": "VTCBMS",           # The lounge's windows, and everything standing on the floor
     "luna_spaceport.csv": "PVGX",       # The locked back room, windows, regolith jars, thumb-scan pillars
 }
 

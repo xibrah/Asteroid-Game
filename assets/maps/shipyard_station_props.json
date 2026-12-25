@@ -1,10 +1,543 @@
 {
-  "backdrop": {"speed": 0.15},
-  "props": [
-    {"id": "patrol_yacht", "x": 12, "y": 8, "footprint": ["........", "########", "########"]},
-    {"id": "gantry", "x": 2, "y": 8, "footprint": ["..", "..", "..", "..", "..", "##"]},
-    {"id": "gantry", "x": 20, "y": 8, "flip": true, "footprint": ["..", "..", "..", "..", "##", "##"]},
-    {"id": "antenna", "x": 25, "y": 4, "footprint": [".", ".", "."]},
-    {"id": "dish", "x": 30, "y": 4, "footprint": ["..", ".."]}
-  ]
+ "backdrop": {
+  "speed": 0.15
+ },
+ "props": [
+  {
+   "id": "antenna",
+   "x": 4,
+   "y": 3,
+   "footprint": [
+    ".",
+    ".",
+    "."
+   ]
+  },
+  {
+   "id": "dish",
+   "x": 13,
+   "y": 3,
+   "footprint": [
+    "..",
+    ".."
+   ]
+  },
+  {
+   "id": "residence_block",
+   "x": 21,
+   "y": 8,
+   "footprint": [
+    ".....",
+    ".....",
+    ".....",
+    ".....",
+    "#####"
+   ]
+  },
+  {
+   "id": "residence_block_b",
+   "x": 26,
+   "y": 8,
+   "footprint": [
+    ".....",
+    ".....",
+    ".....",
+    ".....",
+    "#####"
+   ]
+  },
+  {
+   "id": "residence_block_b",
+   "x": 34,
+   "y": 8,
+   "footprint": [
+    ".....",
+    ".....",
+    ".....",
+    ".....",
+    "#####"
+   ]
+  },
+  {
+   "id": "residence_block",
+   "x": 39,
+   "y": 8,
+   "footprint": [
+    ".....",
+    ".....",
+    ".....",
+    ".....",
+    "#####"
+   ]
+  },
+  {
+   "id": "residence_block",
+   "x": 46,
+   "y": 8,
+   "footprint": [
+    ".....",
+    ".....",
+    ".....",
+    ".....",
+    "#####"
+   ]
+  },
+  {
+   "id": "residence_block_b",
+   "x": 56,
+   "y": 8,
+   "footprint": [
+    ".....",
+    ".....",
+    ".....",
+    ".....",
+    "#####"
+   ]
+  },
+  {
+   "id": "lift_kiosk",
+   "x": 31,
+   "y": 6,
+   "footprint": [
+    "...",
+    "...",
+    "..."
+   ]
+  },
+  {
+   "id": "balcony",
+   "x": 22,
+   "y": 9,
+   "footprint": [
+    ".."
+   ]
+  },
+  {
+   "id": "balcony",
+   "x": 28,
+   "y": 9,
+   "footprint": [
+    ".."
+   ]
+  },
+  {
+   "id": "balcony",
+   "x": 35,
+   "y": 9,
+   "footprint": [
+    ".."
+   ]
+  },
+  {
+   "id": "balcony",
+   "x": 41,
+   "y": 9,
+   "footprint": [
+    ".."
+   ]
+  },
+  {
+   "id": "balcony",
+   "x": 47,
+   "y": 9,
+   "footprint": [
+    ".."
+   ]
+  },
+  {
+   "id": "balcony",
+   "x": 58,
+   "y": 9,
+   "footprint": [
+    ".."
+   ]
+  },
+  {
+   "id": "cafe_front",
+   "x": 21,
+   "y": 13,
+   "footprint": [
+    "......",
+    "......",
+    "######"
+   ]
+  },
+  {
+   "id": "bar_front",
+   "x": 27,
+   "y": 13,
+   "footprint": [
+    "....",
+    "....",
+    "####"
+   ]
+  },
+  {
+   "id": "bistro_front",
+   "x": 34,
+   "y": 13,
+   "footprint": [
+    "....",
+    "....",
+    "####"
+   ]
+  },
+  {
+   "id": "gifts_front",
+   "x": 38,
+   "y": 13,
+   "footprint": [
+    "....",
+    "....",
+    "####"
+   ]
+  },
+  {
+   "id": "lamp_globe",
+   "x": 22,
+   "y": 15,
+   "footprint": [
+    ".",
+    "#"
+   ]
+  },
+  {
+   "id": "lamp_globe",
+   "x": 42,
+   "y": 15,
+   "footprint": [
+    ".",
+    "#"
+   ]
+  },
+  {
+   "id": "lamp_globe",
+   "x": 22,
+   "y": 27,
+   "footprint": [
+    ".",
+    "#"
+   ]
+  },
+  {
+   "id": "lamp_globe",
+   "x": 42,
+   "y": 27,
+   "footprint": [
+    ".",
+    "#"
+   ]
+  },
+  {
+   "id": "flower_bed",
+   "x": 25,
+   "y": 15,
+   "footprint": [
+    "###"
+   ]
+  },
+  {
+   "id": "flower_bed",
+   "x": 36,
+   "y": 15,
+   "footprint": [
+    "###"
+   ]
+  },
+  {
+   "id": "arch_span",
+   "x": 21,
+   "y": 30,
+   "footprint": [
+    "....",
+    "....",
+    "...."
+   ]
+  },
+  {
+   "id": "arch_span",
+   "x": 25,
+   "y": 30,
+   "footprint": [
+    "....",
+    "....",
+    "...."
+   ]
+  },
+  {
+   "id": "arch_span",
+   "x": 29,
+   "y": 30,
+   "footprint": [
+    "....",
+    "....",
+    "...."
+   ]
+  },
+  {
+   "id": "arch_span",
+   "x": 33,
+   "y": 30,
+   "footprint": [
+    "....",
+    "....",
+    "...."
+   ]
+  },
+  {
+   "id": "arch_span",
+   "x": 37,
+   "y": 30,
+   "footprint": [
+    "....",
+    "....",
+    "...."
+   ]
+  },
+  {
+   "id": "balcony_side",
+   "x": 18,
+   "y": 18,
+   "footprint": [
+    ".",
+    "."
+   ],
+   "flip": true
+  },
+  {
+   "id": "residence_block",
+   "x": 2,
+   "y": 36,
+   "footprint": [
+    ".....",
+    ".....",
+    ".....",
+    ".....",
+    "#####"
+   ]
+  },
+  {
+   "id": "residence_block_b",
+   "x": 11,
+   "y": 36,
+   "footprint": [
+    ".....",
+    ".....",
+    ".....",
+    ".....",
+    "#####"
+   ]
+  },
+  {
+   "id": "residence_block",
+   "x": 2,
+   "y": 42,
+   "footprint": [
+    ".....",
+    ".....",
+    ".....",
+    ".....",
+    "#####"
+   ]
+  },
+  {
+   "id": "stair_down",
+   "x": 12,
+   "y": 42,
+   "footprint": [
+    "###",
+    "###"
+   ]
+  },
+  {
+   "id": "balcony",
+   "x": 3,
+   "y": 37,
+   "footprint": [
+    ".."
+   ]
+  },
+  {
+   "id": "balcony",
+   "x": 12,
+   "y": 37,
+   "footprint": [
+    ".."
+   ]
+  },
+  {
+   "id": "lamp_globe",
+   "x": 7,
+   "y": 31,
+   "footprint": [
+    ".",
+    "#"
+   ]
+  },
+  {
+   "id": "lamp_globe",
+   "x": 12,
+   "y": 31,
+   "footprint": [
+    ".",
+    "#"
+   ]
+  },
+  {
+   "id": "lamp_globe",
+   "x": 17,
+   "y": 31,
+   "footprint": [
+    ".",
+    "#"
+   ]
+  },
+  {
+   "id": "tree_a",
+   "x": 15,
+   "y": 42,
+   "footprint": [
+    "..",
+    "..",
+    "#."
+   ]
+  },
+  {
+   "id": "residence_block_b",
+   "x": 20,
+   "y": 37,
+   "footprint": [
+    "#####",
+    "#####",
+    "#####",
+    "#####",
+    "#####"
+   ]
+  },
+  {
+   "id": "residence_block",
+   "x": 20,
+   "y": 42,
+   "footprint": [
+    "#####",
+    "#####",
+    "#####",
+    "#####",
+    "#####"
+   ]
+  },
+  {
+   "id": "residence_block",
+   "x": 39,
+   "y": 37,
+   "footprint": [
+    "#####",
+    "#####",
+    "#####",
+    "#####",
+    "#####"
+   ]
+  },
+  {
+   "id": "residence_block_b",
+   "x": 39,
+   "y": 42,
+   "footprint": [
+    "#####",
+    "#####",
+    "#####",
+    "#####",
+    "#####"
+   ]
+  },
+  {
+   "id": "hotel_sign",
+   "x": 44,
+   "y": 20,
+   "footprint": [
+    "...."
+   ]
+  },
+  {
+   "id": "balcony_side",
+   "x": 43,
+   "y": 18,
+   "footprint": [
+    ".",
+    "."
+   ]
+  },
+  {
+   "id": "balcony_side",
+   "x": 43,
+   "y": 25,
+   "footprint": [
+    ".",
+    "."
+   ]
+  },
+  {
+   "id": "grand_stair",
+   "x": 58,
+   "y": 15,
+   "footprint": [
+    "...",
+    "###"
+   ]
+  },
+  {
+   "id": "bandstand",
+   "x": 52,
+   "y": 29,
+   "footprint": [
+    "....",
+    "####"
+   ]
+  },
+  {
+   "id": "chandelier",
+   "x": 48,
+   "y": 18,
+   "footprint": [
+    "..",
+    ".."
+   ]
+  },
+  {
+   "id": "chandelier",
+   "x": 55,
+   "y": 18,
+   "footprint": [
+    "..",
+    ".."
+   ]
+  },
+  {
+   "id": "chandelier",
+   "x": 48,
+   "y": 33,
+   "footprint": [
+    "..",
+    ".."
+   ]
+  },
+  {
+   "id": "chandelier",
+   "x": 56,
+   "y": 33,
+   "footprint": [
+    "..",
+    ".."
+   ]
+  },
+  {
+   "id": "chandelier",
+   "x": 52,
+   "y": 36,
+   "footprint": [
+    "..",
+    ".."
+   ]
+  }
+ ]
 }

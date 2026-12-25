@@ -1,0 +1,30 @@
+# High Bay Three: the dry-dock level under the Shipyard Station plaza (Book 1).
+# A huge dim hall of girders: a half-finished cruiser in the dock, the next hull's keel being laid,
+# the reactor waiting in sub-assembly, the big airlock door to the flight deck (the whole right end of the dock), halogen lamps hung from the dark.
+# The engineering lounge's high arching windows (V) look down from above. The central lift (E) goes up to the plaza.
+# Legend: W wall, V the lounge windows above, F dock floor plating, space = walkway, M machinery, S storage,
+# B workbench, T table, C chair, Z charging kiosk, E lift up to the plaza, @ arrival.
+# NPC Reference: 1 Chief Engineer Rodrigues, 2 Jack, 3 Priya
+WWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWW
+WWWWWVVVWWWWWVVVWWWWWVVVWWWWWVVVWWWWWVVVWWWWWW
+W                                            W
+W                                            W
+W                                            W
+W                                            W
+W  FFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFF  W
+W  FFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFF  W
+W  FFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFF  W
+W  FFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFF  W
+W  FFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFF  W
+W  FFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFF  W
+W  FFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFF  W
+W  FFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFF  W
+W  FFFFFFFFFFFFFFFFFFFFF1FFFFFFFFFFFFFFFFFF  W
+W  FFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFF  W
+WMMMM  SS  MMMM                MMMM  SS  MMMMW
+W                                            W
+W Z                                        S W
+W     2                                    S W
+W SBBBB                          3           W
+W                     @                  CTC W
+WWWWWWWWWWWWWWWWWWWWWEEWWWWWWWWWWWWWWWWWWWWWWW

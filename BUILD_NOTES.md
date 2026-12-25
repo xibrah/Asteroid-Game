@@ -14,6 +14,23 @@ Your saves are safe: the tests save to a temporary folder, and check at the end 
 - `tests/test_*.py`: one file for each part of the game.
 - `tests/fixtures/`: copies of two old saves, to check that old saves still load.
 
+## 2026-12-25: The Shipyard's new plaza, and High Bay Three
+
+The Shipyard Station is now two levels, laid out from Books 1 and 2. The refinery, reactor, flight deck and headgear
+levels come later.
+- `shipyard_station` is the plaza, 64 x 44: Fountain Square, the cafe and shops, the Plaza Hotel and its ballroom, the
+  Vega offices, housing on 3rd Street. The E at the bottom still goes to the township and your ship.
+- `high_bay` is High Bay Three, with the half-built patrol yacht. The big door on the right doesn't open yet.
+- The brass lift joins them. It's a building (`buildings.py`) inside the plaza, and works in every chapter. New optional
+  settings in `locations.json`: "always_open", "way_in", "way_out" and "step_out".
+- On these two maps the furniture blocks your way too (`SOLID_HERE` in `map_system.py`).
+- The Mars bank is still the plaza's charger, under the south arches. High Bay's charger only charges.
+- People, in `npcs.json`, one placeholder line each (Lore okayed them): Asul (3) and a Navy Acceptance Officer (5) on the
+  plaza; Chief Engineer Rodrigues (1), Jack (2) and Priya (3) in High Bay. The books don't describe them, so their looks
+  are guesses, except Asul's: the author wants her too perfect, with no other tell (`tools/make_asul.py`). The plaza's 1, 2 and 4 are empty.
+- Pictures: `tools/make_plaza.py` and `tools/make_high_bay.py`.
+- Tests: `tests/test_shipyard.py`.
+
 ## 2026-12-24: Lark sings at the Rusty Rocket
 
 The game's first music. Lark stands on the Rocket's stage and sings, louder as you walk up. Talk to Lark (E) and the

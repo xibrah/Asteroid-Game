@@ -757,6 +757,156 @@
       "human": true,
       "quests": [],
       "shop_inventory": []
+    },
+    {
+      "id": "asul",
+      "marker": "bun",
+      "name": "Asul",
+      "faction": "psyche_township",
+      "position": {
+        "location": "shipyard_station",
+        "x": 0,
+        "y": 0,
+        "map_number": 3
+      },
+      "color": [
+        110,
+        120,
+        170
+      ],
+      "description": "PLACEHOLDER line, for the author to rewrite. Asul, she: Vega Industries' perpetual fiduciary, who runs the station's operations for Stella. Too perfect, and nothing else gives her away (the author). Doesn't know you.",
+      "dialogue": {
+        "default": [
+          "Operations. If it's about a delivery, leave it with me. If you want Stella, she's down in the township."
+        ]
+      },
+      "human": false,
+      "quests": [],
+      "shop_inventory": []
+    },
+    {
+      "id": "navy_acceptance_officer",
+      "marker": "cap",
+      "name": "Navy Acceptance Officer",
+      "faction": "earth",
+      "position": {
+        "location": "shipyard_station",
+        "x": 0,
+        "y": 0,
+        "map_number": 5
+      },
+      "color": [
+        60,
+        80,
+        140
+      ],
+      "layers": [
+        "body_4",
+        "clothes_navy",
+        "hair_short"
+      ],
+      "description": "PLACEHOLDER line, for the author to rewrite. An extra: Earth's navy sends them to accept each finished patrol yacht. Doesn't know you.",
+      "dialogue": {
+        "default": [
+          "Earth Republican Navy, acceptance crew. When the yacht downstairs is finished, I sign for it. Not before."
+        ]
+      },
+      "human": true,
+      "quests": [],
+      "shop_inventory": []
+    },
+    {
+      "id": "rodrigues",
+      "marker": "hard_hat",
+      "name": "Chief Engineer Rodrigues",
+      "faction": "psyche_township",
+      "position": {
+        "location": "high_bay",
+        "x": 0,
+        "y": 0,
+        "map_number": 1
+      },
+      "color": [
+        200,
+        140,
+        60
+      ],
+      "layers": [
+        "body_3",
+        "clothes_pipe_fitter",
+        "hair_shaved"
+      ],
+      "description": "PLACEHOLDER line, for the author to rewrite. Chief Engineer Rodrigues, gruff voice, from Book 1. The books don't describe them, so this look is a guess. Doesn't know you.",
+      "dialogue": {
+        "default": [
+          "Rodrigues, chief engineer. Mind your step. Half of this hull is still ribs."
+        ]
+      },
+      "human": true,
+      "quests": [],
+      "shop_inventory": []
+    },
+    {
+      "id": "jack",
+      "marker": "goggles",
+      "name": "Jack",
+      "faction": "psyche_township",
+      "position": {
+        "location": "high_bay",
+        "x": 0,
+        "y": 0,
+        "map_number": 2
+      },
+      "color": [
+        120,
+        150,
+        90
+      ],
+      "layers": [
+        "body_1",
+        "clothes_hauler",
+        "hair_curly"
+      ],
+      "description": "PLACEHOLDER line, for the author to rewrite. Jack, lead engineer, from Book 1. The books don't describe them, so this look is a guess. Doesn't know you.",
+      "dialogue": {
+        "default": [
+          "We've patched this station's power grid more times than I'd like. It holds."
+        ]
+      },
+      "human": true,
+      "quests": [],
+      "shop_inventory": []
+    },
+    {
+      "id": "priya",
+      "marker": "long_hair",
+      "name": "Priya",
+      "faction": "psyche_township",
+      "position": {
+        "location": "high_bay",
+        "x": 0,
+        "y": 0,
+        "map_number": 3
+      },
+      "color": [
+        150,
+        90,
+        150
+      ],
+      "layers": [
+        "body_3",
+        "clothes_driller",
+        "hair_braids"
+      ],
+      "description": "PLACEHOLDER line, for the author to rewrite. Priya, she: an engineer, in High Bay. The books don't describe her, so this look is a guess. Doesn't know you.",
+      "dialogue": {
+        "default": [
+          "I held the scanner while Stella cut a bomb's wires. Now I sweep every reactor before it goes in. Habit."
+        ]
+      },
+      "human": true,
+      "quests": [],
+      "shop_inventory": []
     }
   ]
 }

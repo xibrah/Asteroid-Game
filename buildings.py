@@ -5,6 +5,11 @@
 # are its "entrance" (across, down, counting from 0). Those tiles are marked A on the map.
 # The entrance can also be a letter instead: every tile with that letter on the town's map, like L for your home.
 # To add a building: draw its map, add it there, and mark its entrance, at least two tiles wide.
+#
+# A building can also have these, if the usual way isn't right. The lift to High Bay Three uses them all:
+#   "always_open": true          It doesn't wait for chapter four.
+#   "way_in", "way_out": "..."   What the hint says after "Press E to", going in and coming back out.
+#   "step_out": [32, 7]          Where you stand when you come out, instead of beside the entrance.
 
 import math
 
@@ -40,8 +45,8 @@ class Buildings:
             return [list(spot) for spot in markers.get(entrance, [])]
         return entrance
 
-    def is_open(self):
-        return self.game.scenes.happened(OPENS_AFTER)
+    def is_open(self, building):
+        return self.buildings[building].get("always_open", False) or self.game.scenes.happened(OPENS_AFTER)
 
     def prompt(self):
         """What pressing E would do here."""
@@ -49,9 +54,12 @@ class Buildings:
         if not place:
             return ""
         if place not in self.buildings:
-            return "Press E to go outside"
-        name = self.buildings[place]["called"]
-        return f"Press E to go into {name}" if self.is_open() else "Not open yet"
+            here = self.buildings[self.game.current_level["name"]]
+            return "Press E to " + here.get("way_out", "go outside")
+        building = self.buildings[place]
+        if not self.is_open(place):
+            return "Not open yet"
+        return "Press E to " + (building.get("way_in") or f"go into {building['called']}")
 
     def use(self):
         """Go in or out. Returns False if there's nothing here to use."""
@@ -59,7 +67,7 @@ class Buildings:
         if not place:
             return False
         leaving = self.game.current_level["name"]
-        if place in self.buildings and not self.is_open():
+        if place in self.buildings and not self.is_open(place):
             return True
         self.game.load_location(place)
         if place in self.buildings:
@@ -73,6 +81,10 @@ class Buildings:
         walls = {(wall.rect.x, wall.rect.y) for wall in self.game.current_level["walls"]}
         player = self.game.player.rect
         size = player.width
+        if "step_out" in self.buildings[building]:
+            across, down = self.buildings[building]["step_out"]
+            player.topleft = (across * size, down * size)
+            return
         for across, down in self.entrance(building):
             for x, y in ((across - 1, down), (across + 1, down), (across, down - 1), (across, down + 1)):
                 inside = 0 <= x * size < self.game.current_level["width"] and \

@@ -145,26 +145,26 @@
         {
           "name": "Command Center",
           "description": "Stella's operations hub where she manages both the shipyard and governance of Psyche.",
-          "x": 10,
-          "y": 5
+          "x": 9,
+          "y": 9
         },
         {
-          "name": "Construction Bay",
-          "description": "A massive area where ships are assembled, currently building patrol yachts.",
-          "x": 20,
-          "y": 15
+          "name": "High Bay Lift",
+          "description": "The brass lift down to High Bay Three, where the patrol yachts are built.",
+          "x": 32,
+          "y": 7
         },
         {
           "name": "Plaza",
           "description": "The social hub of the station, once the site of fierce fighting during Stella's reclamation.",
-          "x": 15,
-          "y": 10
+          "x": 32,
+          "y": 20
         },
         {
-          "name": "Executive Level",
-          "description": "Upper level containing administrative offices and Stella's quarters.",
-          "x": 5,
-          "y": 2
+          "name": "Plaza Hotel",
+          "description": "The hotel on the square, with its ballroom behind.",
+          "x": 46,
+          "y": 21
         }
       ],
       "danger_level": 2,
@@ -172,6 +172,24 @@
       "connected_locations": {
         "psyche_township": 1,
         "space": 0
+      }
+    },
+    {
+      "id": "high_bay",
+      "name": "High Bay Three",
+      "called": "High Bay Three",
+      "type": "building",
+      "faction": "neutral",
+      "map_file": "high_bay.csv",
+      "description": "The dry docks, a level below the Shipyard Station's plaza. A patrol yacht for Earth's navy stands half built in the dock, and the next one's keel is laid.",
+      "inside": "shipyard_station",
+      "entrance": "A",
+      "always_open": true,
+      "way_in": "take the lift down to High Bay Three",
+      "way_out": "take the lift up to the plaza",
+      "step_out": [32, 7],
+      "connected_locations": {
+        "shipyard_station": 1
       }
     },
     {
