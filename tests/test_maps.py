@@ -5,7 +5,7 @@ from driver import *
 import test_chapter_four as chapter_four
 
 FITTED_OUT = ("pallas_wardenhouse", "the_core_museum", "ceres_port")     # The old rooms, with real objects in them
-REDRAWN = ("psyche_township", "rusty_rocket", "shipyard_station", "high_bay") + FITTED_OUT
+REDRAWN = ("psyche_township", "rusty_rocket", "shipyard_station", "high_bay", "flight_deck") + FITTED_OUT
 
 
 def tiles(kind):
@@ -92,9 +92,9 @@ def test_pictures_block_the_way():
 
 
 def test_two_tiles_wide():
-    """In the fitted-out places, no door, exit, person or charger is behind a one-tile gap."""
+    """In these places, no door, exit, person or charger is behind a one-tile gap."""
     chapter_four.settled()
-    for place in FITTED_OUT:
+    for place in FITTED_OUT + ("high_bay", "flight_deck"):
         quiet(g.load_location, place)
         open_tiles = reachable()
         wide = {(x, y) for x, y in open_tiles if any(
@@ -108,6 +108,8 @@ def test_two_tiles_wide():
                 waiting.append(spot)
         for spot in tiles("door") + tiles("exit"):
             check(f"{place}: {spot} is on a wide route", spot in seen)
+        for spot in tiles("a"):
+            check(f"{place}: the way in at {spot} is on a wide route", beside(spot) & seen)
         for spot in tiles("z"):
             check(f"{place}: charger at {spot} is on a wide route", beside(spot) & seen)
         for person in g.npcs:

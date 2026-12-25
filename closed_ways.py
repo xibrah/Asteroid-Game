@@ -42,7 +42,7 @@ class ClosedWays:
         size = TILE
         for spot in markers.get(place.get("ship_pad", ""), []):
             pad = Tile(pygame.Surface((size, size), pygame.SRCALPHA), spot[0] * size, spot[1] * size, "exit")
-            pad.is_exit = True
+            pad.is_exit = pad.is_pad = True     # buildings.py leaves pads alone
             level["objects"].add(pad)       # Not drawn: the pad's picture is a prop
 
     def prompt(self):

@@ -26,6 +26,7 @@ PART_OF = {
     "old_crash_site": "psyche",
     "psyche_township": "psyche",
     "shipyard_station": "psyche",
+    "flight_deck": "psyche",
     "ceres_port": "ceres",
     "pallas_wardenhouse": "pallas",
     "the_core_museum": "pallas",
@@ -38,6 +39,11 @@ LANDS_AT = {
     "ceres": "ceres_port",
     "pallas": "pallas_wardenhouse",
     "luna": "luna_spaceport",
+}
+
+# Other places to step out at the same dot, offered beside the usual one when you leave your ship.
+ALSO_LANDS_AT = {
+    "psyche": ["flight_deck"],
 }
 
 
@@ -88,6 +94,12 @@ class Navigation:
     def landing_place(self, place):
         """Where you step out after docking (the place itself if it has no map yet)."""
         return LANDS_AT.get(place, place)
+
+    def berths(self, docked_location):
+        """Everywhere you can step out while docked here: where you're docked first, then the others."""
+        place = self.place_for(docked_location)
+        others = [LANDS_AT[place]] + ALSO_LANDS_AT[place] if place in ALSO_LANDS_AT else []
+        return [docked_location] + [berth for berth in others if berth != docked_location]
 
     # ---- Leaving port ----
 

@@ -35,6 +35,7 @@ CHARGE_PRICE = {
     "psyche_township": 1.0,
     "shipyard_station": 1.5,
     "high_bay": 1.5,
+    "flight_deck": 1.5,
     "ceres_port": 2.0,
     "rusty_rocket": 0.5,
     "pallas_wardenhouse": 0.25,

@@ -878,6 +878,58 @@
       "shop_inventory": []
     },
     {
+      "id": "deck_chief",
+      "marker": "hard_hat",
+      "name": "Deck Chief",
+      "faction": "psyche_township",
+      "position": {
+        "location": "flight_deck",
+        "x": 0,
+        "y": 0,
+        "map_number": 1
+      },
+      "color": [
+        230,
+        200,
+        60
+      ],
+      "description": "PLACEHOLDER line, for the author to rewrite. Runs the flight deck. Not from the books. Doesn't know you.",
+      "dialogue": {
+        "default": [
+          "Stay off the painted line when a ship's spooling up. Thrust won't care that you're a robot."
+        ]
+      },
+      "human": true,
+      "quests": [],
+      "shop_inventory": []
+    },
+    {
+      "id": "launch_signaller",
+      "marker": "hard_hat",
+      "name": "Launch Signaller",
+      "faction": "psyche_township",
+      "position": {
+        "location": "flight_deck",
+        "x": 0,
+        "y": 0,
+        "map_number": 2
+      },
+      "color": [
+        90,
+        200,
+        110
+      ],
+      "description": "PLACEHOLDER line, for the author to rewrite. Waves ships off from the hold line. Not from the books. Doesn't know you.",
+      "dialogue": {
+        "default": [
+          "Radios fail. Hands don't. If I point at the deck, you stop."
+        ]
+      },
+      "human": true,
+      "quests": [],
+      "shop_inventory": []
+    },
+    {
       "id": "priya",
       "marker": "long_hair",
       "name": "Priya",

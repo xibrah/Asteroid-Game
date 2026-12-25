@@ -12,7 +12,7 @@ SOLID_HERE = {
     "rusty_rocket.csv": "PVX",          # The captain's hatch, windows, lamps
     "shipyard_station.csv": "VGXTCBMS", # Windows, the fountain, palms, and all the furniture
     "high_bay.csv": "VTCBMS",           # The lounge's windows, and everything standing on the floor
-    "luna_spaceport.csv": "PVGX",       # The locked back room, windows, regolith jars, thumb-scan pillars
+    "luna_spaceport.csv": "PVGXSBTMC",  # The locked back room, windows, regolith jars, thumb-scan pillars, and the furniture
     "pallas_wardenhouse.csv": "TC",     # Tables and chairs. Everything else that blocks is a prop
     "ceres_port.csv": "TC",             # The same
 }

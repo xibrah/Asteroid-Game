@@ -193,6 +193,25 @@
       }
     },
     {
+      "id": "flight_deck",
+      "name": "Shipyard Flight Deck",
+      "called": "the flight deck",
+      "type": "building",
+      "faction": "neutral",
+      "map_file": "flight_deck.csv",
+      "description": "The flight deck: an open apron beside the High Bays, held up on great beams over the asteroid. Ships set down on the painted pads under the stars, then get towed in through the big doors, and the control tower watches them come and go.",
+      "inside": "high_bay",
+      "entrance": "A",
+      "always_open": true,
+      "way_in": "go out to the flight deck",
+      "way_out": "go back into High Bay Three",
+      "step_in": [5, 22],
+      "ship_pad": "@",
+      "connected_locations": {
+        "shipyard_station": 1
+      }
+    },
+    {
       "id": "rusty_rocket",
       "name": "The Rusty Rocket",
       "type": "establishment",

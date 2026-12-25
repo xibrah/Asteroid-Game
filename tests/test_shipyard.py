@@ -113,7 +113,7 @@ def test_two_tiles_wide():
                     waiting.append(spot)
         for spot in marker("D") + marker("E"):
             check(f"{where}: {spot} is on a wide route", spot in seen)
-        for spot in marker("A"):
+        for spot in marker("A") if where == PLAZA else []:
             check(f"{where}: clear floor in front of the lift", {(spot[0], spot[1] + n) for n in (1, 2, 3)} <= seen)
 
 
