@@ -260,13 +260,16 @@ class PeopleArtist:
         sheet = getattr(person, "sheet", None)
         if not sheet:
             return person.image
+        singing = getattr(person, "singing", False) and picture("characters", person.id + "_singing")
+        sheet = singing or sheet
         walking = 0 <= now - moved < .12
         if sheet.get_width() == sheet.get_height() and sheet.get_width() < TILE * 4:
             return sheet        # One picture, for everything
         width = sheet.get_width() // 4
         rows = 4 if sheet.get_height() >= width * 4 else 1
         row = FACINGS.index(facing) if rows == 4 else 0
-        column = int(now / STEP_SECONDS) % 4 if walking else int(now / IDLE_SECONDS) % 2 * 2
+        column = int(now / STEP_SECONDS) % 4 if walking else int(now / IDLE_SECONDS) % 4 if singing \
+            else int(now / IDLE_SECONDS) % 2 * 2
         height = sheet.get_height() // rows
         return sheet.subsurface((column * width, row * height, width, height))
 

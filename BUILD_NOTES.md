@@ -14,6 +14,21 @@ Your saves are safe: the tests save to a temporary folder, and check at the end 
 - `tests/test_*.py`: one file for each part of the game.
 - `tests/fixtures/`: copies of two old saves, to check that old saves still load.
 
+## 2026-12-24: Lark sings at the Rusty Rocket
+
+The game's first music. Lark stands on the Rocket's stage and sings, louder as you walk up. Talk to Lark (E) and the
+singing stops while the band plays on. Ruby has a line about Lark. All the words, sung and spoken, are placeholders.
+- `music.py`: who is singing, and the volume. With no sound device or no file, the game carries on silently.
+- To give anybody a song: "song" and "song_while_talking" in `npcs.json`, files in `assets/sounds` (mono Ogg Vorbis, and
+  both the same length). A `<id>_singing.png` sheet is used while they sing.
+- The band is three old robots Ruby bought over the years: Keys (piano), Haul (bass) and Steady (drums). They're in
+  `npcs.json` with "plays_along", and stand by x and y, so the stage's floor has no holes. Their instruments are props,
+  in `rusty_rocket_props.json`. They're simple robots, not perpetuals and not #27's kind.
+- `game.music.now` says what's playing, for VR, which plays the file itself.
+- The crunchy voice is on purpose (the author): it's how New_Droid hears Lark, through its aural processor, and it fits the
+  unreliable narrator theme. Don't smooth it out.
+- Tests: `tests/test_music.py`.
+
 ## 2026-12-24: Chargers are kiosks
 
 Public chargers stand up now, instead of lying on the floor. You walk up to one and press E from the tile beside it.

@@ -150,12 +150,125 @@
           "Yes, I'm what they call a 'perpetual' - an AI trust manager. Been running this place longer than most folks here have been alive.",
           "On Mars, they created us as a tax loophole. A robotic agent managing a corporation for a beneficiary.",
           "Some of us have outlived our trustees. As long as we keep the lights on, Mars lets us be. Earth would shut us down in a heartbeat."
+        ],
+        "about_Lark": [
+          "That's Lark on the stage. I keep the books, honey, but she keeps this place alive. When she stops singing, all you hear is an old rocket."
+        ],
+        "about_the_band": [
+          "A robot here, a robot there. Give a girl a century, honey, and she can put together quite a band."
         ]
       },
       "quests": ["find_zack", "lost_companion"],
       "shop_name": "The Rusty Rocket",
       "shop_tabs": ["goods", "upgrades", "resources"],
       "shop_inventory": ["drink_whiskey", "drink_martian_ale", "room_standard"]
+    },
+    {
+      "id": "lark",
+      "color": [70, 130, 130],
+      "marker": "long_hair",
+      "name": "Lark",
+      "faction": "independent",
+      "position": {
+        "location": "rusty_rocket",
+        "x": 672,
+        "y": 288,
+        "map_number": 4
+      },
+      "description": "The lounge singer at The Rusty Rocket, paying off a debt to Ruby one song at a time. Her words here are placeholders.",
+      "song": "lark_song.ogg",
+      "song_while_talking": "lark_band.ogg",
+      "song_bpm": 66,
+      "dialogue": {
+        "default": [
+          "The band knows how to wait. What can I do for you, sweetheart?"
+        ],
+        "first_meeting": [
+          "Oh, a new face. Don't mind the gown, it was something once. I'm Lark. I sing here."
+        ],
+        "about_the_song": [
+          "It's about this old ship. Everyone who drinks here is a long way from home, so I sing them one."
+        ],
+        "about_Ruby": [
+          "Ruby took me in when nobody else would. We have an arrangement. Ask me again when I know you better."
+        ],
+        "about_the_Rocket": [
+          "She used to fly, back when Lucky had her. Now she only hums. I just try to stay in key with her."
+        ],
+        "about_the_band": [
+          "Ruby bought them one at a time, over more years than I've been alive. Not one of them has ever missed a cue."
+        ]
+      },
+      "human": true,
+      "likes": ["drink_martian_ale"],
+      "quests": [],
+      "shop_inventory": []
+    },
+    {
+      "id": "band_piano",
+      "color": [150, 110, 70],
+      "marker": "antenna",
+      "name": "Keys",
+      "faction": "independent",
+      "position": {
+        "location": "rusty_rocket",
+        "x": 608,
+        "y": 256
+      },
+      "description": "The piano player in Lark's band, the newest of the three robots Ruby has bought over the years.",
+      "plays_along": true,
+      "dialogue": {
+        "default": [
+          "Purchased used. Tuned twice. Requests may be submitted between songs."
+        ]
+      },
+      "human": false,
+      "quests": [],
+      "shop_inventory": []
+    },
+    {
+      "id": "band_bass",
+      "color": [170, 130, 60],
+      "marker": "antenna",
+      "name": "Haul",
+      "faction": "independent",
+      "position": {
+        "location": "rusty_rocket",
+        "x": 640,
+        "y": 256
+      },
+      "description": "The bass player in Lark's band. It hauled ore before Ruby bought it.",
+      "plays_along": true,
+      "dialogue": {
+        "default": [
+          "This unit hauled ore for forty years. The bass is lighter."
+        ]
+      },
+      "human": false,
+      "quests": [],
+      "shop_inventory": []
+    },
+    {
+      "id": "band_drums",
+      "color": [110, 140, 160],
+      "marker": "antenna",
+      "name": "Steady",
+      "faction": "independent",
+      "position": {
+        "location": "rusty_rocket",
+        "x": 704,
+        "y": 256
+      },
+      "description": "The drummer in Lark's band, the oldest robot of the three.",
+      "plays_along": true,
+      "dialogue": {
+        "default": [
+          "Tempo is steady. Tempo has always been steady."
+        ]
+      },
+      "human": false,
+      "quests": [],
+      "shop_inventory": []
     },
     {
       "id": "cv",

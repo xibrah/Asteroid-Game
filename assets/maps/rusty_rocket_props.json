@@ -1,0 +1,7 @@
+{
+  "props": [
+    {"id": "stage_piano", "x": 19, "y": 9, "footprint": ["#"]},
+    {"id": "stage_bass", "x": 20, "y": 9, "footprint": ["#"]},
+    {"id": "stage_drums", "x": 22, "y": 9, "footprint": ["#"]}
+  ]
+}

@@ -29,6 +29,7 @@ from buildings import Buildings
 from closed_ways import ClosedWays
 from home import Home
 from props import Props
+from music import Music
 import art
 
 # Initialize Pygame
@@ -112,6 +113,7 @@ class AsteroidFrontier:
         self.closed_ways = ClosedWays(self)
         self.home = Home(self)
         self.props = Props(self)
+        self.music = Music(self)
         self.people_artist = art.PeopleArtist()
         art.dress_player(self.player)
         self.player.credits = 0
@@ -214,6 +216,13 @@ class AsteroidFrontier:
                     npc.human = npc_data.get("human", False)
                     npc.likes = npc_data.get("likes", [])
                     npc.thanks = npc_data.get("thanks", "")
+
+                    # Singers: the song, and what the band plays while you talk to them (music.py)
+                    npc.song = npc_data.get("song")
+                    npc.song_while_talking = npc_data.get("song_while_talking")
+                    npc.song_bpm = npc_data.get("song_bpm", 0)               # Beats a minute, and when the first one
+                    npc.song_first_beat = npc_data.get("song_first_beat", 0)  # is, in seconds: VR moves the band to them
+                    npc.plays_along = npc_data.get("plays_along", False)     # In the band
                     if npc_data.get("layers"):     # Built from the neighbours' pictures: body, clothes, hair
                         npc.layers = npc_data["layers"]
                     if npc_data.get("picture"):    # Somebody else's picture in assets/art/characters, not their id's
@@ -2262,16 +2271,20 @@ class AsteroidFrontier:
 
     def talk_to_someone(self, residents):
         """Start talking to whoever you're touching. Returns True if there was somebody."""
-        for npc in self.npcs:
-            if hasattr(npc, "resident") == residents and pygame.sprite.collide_rect(self.player, npc):
-                self.dialogue_manager.start_dialogue(npc, self.player)
-                self.game_state = GameState.DIALOGUE
-                return True
-        return False
+        touching = [npc for npc in self.npcs
+                    if hasattr(npc, "resident") == residents and pygame.sprite.collide_rect(self.player, npc)]
+        if not touching:
+            return False
+        # The nearest, when people stand close together, like the band on the Rocket's stage
+        npc = min(touching, key=lambda npc: math.dist(npc.rect.center, self.player.rect.center))
+        self.dialogue_manager.start_dialogue(npc, self.player)
+        self.game_state = GameState.DIALOGUE
+        return True
 
     def update(self, dt):
         """Update game state"""
         self.factions.update(dt)
+        self.music.update(dt)
 
         # Planets keep moving unless the game is paused by a menu
         paused = self.show_inventory or self.show_map or self.show_quest_log
