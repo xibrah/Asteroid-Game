@@ -9,13 +9,17 @@ def at_the_rocket():
     quiet(frames, 2)
 
 
+def stage():
+    """The tiles the stage covers."""
+    return {spot for prop, *_ in g.props.placed if prop["id"] == "stage_round" for spot, _ in g.props.tiles(prop)}
+
+
 def test_lark_is_on_the_stage():
     at_the_rocket()
     lark = npc("Lark")
     spot = (lark.rect.x // TILE, lark.rect.y // TILE)
     check("Lark stands on the map's 4", spot == (21, 9), spot)
-    floor = [tile for tile in g.current_level["all_sprites"] if tile.rect.topleft == lark.rect.topleft]
-    check("the stage has no hole", floor and all(tile.look == "floor_plate" for tile in floor))
+    check("the stage is under Lark", spot in stage())
     check("Lark has pictures", art.picture("characters", "lark") and art.picture("characters", "lark_singing"))
 
 
@@ -114,11 +118,10 @@ BAND = {"Keys": "band_piano", "Haul": "band_bass", "Steady": "band_drums"}
 
 def test_the_band_is_on_the_stage():
     at_the_rocket()
-    stage = set(marker("F") + marker("4"))
     for name, person_id in BAND.items():
         robot = npc(name)
         spot = (robot.rect.centerx // TILE, robot.rect.centery // TILE)
-        check(f"{name} is on the stage", robot.id == person_id and spot in stage, spot)
+        check(f"{name} is on the stage", robot.id == person_id and spot in stage(), spot)
         check(f"{name} plays", robot.singing)
         check(f"{name} has pictures", art.picture("characters", person_id) and art.picture("characters", person_id + "_singing"))
     ids = [prop["id"] for prop, *_ in g.props.placed]

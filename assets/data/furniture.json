@@ -10,7 +10,10 @@
     {"id": "rug", "name": "Rug", "price": 70, "note": "Goes under everything else", "size": [3, 2], "on": "floor", "solid": false, "flat": true, "shape": "flat", "color": [150, 60, 80]},
     {"id": "wall_frame", "name": "Wall frame", "price": 30, "note": "Hangs on a wall. Empty, for now", "size": [1, 1], "on": "wall", "solid": false, "shape": "frame", "color": [200, 165, 90]},
     {"id": "plant", "name": "Plant", "price": 45, "note": "The only thing in here that breathes", "size": [1, 1], "on": "floor", "solid": true, "shape": "round", "color": [70, 160, 90]},
-    {"id": "bed", "name": "Bed", "price": 120, "note": "For lying down anyway", "size": [1, 2], "on": "floor", "solid": true, "shape": "box", "color": [110, 90, 150]}
+    {"id": "bed", "name": "Bed", "price": 120, "note": "For lying down anyway", "size": [1, 2], "on": "floor", "solid": true, "shape": "box", "color": [110, 90, 150]},
+    {"id": "velvet_bed", "name": "Velvet bed", "price": 180, "note": "For lying down anyway, in style", "size": [1, 2], "on": "floor", "solid": true, "shape": "box", "color": [150, 40, 80]},
+    {"id": "fringe_lamp", "name": "Fringed lamp", "price": 80, "note": "Pink light. It flatters everybody, even you", "size": [1, 1], "on": "floor", "solid": true, "shape": "round", "color": [240, 140, 150]},
+    {"id": "coat_rack", "name": "Coat rack", "price": 60, "note": "You don't own a coat. Visitors might", "size": [1, 1], "on": "floor", "solid": true, "shape": "round", "color": [110, 90, 80]}
   ],
   "at_first": [
     {"id": "locker", "x": 13, "y": 9, "flip": false},

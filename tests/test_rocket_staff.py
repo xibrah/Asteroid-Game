@@ -48,6 +48,43 @@ def test_they_talk():
         goodbye()
 
 
+def test_across_the_bar():
+    """E reaches Ruby and Zach from the customers' side of the bar, and nobody through empty floor."""
+    working_ship("rusty_rocket")
+    talks = g.dialogue_manager
+    for name in ("Ruby", "Zach"):
+        x, y = spot(npc(name))
+        g.player.rect.topleft = (x * TILE, (y + 2) * TILE)
+        g.player.x, g.player.y = g.player.rect.topleft
+        quiet(key, pygame.K_e)
+        check(f"{name} answers across the bar", talks.is_dialogue_active() and talks.current_npc.name == name)
+        goodbye()
+    g.player.rect.topleft = (12 * TILE, 5 * TILE)     # Halfway between them, with Dot nearer
+    g.player.x, g.player.y = g.player.rect.topleft
+    quiet(key, pygame.K_e)
+    check("somebody answers from the middle of the bar", talks.is_dialogue_active() and talks.current_npc.name in ("Ruby", "Zach"))
+    goodbye()
+    x, y = spot(npc("Dot"))
+    g.player.rect.topleft = (x * TILE, (y + 2) * TILE)
+    g.player.x, g.player.y = g.player.rect.topleft
+    quiet(key, pygame.K_e)
+    check("Dot is too far to talk to with only floor between", not talks.is_dialogue_active())
+
+
+def test_real_furniture():
+    """The rooms have beds you can see, not letters on the map, and the store sells the Rocket's fancy pieces too."""
+    working_ship("rusty_rocket")
+    beds = [prop for prop, *_ in g.props.placed if prop["id"] in ("furniture:bed", "furniture:velvet_bed")]
+    check("a bed in each room to let, and two in Lark and Zach's", sorted(bed["x"] for bed in beds) == [6, 9, 16, 20, 24, 26], beds)
+    check("no bed letters on the map", not marker("Y"))
+    for prop, *_ in g.props.placed:
+        if "piece" in prop:
+            check(f"{prop['id']} has a picture", art.picture("furniture", prop["piece"]["id"]))
+    price = {row["id"]: row["price"] for row in g.home.catalogue()}
+    check("fancy costs more than plain", price["velvet_bed"] > price["bed"] and price["fringe_lamp"] > price["lamp"], price)
+    check("the coat rack is for sale", "coat_rack" in price)
+
+
 def test_only_humans_drink():
     working_ship("rusty_rocket")
     g.player.inventory.add_item(g.shops.make_item(ALE))

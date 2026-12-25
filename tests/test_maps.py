@@ -91,10 +91,14 @@ def test_pictures_block_the_way():
                     check(f"{place}: {prop['id']} is walkable at {spot}", spot not in solid)
 
 
+BEHIND_THE_BAR = ("Ruby", "Zach")       # You talk to them across it
+ON_THE_STAGE = ("Lark", "Keys", "Haul", "Steady")     # Among the instruments: you walk up to the edge
+
+
 def test_two_tiles_wide():
     """In these places, no door, exit, person or charger is behind a one-tile gap."""
     chapter_four.settled()
-    for place in FITTED_OUT + ("high_bay", "flight_deck"):
+    for place in FITTED_OUT + ("high_bay", "flight_deck", "rusty_rocket"):
         quiet(g.load_location, place)
         open_tiles = reachable()
         wide = {(x, y) for x, y in open_tiles if any(
@@ -114,4 +118,7 @@ def test_two_tiles_wide():
             check(f"{place}: charger at {spot} is on a wide route", beside(spot) & seen)
         for person in g.npcs:
             spot = (person.rect.centerx // TILE, person.rect.centery // TILE)
-            check(f"{place}: {person.name} is on a wide route", spot in seen)
+            if person.name in ON_THE_STAGE:
+                check(f"{place}: you can walk up to {person.name}", beside(spot) & seen)
+            elif person.name not in BEHIND_THE_BAR:
+                check(f"{place}: {person.name} is on a wide route", spot in seen)
