@@ -14,6 +14,19 @@ Your saves are safe: the tests save to a temporary folder, and check at the end 
 - `tests/test_*.py`: one file for each part of the game.
 - `tests/fixtures/`: copies of two old saves, to check that old saves still load.
 
+## 2026-12-25: Ruby's staff at the Rusty Rocket
+
+Seven people work the Rocket now, each with a hello, an everyday line and one thing to ask about.
+- Companions: Dot (small), Velvet (medium) and Duchess (large) are robots; Marisol and Theo are human, and take gifts.
+- The Bouncer stands inside the airlock. The books say he shows off his guns, so his forearms are guns.
+  He's the map's 5, where the R was. The others stand by x and y in `npcs.json`, like the band.
+- Mop, the janitor robot, is in the hall outside the guest rooms.
+- Everybody new is there by choice; only Lark has a debt. Names, looks and words are placeholders (Lore okayed the words).
+- "size" on Dot and Duchess is for VR. This game ignores it, and their pictures are drawn at their real size.
+  VR uses `rocket_dot_vr.png` and `rocket_duchess_vr.png` instead, and scales them.
+- Zack is still missing, and the map's 3 is still his.
+- Tests: `tests/test_rocket_staff.py`.
+
 ## 2026-12-25: The Shipyard's new plaza, and High Bay Three
 
 The Shipyard Station is now two levels, laid out from Books 1 and 2. The refinery, reactor, flight deck and headgear

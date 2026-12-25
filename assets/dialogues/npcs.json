@@ -907,6 +907,188 @@
       "human": true,
       "quests": [],
       "shop_inventory": []
+    },
+    {
+      "id": "rocket_bouncer",
+      "color": [190, 90, 60],
+      "name": "Bouncer",
+      "faction": "independent",
+      "position": {
+        "location": "rusty_rocket",
+        "x": 384,
+        "y": 640,
+        "map_number": 5
+      },
+      "description": "The robot on the Rocket's door. His arms are guns, and he likes you to know it.",
+      "dialogue": {
+        "default": [
+          "Behave, and we're friends."
+        ],
+        "first_meeting": [
+          "Welcome to the Rocket. Hands where I can admire them."
+        ],
+        "about_those_arms": [
+          "These? Left one's persuasion. Right one's punctuation."
+        ]
+      },
+      "quests": [],
+      "shop_inventory": []
+    },
+    {
+      "id": "rocket_dot",
+      "color": [200, 150, 90],
+      "name": "Dot",
+      "faction": "independent",
+      "position": {
+        "location": "rusty_rocket",
+        "x": 416,
+        "y": 192
+      },
+      "description": "One of Ruby's robot companions: small, sturdy, an old service model.",
+      "dialogue": {
+        "default": [
+          "Still here, still charming. What'll it be?"
+        ],
+        "first_meeting": [
+          "Dot. Small frame, long warranty. Pull up a chair."
+        ],
+        "about_the_work": [
+          "People come in lonely and leave less so. Mostly they want to talk. I'm rated for that."
+        ]
+      },
+      "size": 0.75,
+      "quests": [],
+      "shop_inventory": []
+    },
+    {
+      "id": "rocket_velvet",
+      "color": [130, 70, 130],
+      "name": "Velvet",
+      "faction": "independent",
+      "position": {
+        "location": "rusty_rocket",
+        "x": 416,
+        "y": 288
+      },
+      "description": "One of Ruby's robot companions: sleek, plum coloured, always in a half mask.",
+      "dialogue": {
+        "default": [
+          "Sit with me. Lark's about to do the slow one."
+        ],
+        "first_meeting": [
+          "Velvet. The mask stays on, darling. Everything else is conversation."
+        ],
+        "about_Ruby": [
+          "Ruby asks before she books me. Every time. You'd be surprised how rare that is."
+        ]
+      },
+      "quests": [],
+      "shop_inventory": []
+    },
+    {
+      "id": "rocket_duchess",
+      "color": [150, 110, 160],
+      "name": "Duchess",
+      "faction": "independent",
+      "position": {
+        "location": "rusty_rocket",
+        "x": 544,
+        "y": 448
+      },
+      "description": "One of Ruby's robot companions: a very large former crate lifter in a feather boa.",
+      "dialogue": {
+        "default": [
+          "Mind the boa, love."
+        ],
+        "first_meeting": [
+          "They call me Duchess. I used to lift crates on the docks. Now I hold hands."
+        ],
+        "about_the_bouncer": [
+          "He's all guns and no small talk. I sleep better for it, and I don't sleep."
+        ]
+      },
+      "size": 1.15,
+      "quests": [],
+      "shop_inventory": []
+    },
+    {
+      "id": "rocket_marisol",
+      "color": [160, 50, 70],
+      "name": "Marisol",
+      "faction": "independent",
+      "position": {
+        "location": "rusty_rocket",
+        "x": 928,
+        "y": 384
+      },
+      "description": "A companion at the Rocket, in her forties, and there by choice.",
+      "dialogue": {
+        "default": [
+          "Quiet night. I don't mind those."
+        ],
+        "first_meeting": [
+          "Marisol. Buy me an ale and I'll tell you which miners cheat at cards."
+        ],
+        "about_the_Rocket": [
+          "I've worked worse rooms for worse people. Here, no means no, and Ruby means it."
+        ]
+      },
+      "human": true,
+      "likes": ["drink_martian_ale"],
+      "quests": [],
+      "shop_inventory": []
+    },
+    {
+      "id": "rocket_theo",
+      "color": [90, 110, 150],
+      "name": "Theo",
+      "faction": "independent",
+      "position": {
+        "location": "rusty_rocket",
+        "x": 384,
+        "y": 384
+      },
+      "description": "A companion at the Rocket, in his thirties, and there by choice.",
+      "dialogue": {
+        "default": [
+          "Evening. You look like you've had a long shift."
+        ],
+        "first_meeting": [
+          "I'm Theo. First time? You can just sit. Plenty do."
+        ],
+        "about_the_work": [
+          "I listen for a living, mostly. The rest is nobody's business but theirs."
+        ]
+      },
+      "human": true,
+      "likes": ["drink_whiskey"],
+      "quests": [],
+      "shop_inventory": []
+    },
+    {
+      "id": "rocket_mop",
+      "color": [150, 140, 90],
+      "name": "Mop",
+      "faction": "independent",
+      "position": {
+        "location": "rusty_rocket",
+        "x": 640,
+        "y": 704
+      },
+      "description": "The Rocket's janitor and maintenance robot.",
+      "dialogue": {
+        "default": [
+          "Floor was clean. Then: feet."
+        ],
+        "first_meeting": [
+          "Wet floor."
+        ],
+        "about_the_captain's_hatch": [
+          "Unit does not clean in there. Unit has asked."
+        ]
+      },
+      "quests": [],
+      "shop_inventory": []
     }
   ]
 }
