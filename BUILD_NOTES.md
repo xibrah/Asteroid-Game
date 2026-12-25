@@ -14,6 +14,19 @@ Your saves are safe: the tests save to a temporary folder, and check at the end 
 - `tests/test_*.py`: one file for each part of the game.
 - `tests/fixtures/`: copies of two old saves, to check that old saves still load.
 
+## 2026-12-25: The Shipyard's flight deck, a second place to land at Psyche
+
+`flight_deck` is the open deck beside High Bay Three, like an aircraft carrier's. It's Psyche Station's landing pad.
+- Dock at Psyche and leave your ship: the list has the township first, then the flight deck. `ALSO_LANDS_AT` in
+  `navigation.py` lists the extra places. Your ship is wherever you stepped out last.
+- On pad B1, E takes you back to your ship or on to the plaza.
+- The small airlock at the foot of High Bay Three's big door leads out to it. So a building can be inside another
+  building now (`buildings.py`), and "step_in" says where you stand when you go in. The big door itself doesn't open yet.
+- High Bay Three: four machines moved out from in front of the airlock, and the keel sits one row higher, because the
+  way from the lift was only one tile wide.
+- New people: the Deck Chief and the Launch Signaller, with one placeholder line each.
+- Tests: `tests/test_flight_deck.py`.
+
 ## 2026-12-25: Real objects in the Wardenhouse, the Core Museum and Ceres Port
 
 The rooms, doors and people are where they were. What used to be picture letters on the floor (guard posts, cells,

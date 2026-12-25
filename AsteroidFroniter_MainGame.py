@@ -614,8 +614,10 @@ class AsteroidFrontier:
         if current_location_id == "ship_cabin":
             # If docked, player can disembark to the docked location
             if hasattr(self, 'docked_location') and self.docked_location:
-                valid_destinations.append(self.docked_location)
-                print(f"Can disembark to: {self.docked_location}")
+                # Some worlds have more than one place to land, once your ship flies
+                berths = self.nav.berths(self.docked_location) if self.awakening.ship_flies() else [self.docked_location]
+                valid_destinations.extend(berths)
+                print(f"Can disembark to: {berths}")
             # Always add EVA option from ship cabin
             valid_destinations.append("eva")
             print("Can perform EVA")
@@ -718,12 +720,12 @@ class AsteroidFrontier:
     
         # Check if we're in the ship cabin and trying to disembark
         if self.current_level and self.current_level.get("name") == "ship_cabin":
-            if hasattr(self, 'docked_location') and self.docked_location == location_id:
+            if self.docked_location and location_id in self.get_available_destinations():
                 # Disembarking to the docked location
                 print(f"Disembarking to {location_id}")
             
-                # Store the destination before we load the location
-                destination = self.docked_location
+                # Store the destination before we load the location. The ship is at that berth now
+                destination = self.docked_location = location_id
             
                 # The ship stays docked here while we're away
             
