@@ -245,13 +245,17 @@ class Awakening:
         tile = self.nearest()
         if not tile:
             return self.game.homestead.use() or self.game.home.use()
+        self.touch(tile)
+        return True
+
+    def touch(self, tile):
+        """Use this charger, vein or part of the wreck. In VR your hand says which one."""
         if tile.tile_type == CHARGER:
             self.charge()
         elif tile.tile_type in VEINS:
             self.dig(tile)
         else:
             self.repair(tile)
-        return True
 
     def price(self):
         return CHARGE_PRICE.get(self.place(), 1.0)

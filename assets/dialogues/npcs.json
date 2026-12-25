@@ -344,8 +344,8 @@
       "quests": ["robot_repair", "decommissioning_trouble"],
       "human": true,
       "likes": ["drink_martian_ale"],
-      "shop_tabs": ["upgrades", "resources"],
-      "shop_inventory": ["domestic_robot", "porter_robot", "repair_kit"]
+      "shop_tabs": ["upgrades", "resources", "goods"],
+      "shop_inventory": ["mining_tool_basic", "repair_kit"]
     },
     {
       "id": "storekeeper",
