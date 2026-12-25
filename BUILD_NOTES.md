@@ -4,10 +4,11 @@
 
 In the game's folder:
 
+    python -m pip install pygame
     python tests/run_all.py
 
 It plays the game without a window, by pressing keys, and takes a few minutes. To run one file:
-`python tests/run_all.py test_upgrades.py`. Nothing extra to install.
+`python tests/run_all.py test_upgrades.py`. Pygame is required because the test runner imports the game.
 Your saves are safe: the tests save to a temporary folder, and check at the end that `saves/` didn't change.
 
 - `tests/driver.py`: the robot player. Walking, talking, buying, flying.
