@@ -1,7 +1,415 @@
 {
-  "props": [
-    {"id": "stage_piano", "x": 19, "y": 9, "footprint": ["#"]},
-    {"id": "stage_bass", "x": 20, "y": 9, "footprint": ["#"]},
-    {"id": "stage_drums", "x": 22, "y": 9, "footprint": ["#"]}
-  ]
+ "props": [
+  {
+   "id": "stage_piano",
+   "x": 19,
+   "y": 9,
+   "footprint": [
+    "#"
+   ]
+  },
+  {
+   "id": "stage_bass",
+   "x": 20,
+   "y": 9,
+   "footprint": [
+    "#"
+   ]
+  },
+  {
+   "id": "stage_drums",
+   "x": 22,
+   "y": 9,
+   "footprint": [
+    "#"
+   ]
+  },
+  {
+   "id": "back_bar",
+   "x": 7,
+   "y": 2,
+   "footprint": [
+    "########"
+   ]
+  },
+  {
+   "id": "menu_board",
+   "x": 5,
+   "y": 1,
+   "footprint": [
+    ".."
+   ]
+  },
+  {
+   "id": "lucky_shrine",
+   "x": 15,
+   "y": 1,
+   "footprint": [
+    ".."
+   ]
+  },
+  {
+   "id": "bar_counter",
+   "x": 6,
+   "y": 4,
+   "footprint": [
+    "#####"
+   ]
+  },
+  {
+   "id": "bar_counter_b",
+   "x": 11,
+   "y": 4,
+   "footprint": [
+    "#####"
+   ]
+  },
+  {
+   "id": "mask_wall",
+   "x": 17,
+   "y": 4,
+   "footprint": [
+    "..."
+   ]
+  },
+  {
+   "id": "mask_wall",
+   "x": 21,
+   "y": 4,
+   "footprint": [
+    "..."
+   ],
+   "flip": true
+  },
+  {
+   "id": "captains_hatch",
+   "x": 20,
+   "y": 5,
+   "footprint": [
+    "."
+   ]
+  },
+  {
+   "id": "hull_patch",
+   "x": 28,
+   "y": 4,
+   "footprint": [
+    "."
+   ]
+  },
+  {
+   "id": "hull_patch",
+   "x": 29,
+   "y": 6,
+   "footprint": [
+    "."
+   ]
+  },
+  {
+   "id": "crew_patches",
+   "x": 24,
+   "y": 1,
+   "footprint": [
+    "..."
+   ]
+  },
+  {
+   "id": "dartboard",
+   "x": 27,
+   "y": 3,
+   "footprint": [
+    "."
+   ]
+  },
+  {
+   "id": "stage_round",
+   "x": 19,
+   "y": 9,
+   "footprint": [
+    "....",
+    "...."
+   ],
+   "flat": true
+  },
+  {
+   "id": "spotlight",
+   "x": 20,
+   "y": 7,
+   "footprint": [
+    "#"
+   ]
+  },
+  {
+   "id": "dressing_screen",
+   "x": 24,
+   "y": 8,
+   "footprint": [
+    "##"
+   ]
+  },
+  {
+   "id": "booth_table",
+   "x": 8,
+   "y": 8,
+   "footprint": [
+    "####"
+   ]
+  },
+  {
+   "id": "booth_table",
+   "x": 15,
+   "y": 8,
+   "footprint": [
+    "####"
+   ]
+  },
+  {
+   "id": "booth_table",
+   "x": 8,
+   "y": 11,
+   "footprint": [
+    "####"
+   ]
+  },
+  {
+   "id": "booth_table",
+   "x": 8,
+   "y": 14,
+   "footprint": [
+    "####"
+   ]
+  },
+  {
+   "id": "card_table",
+   "x": 16,
+   "y": 11,
+   "footprint": [
+    "##"
+   ]
+  },
+  {
+   "id": "jukebox",
+   "x": 6,
+   "y": 6,
+   "footprint": [
+    "#"
+   ]
+  },
+  {
+   "id": "model_rocket_over",
+   "x": 13,
+   "y": 10,
+   "footprint": [
+    "__"
+   ]
+  },
+  {
+   "id": "string_lights_over",
+   "x": 7,
+   "y": 6,
+   "footprint": [
+    "________"
+   ]
+  },
+  {
+   "id": "cv_port",
+   "x": 25,
+   "y": 13,
+   "footprint": [
+    "#"
+   ]
+  },
+  {
+   "id": "scuffle",
+   "x": 18,
+   "y": 12,
+   "footprint": [
+    "_"
+   ]
+  },
+  {
+   "id": "nose_booth",
+   "x": 28,
+   "y": 14,
+   "footprint": [
+    "_#_"
+   ]
+  },
+  {
+   "id": "telescope",
+   "x": 31,
+   "y": 12,
+   "footprint": [
+    "#"
+   ]
+  },
+  {
+   "id": "gun_check",
+   "x": 11,
+   "y": 21,
+   "footprint": [
+    "."
+   ]
+  },
+  {
+   "id": "house_rules",
+   "x": 16,
+   "y": 21,
+   "footprint": [
+    "."
+   ]
+  },
+  {
+   "id": "red_lantern",
+   "x": 8,
+   "y": 21,
+   "footprint": [
+    "."
+   ]
+  },
+  {
+   "id": "red_lantern",
+   "x": 20,
+   "y": 21,
+   "footprint": [
+    "."
+   ]
+  },
+  {
+   "id": "red_lantern",
+   "x": 24,
+   "y": 21,
+   "footprint": [
+    "."
+   ]
+  },
+  {
+   "id": "red_lantern",
+   "x": 27,
+   "y": 21,
+   "footprint": [
+    "."
+   ]
+  },
+  {
+   "id": "lark_wall",
+   "x": 24,
+   "y": 16,
+   "footprint": [
+    "."
+   ]
+  },
+  {
+   "id": "zach_shelf",
+   "x": 26,
+   "y": 16,
+   "footprint": [
+    "."
+   ]
+  },
+  {
+   "id": "lark_vanity",
+   "x": 25,
+   "y": 17,
+   "footprint": [
+    "#"
+   ]
+  },
+  {
+   "id": "birdcage",
+   "x": 24,
+   "y": 20,
+   "footprint": [
+    "#"
+   ]
+  },
+  {
+   "id": "zach_bag",
+   "x": 26,
+   "y": 19,
+   "footprint": [
+    "_"
+   ]
+  },
+  {
+   "furniture": "plant",
+   "x": 26,
+   "y": 2
+  },
+  {
+   "furniture": "plant",
+   "x": 6,
+   "y": 15
+  },
+  {
+   "furniture": "coat_rack",
+   "x": 16,
+   "y": 15
+  },
+  {
+   "furniture": "fringe_lamp",
+   "x": 16,
+   "y": 5
+  },
+  {
+   "furniture": "fringe_lamp",
+   "x": 24,
+   "y": 5
+  },
+  {
+   "furniture": "fringe_lamp",
+   "x": 6,
+   "y": 10
+  },
+  {
+   "furniture": "fringe_lamp",
+   "x": 22,
+   "y": 15
+  },
+  {
+   "furniture": "velvet_bed",
+   "x": 6,
+   "y": 18
+  },
+  {
+   "furniture": "velvet_bed",
+   "x": 9,
+   "y": 18
+  },
+  {
+   "furniture": "velvet_bed",
+   "x": 16,
+   "y": 18
+  },
+  {
+   "furniture": "velvet_bed",
+   "x": 20,
+   "y": 18
+  },
+  {
+   "furniture": "velvet_bed",
+   "x": 24,
+   "y": 18
+  },
+  {
+   "furniture": "chair",
+   "x": 10,
+   "y": 20
+  },
+  {
+   "furniture": "chair",
+   "x": 18,
+   "y": 20
+  },
+  {
+   "furniture": "chair",
+   "x": 22,
+   "y": 20
+  },
+  {
+   "furniture": "bed",
+   "x": 26,
+   "y": 18
+  }
+ ]
 }

@@ -104,6 +104,11 @@ class Props:
             for across, letter in enumerate(row):
                 yield (prop["x"] + across, top + down), letter
 
+    def between(self, here, there):
+        """Is there a solid prop, like a counter, halfway between these two points?"""
+        middle = ((here[0] + there[0]) // 2 // TILE, (here[1] + there[1]) // 2 // TILE)
+        return any(spot == middle and letter == BLOCK for prop, *_ in self.placed for spot, letter in self.tiles(prop))
+
     def place(self, level, prop):
         walls = level["walls"]
         for (x, y), letter in self.tiles(prop):

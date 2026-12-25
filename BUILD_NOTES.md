@@ -64,6 +64,14 @@ stores, monitors, glass cases, old robots, the memorial) are props now, in each 
 - The Wardenhouse's long desk stood across the control room's door, so it's two desks with the door between them.
 - Tests: `tests/test_maps.py` checks that everything can be reached by a route two tiles wide.
 
+## 2026-12-25: The Rusty Rocket, dressed up
+
+The room is furnished with props now (`assets/maps/rusty_rocket_props.json`): booths, the bar and its back shelves, a round
+stage, lamps, and things left from its days as a ship. Four cabins are Ruby's rooms to let. Lark and Zach share the last one. Simple things, like beds, are the same furniture you can have at home.
+The rooms, doors and people are where they were.
+- The bar is solid. E talks to whoever is behind a counter from the tile in front of it (`talk_across_counter`), as T already did.
+- Tests: `tests/test_maps.py` checks the Rocket's routes too, and `tests/test_rocket_staff.py` talks across the bar.
+
 ## 2026-12-25: Ruby's staff at the Rusty Rocket
 
 Seven people work the Rocket now, each with a hello, an everyday line and one thing to ask about.

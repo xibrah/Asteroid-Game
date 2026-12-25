@@ -41,6 +41,7 @@ SCREEN_WIDTH = 1024
 SCREEN_HEIGHT = 768
 TILE_SIZE = 32
 TALK_RANGE = TILE_SIZE * 2.5     # How far T reaches to a shopkeeper: across a counter
+COUNTER_RANGE = TILE_SIZE * 3    # How far E reaches across a counter: two tiles along it, too
 FPS = 60
 
 # Colors
@@ -2245,6 +2246,10 @@ class AsteroidFrontier:
                     if self.talk_to_someone(residents=True):
                         return True
 
+                    # Somebody behind a counter, when there's nothing nearer to use
+                    if self.talk_across_counter():
+                        return True
+
                     # Check for helm interaction in ship cabin
                     if self.current_level and self.current_level.get("name") == "ship_cabin":
                         self.check_ship_interactions()
@@ -2284,6 +2289,19 @@ class AsteroidFrontier:
             return False
         # The nearest, when people stand close together, like the band on the Rocket's stage
         npc = min(touching, key=lambda npc: math.dist(npc.rect.center, self.player.rect.center))
+        self.dialogue_manager.start_dialogue(npc, self.player)
+        self.game_state = GameState.DIALOGUE
+        return True
+
+    def talk_across_counter(self):
+        """Start talking to the nearest person within COUNTER_RANGE who has a counter, or another solid prop,
+        between you and them. Returns True if there was somebody."""
+        feet = self.player.rect.midbottom
+        near = [npc for npc in self.npcs if math.dist(feet, npc.rect.midbottom) < COUNTER_RANGE
+                and self.props.between(self.player.rect.center, npc.rect.center)]
+        if not near:
+            return False
+        npc = min(near, key=lambda npc: math.dist(feet, npc.rect.midbottom))
         self.dialogue_manager.start_dialogue(npc, self.player)
         self.game_state = GameState.DIALOGUE
         return True
