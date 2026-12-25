@@ -41,7 +41,7 @@ def test_the_door():
     new_game()
     load("finished_chapter_three.json")
     top_up()
-    check("an old save gets a front door", len(tiles("a")) == 8 and solid(*marker("L")[0]) and solid(*marker("K")[0]))
+    check("an old save gets a front door", len(tiles("a")) == 10 and solid(*marker("L")[0]) and solid(*marker("K")[0]))
     check("walk to it", walk_to(door_step(), 10) and "your home" in g.buildings.prompt())
     key(pygame.K_e)
     check("inside", g.current_level["name"] == "home")

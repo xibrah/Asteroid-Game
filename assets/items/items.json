@@ -63,6 +63,29 @@
       ]
     },
     {
+      "id": "scattergun",
+      "name": "Ruckus",
+      "type": "weapon",
+      "subtype": "firearm",
+      "description": "Two pipes that never matched, bolted to a stock. Loud, and best up close.",
+      "lore": "",
+      "icon": "scattergun_icon.png",
+      "sprite": "scattergun_sprite.png",
+      "value": 220,
+      "weight": 3.5,
+      "stackable": false,
+      "properties": {
+        "damage": 9,
+        "range": 5,
+        "fire_rate": 1.6,
+        "accuracy": 50,
+        "durability": 100,
+        "max_durability": 100
+      },
+      "requirements": {},
+      "effects": []
+    },
+    {
       "id": "light_armor",
       "name": "Light Armor Vest",
       "type": "armor",

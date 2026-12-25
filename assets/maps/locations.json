@@ -130,6 +130,20 @@
       }
     },
     {
+      "id": "gun_shop",
+      "name": "The Loud End",
+      "called": "the Loud End",
+      "type": "building",
+      "faction": "psyche_township",
+      "map_file": "gun_shop.csv",
+      "description": "In the machine depths, where the noise bothers nobody. Guns, and a range to try them on.",
+      "inside": "psyche_township",
+      "entrance": [[35, 76], [35, 77]],
+      "connected_locations": {
+        "psyche_township": 1
+      }
+    },
+    {
       "id": "shipyard_station",
       "name": "Psyche Shipyard Station",
       "type": "space_station",

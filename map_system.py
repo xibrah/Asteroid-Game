@@ -15,6 +15,7 @@ SOLID_HERE = {
     "luna_spaceport.csv": "PVGXSBTMC",  # The locked back room, windows, regolith jars, thumb-scan pillars, and the furniture
     "pallas_wardenhouse.csv": "TC",     # Tables and chairs. Everything else that blocks is a prop
     "ceres_port.csv": "TC",             # The same
+    "gun_shop.csv": "TGSX",             # The counters, crates and lamps. The range is on the far side of the long counter
 }
 
 # Letters only a place with floors has (floors.py). Anywhere else they're plain floor, as they always were.

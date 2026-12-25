@@ -32,6 +32,8 @@ from home import Home
 from props import Props
 from music import Music
 from stacked_places import StackedPlaces
+import gun_range
+from gun_range import GunRange
 import art
 
 # Initialize Pygame
@@ -120,6 +122,7 @@ class AsteroidFrontier:
         self.props = Props(self)
         self.music = Music(self)
         self.floors = StackedPlaces(self)
+        self.gun_range = GunRange(self)
         self.people_artist = art.PeopleArtist()
         art.dress_player(self.player)
         self.player.credits = 0
@@ -513,6 +516,8 @@ class AsteroidFrontier:
             self.awakening.arrive()
             self.residents.arrive()
             self.home.arrive()
+            if location_id == gun_range.NAME:
+                self.gun_range.arrive()
 
             return True
 

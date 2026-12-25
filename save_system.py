@@ -100,6 +100,9 @@ class SaveSystem:
             # The floor you're on, and the false walls you've found
             "floors": self.game.floors.save(),
 
+            # Your best score at the gun shop's range
+            "gun_range": self.game.gun_range.save(),
+
             # What has happened in the story, such as who you've met
             "story_flags": self.game.dialogue_manager.game_flags,
 
@@ -186,6 +189,7 @@ class SaveSystem:
         self.game.jobs.load(save_data.get("jobs"))
         self.game.factions.load(save_data.get("factions"))
         self.game.floors.load_found(save_data.get("floors"))
+        self.game.gun_range.load(save_data.get("gun_range"))
         self.game.dialogue_manager.game_flags = dict(save_data.get("story_flags", {}))
 
         # Restore player data
