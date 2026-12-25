@@ -20,6 +20,7 @@ from residents import DAY_SECONDS
 KNOWN_POINTS = 50          # With this many points, a faction knows you.
 MARS_DEBT_KNOWN = 2500     # Mars also knows anybody who owes this many credits.
 MESSAGE_SECONDS = 3        # How long "+1 Psyche" stays up.
+NOTE_SECONDS = 5           # How long what a quest paid stays up.
 REPAY_STEP = 100           # Credits paid to the Mars bank with each press of P.
 BANK_COUNTER = "shipyard_station"   # Where you can pay it, at the charger.
 
@@ -77,6 +78,11 @@ class FactionPoints:
 
     def update(self, dt):
         self.message_time -= dt
+        self.notes_time -= dt
+
+    def note(self, lines):
+        """Lines to show for a while under the points message, such as what a quest paid."""
+        self.notes, self.notes_time = list(lines), NOTE_SECONDS
 
     def message(self):
         if self.message_time <= 0:
@@ -88,6 +94,10 @@ class FactionPoints:
         if self.message():
             font = pygame.font.Font(None, 24)
             art.text_on_strip(screen, font.render(self.message(), True, (150, 230, 160)), (10, 100))
+        if self.notes_time > 0:
+            font = pygame.font.Font(None, 24)
+            for row, line in enumerate(self.notes):
+                art.text_on_strip(screen, font.render(line, True, (230, 220, 150)), (10, 126 + row * 24))
 
     # ---- The Mars bank ----
 
@@ -126,6 +136,7 @@ class FactionPoints:
         self.last_day = dict((data or {}).get("last_day", {}))     # Action -> the day it last earned points
         self.game.player.mars_debt = (data or {}).get("mars_debt", 0)
         self.message_faction, self.message_points, self.message_time = None, 0, 0
+        self.notes, self.notes_time = [], 0
 
     def owe_old_debt(self):
         """Older saves kept debt as credits below zero. That's what you owe the Mars bank now."""

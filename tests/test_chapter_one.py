@@ -99,6 +99,27 @@ def test_opening_to_first_flight():
     check("ship power holds the battery", story.battery == battery)
 
 
+def test_leo_sells_the_mining_tool():
+    """The first choice you get: the core, or digging faster."""
+    new_game()
+    read()
+    g.player.credits = 148
+    go_to("psyche_township")
+    check("can walk to Leo", walk_to(npc("Leo").rect.center, 50))
+    key(pygame.K_t)
+    while g.merchant_system.selected_tab != "goods":
+        key(pygame.K_TAB)
+    check("the tool is first on his goods page",
+          g.merchant_system.get_visible_items(g)[0]["id"] == "mining_tool_basic")
+    key(pygame.K_RETURN)
+    check("bought it instead of the core", g.player.inventory.has_item("mining_tool_basic")
+          and g.player.credits == 28 and not g.awakening.has_nav_core, g.player.credits)
+    key(pygame.K_ESCAPE)
+    go_to("crash_site")
+    g.awakening.touch(tiles("i")[0])
+    check("it digs 1 more", g.collected_resources.get("iron") == 3, g.collected_resources)
+
+
 def test_docking_lands_on_the_real_maps():
     working_ship()
     quiet(g.enter_ship_cabin)

@@ -29,7 +29,7 @@
     "liked": "{item}! How did you know? That's my favourite."
   },
   "jobs": {
-    "first": "You're the one who dug out the south end by hand. I run the shifts here, and I'm always short.",
+    "first": "You're the one who dug out that hole high on the west wall by hand. I run the shifts here, and I'm always short.",
     "offer": "I need {amount} {ore} for the smelter. I pay {pay} credits, which is better than you'll get over a counter. Want it?",
     "accept": "I'll bring it.",
     "accepted": "Good. {amount} {ore}. No hurry, the smelter never cools down.",

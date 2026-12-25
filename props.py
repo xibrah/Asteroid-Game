@@ -6,6 +6,8 @@
 # Only the tiles in its "footprint" change where you can walk. Everything above the footprint is just a
 # picture: you walk behind it, and it hides you. ART_GUIDE.md has the full rules for the art.
 #
+# Every charger (Z on a map) stands as a kiosk, a prop the maps don't have to list.
+#
 # Also here: the edge of a cave ceiling, drawn over you, and a picture far behind the map that moves slowly.
 
 import json
@@ -14,11 +16,13 @@ import os
 import pygame
 
 import art
+from awakening import CHARGER
 from map_system import Tile
 
 # ---- Things to tune ----
 SHADOWS = True             # Soft shadows under people and props.
 BACKDROP_SPEED = .3        # How fast a backdrop moves compared to the map, if the place doesn't say.
+KIOSK = "charging_kiosk"   # The picture that stands wherever a map has a Z.
 
 MAPS = os.path.join("assets", "maps")
 TILE = 32
@@ -39,6 +43,9 @@ class Props:
         settings = self.settings(level["name"])
         for prop in settings.get("props", []):
             self.place(level, prop)
+        for tile in level["objects"]:     # You charge from the tile beside it: awakening.py looks after that
+            if tile.tile_type == CHARGER:
+                self.place(level, {"id": KIOSK, "x": tile.rect.x // TILE, "y": tile.rect.y // TILE})
         self.find_overhangs(level)
         self.find_backdrop(level, settings.get("backdrop"))
 

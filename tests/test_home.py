@@ -211,7 +211,7 @@ def test_walking_pictures():
     tall = g.player.sheet.get_height() // 4
     # Each start has open ground ahead, on and around the main street
     street = main_street() + 1
-    for row, (button, x) in enumerate(((pygame.K_DOWN, 14), (pygame.K_LEFT, 20), (pygame.K_RIGHT, 10), (pygame.K_UP, 8))):
+    for row, (button, x) in enumerate(((pygame.K_DOWN, 12), (pygame.K_LEFT, 20), (pygame.K_RIGHT, 10), (pygame.K_UP, 8))):
         g.player.rect.topleft = (x * SIZE, street * SIZE)
         quiet(frames, 1)
         held.add(button)

@@ -29,6 +29,7 @@ from buildings import Buildings
 from closed_ways import ClosedWays
 from home import Home
 from props import Props
+from music import Music
 import art
 
 # Initialize Pygame
@@ -38,6 +39,7 @@ pygame.init()
 SCREEN_WIDTH = 1024
 SCREEN_HEIGHT = 768
 TILE_SIZE = 32
+TALK_RANGE = TILE_SIZE * 2.5     # How far T reaches to a shopkeeper: across a counter
 FPS = 60
 
 # Colors
@@ -112,6 +114,7 @@ class AsteroidFrontier:
         self.closed_ways = ClosedWays(self)
         self.home = Home(self)
         self.props = Props(self)
+        self.music = Music(self)
         self.people_artist = art.PeopleArtist()
         art.dress_player(self.player)
         self.player.credits = 0
@@ -214,6 +217,13 @@ class AsteroidFrontier:
                     npc.human = npc_data.get("human", False)
                     npc.likes = npc_data.get("likes", [])
                     npc.thanks = npc_data.get("thanks", "")
+
+                    # Singers: the song, and what the band plays while you talk to them (music.py)
+                    npc.song = npc_data.get("song")
+                    npc.song_while_talking = npc_data.get("song_while_talking")
+                    npc.song_bpm = npc_data.get("song_bpm", 0)               # Beats a minute, and when the first one
+                    npc.song_first_beat = npc_data.get("song_first_beat", 0)  # is, in seconds: VR moves the band to them
+                    npc.plays_along = npc_data.get("plays_along", False)     # In the band
                     if npc_data.get("layers"):     # Built from the neighbours' pictures: body, clothes, hair
                         npc.layers = npc_data["layers"]
                     if npc_data.get("picture"):    # Somebody else's picture in assets/art/characters, not their id's
@@ -661,6 +671,9 @@ class AsteroidFrontier:
                 self.body_of(getattr(self, "docked_location", None)) == here:
             valid_destinations.append("ship_cabin")
             print("Added ship_cabin as destination")
+        if self.awakening.ship_flies() and current_location_id == "psyche_township":
+            # The ground where it lay is a place to mine
+            valid_destinations.append("old_crash_site")
     
         print(f"Available destinations: {valid_destinations}")
         return valid_destinations
@@ -1243,35 +1256,30 @@ class AsteroidFrontier:
         
 
 
+    def nearest_merchant(self):
+        """The nearest shopkeeper you can trade with from where you stand (T), or None.
+        TALK_RANGE reaches across a counter, from the tile in front of it."""
+        if not hasattr(self, 'npcs'):
+            return None
+        feet = self.player.rect.midbottom
+        near = [(math.dist(feet, npc.rect.midbottom), npc) for npc in self.npcs if getattr(npc, "shop_tabs", None)]
+        near = [(distance, npc) for distance, npc in near if distance < TALK_RANGE]
+        return min(near, key=lambda pair: pair[0])[1] if near else None
+
     def check_merchant_interaction(self):
-        """Check if player is interacting with a merchant NPC"""
+        """T: trade with the nearest shopkeeper in reach."""
         # Make sure we're in the right game state and have NPCs
-        if self.game_state != GameState.OVERWORLD or not hasattr(self, 'npcs'):
+        if self.game_state != GameState.OVERWORLD:
             return False
-    
-        # Check each NPC
-        for npc in self.npcs:
-            # If NPC is a merchant and player is close enough
-            if getattr(npc, "shop_tabs", None):
-                # Calculate distance to NPC
-                npc_x, npc_y = npc.rect.x, npc.rect.y
-                player_x, player_y = self.player.rect.x, self.player.rect.y
-                dx = player_x - npc_x
-                dy = player_y - npc_y
-                distance = math.sqrt(dx**2 + dy**2)
-            
-                # If player is close enough to interact
-                if distance < TILE_SIZE * 2:
-                    # Check for T key press
-                    keys = pygame.key.get_pressed()
-                    if keys[pygame.K_t]:
-                        print(f"Interacting with merchant: {npc.name}")
-                        self.enter_merchant_mode(npc)
-                        return True
-                
-                    # Return False to indicate we're near a merchant but not interacting yet
-                    return False
-    
+        keeper = self.nearest_merchant()
+        if keeper is None:
+            return False
+        # Check for T key press
+        keys = pygame.key.get_pressed()
+        if keys[pygame.K_t]:
+            print(f"Interacting with merchant: {keeper.name}")
+            self.enter_merchant_mode(keeper)
+            return True
         return False
         
     def close_shop(self):
@@ -2252,16 +2260,20 @@ class AsteroidFrontier:
 
     def talk_to_someone(self, residents):
         """Start talking to whoever you're touching. Returns True if there was somebody."""
-        for npc in self.npcs:
-            if hasattr(npc, "resident") == residents and pygame.sprite.collide_rect(self.player, npc):
-                self.dialogue_manager.start_dialogue(npc, self.player)
-                self.game_state = GameState.DIALOGUE
-                return True
-        return False
+        touching = [npc for npc in self.npcs
+                    if hasattr(npc, "resident") == residents and pygame.sprite.collide_rect(self.player, npc)]
+        if not touching:
+            return False
+        # The nearest, when people stand close together, like the band on the Rocket's stage
+        npc = min(touching, key=lambda npc: math.dist(npc.rect.center, self.player.rect.center))
+        self.dialogue_manager.start_dialogue(npc, self.player)
+        self.game_state = GameState.DIALOGUE
+        return True
 
     def update(self, dt):
         """Update game state"""
         self.factions.update(dt)
+        self.music.update(dt)
 
         # Planets keep moving unless the game is paused by a menu
         paused = self.show_inventory or self.show_map or self.show_quest_log

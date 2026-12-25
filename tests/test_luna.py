@@ -21,7 +21,7 @@ def test_landing():
     start = tuple(value // TILE for value in g.current_level["player_start"])
     check("you start on the pad, where the map's @ is", start == g.current_level["markers"]["@"][0], start)
     check("you stand where you start", (g.player.rect.x // TILE, g.player.rect.y // TILE) == start)
-    check("the apron's props are up", len(g.props.placed) == 18, len(g.props.placed))
+    check("the apron's props are up", len(g.props.placed) == 18 + 1, len(g.props.placed))     # And the kiosk
     check("the sky is the backdrop", g.props.backdrop is not None)
     check("the clerk and the customs officer are here",
           {person.id for person in g.npcs} == {"luna_clerk", "luna_customs"}, [person.id for person in g.npcs])

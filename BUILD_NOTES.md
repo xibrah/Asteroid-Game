@@ -14,6 +14,70 @@ Your saves are safe: the tests save to a temporary folder, and check at the end 
 - `tests/test_*.py`: one file for each part of the game.
 - `tests/fixtures/`: copies of two old saves, to check that old saves still load.
 
+## 2026-12-25: Ruby's staff at the Rusty Rocket
+
+Seven people work the Rocket now, each with a hello, an everyday line and one thing to ask about.
+- Companions: Dot (small), Velvet (medium) and Duchess (large) are robots; Marisol and Theo are human, and take gifts.
+- The Bouncer stands inside the airlock. The books say he shows off his guns, so his forearms are guns.
+  He's the map's 5, where the R was. The others stand by x and y in `npcs.json`, like the band.
+- Mop, the janitor robot, is in the hall outside the guest rooms.
+- Everybody new is there by choice; only Lark has a debt. Names, looks and words are placeholders (Lore okayed the words).
+- "size" on Dot and Duchess is for VR. This game ignores it, and their pictures are drawn at their real size.
+  VR uses `rocket_dot_vr.png` and `rocket_duchess_vr.png` instead, and scales them.
+- Zack is still missing, and the map's 3 is still his.
+- Tests: `tests/test_rocket_staff.py`.
+
+## 2026-12-25: The Shipyard's new plaza, and High Bay Three
+
+The Shipyard Station is now two levels, laid out from Books 1 and 2. The refinery, reactor, flight deck and headgear
+levels come later.
+- `shipyard_station` is the plaza, 64 x 44: Fountain Square, the cafe and shops, the Plaza Hotel and its ballroom, the
+  Vega offices, housing on 3rd Street. The E at the bottom still goes to the township and your ship.
+- `high_bay` is High Bay Three, with the half-built patrol yacht. The big door on the right doesn't open yet.
+- The brass lift joins them. It's a building (`buildings.py`) inside the plaza, and works in every chapter. New optional
+  settings in `locations.json`: "always_open", "way_in", "way_out" and "step_out".
+- On these two maps the furniture blocks your way too (`SOLID_HERE` in `map_system.py`).
+- The Mars bank is still the plaza's charger, under the south arches. High Bay's charger only charges.
+- People, in `npcs.json`, one placeholder line each (Lore okayed them): Asul (3) and a Navy Acceptance Officer (5) on the
+  plaza; Chief Engineer Rodrigues (1), Jack (2) and Priya (3) in High Bay. The books don't describe them, so their looks
+  are guesses, except Asul's: the author wants her too perfect, with no other tell (`tools/make_asul.py`). The plaza's 1, 2 and 4 are empty.
+- Pictures: `tools/make_plaza.py` and `tools/make_high_bay.py`.
+- Tests: `tests/test_shipyard.py`.
+
+## 2026-12-24: Lark sings at the Rusty Rocket
+
+The game's first music. Lark stands on the Rocket's stage and sings, louder as you walk up. Talk to Lark (E) and the
+singing stops while the band plays on. Ruby has a line about Lark. All the words, sung and spoken, are placeholders.
+- `music.py`: who is singing, and the volume. With no sound device or no file, the game carries on silently.
+- To give anybody a song: "song" and "song_while_talking" in `npcs.json`, files in `assets/sounds` (mono Ogg Vorbis, and
+  both the same length). A `<id>_singing.png` sheet is used while they sing.
+- The band is three old robots Ruby bought over the years: Keys (piano), Haul (bass) and Steady (drums). They're in
+  `npcs.json` with "plays_along", and stand by x and y, so the stage's floor has no holes. Their instruments are props,
+  in `rusty_rocket_props.json`. They're simple robots, not perpetuals and not #27's kind.
+- `game.music.now` says what's playing, for VR, which plays the file itself.
+- The crunchy voice is on purpose (the author): it's how New_Droid hears Lark, through its aural processor, and it fits the
+  unreliable narrator theme. Don't smooth it out.
+- Tests: `tests/test_music.py`.
+
+## 2026-12-24: Chargers are kiosks
+
+Public chargers stand up now, instead of lying on the floor. You walk up to one and press E from the tile beside it.
+- Maps still use `Z`. `props.py` stands `assets/art/props/charging_kiosk.png` on each one and makes that tile solid, in
+  every place, so no props file lists it.
+- Prices, the prompt and paying the Mars bank are unchanged (`awakening.py`, `factions.py`).
+- The charging dock at home is furniture, and is unchanged. `tiles/charger.png` stays because VR uses it.
+- Tests: `tests/test_kiosks.py`.
+
+## 2026-12-24: The old crash site is a mining area
+
+Once the ship flies, the township's way out also offers the **Old Crash Site**: the same ground as chapter one, without
+the ship. It has more ore veins (iron, copper, titanium), a public charger, and scraps of hull around the scar she left.
+- `assets/maps/old_crash_site.csv` and `old_crash_site_props.json`: a new place. Chapter one's `crash_site` is unchanged.
+- Rule for this map, for VR: everything solid is a `W`. A `W` on its own has a picture on it (hull scrap, floodlight, stake).
+- `get_available_destinations` offers `crash_site` before the repair, and `old_crash_site` after it.
+- Digging, resting veins and charging are the same code as chapter one (`awakening.py`).
+- Tests: `tests/test_old_crash_site.py`.
+
 ## 2026-12-21: The Sun
 
 - sun.py: the Sun is drawn in space at the middle of the system map (navigation.SUN times SPACE_SCALE, (6000, 6000)), which never moves while the planets go round it. It's art/space/sun.png stretched to 500 across, with a soft added glow. It isn't a place: you can't dock there. The system map already drew it.
@@ -314,7 +378,7 @@ If the battery runs out, somebody carries you to power and leaves a bill. Credit
 - `awakening.py`: battery, charging, digging, repairs. Numbers to tune are at the top.
 - `assets/dialogues/awakening.json`: every word of the story. **Placeholders, for Max to rewrite.**
 - `assets/maps/crash_site.csv`: the opening map. Edit it like the others.
-- New map letters: `Z` charger, `I` iron, `U` copper, `N` titanium, `J` hull breach, `Q` power coupling.
+- New map letters: `Z` charger (a kiosk), `I` iron, `U` copper, `N` titanium, `J` hull breach, `Q` power coupling.
 - `props.py`: big pictures on a map, from `assets/maps/<place>_props.json`. Only their footprint changes where you walk. Also the ceiling's edge drawn over you, and a backdrop behind void tiles (`~`). ART_GUIDE.md has the rules.
 - In space, the sky is a far picture and two layers of stars, each moving at its own speed (`space_travel.py`, top).
 - `SOLID_HERE` in `map_system.py` says which picture letters block your way on which map. In the township: `P` front door, `V` window, `G` plant bed, `X` lamp post.

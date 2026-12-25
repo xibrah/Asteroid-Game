@@ -83,10 +83,10 @@ def test_props():
         check("a flat prop is under everybody", placed["test_bridge"][0] == 0)
         _, place, sign = placed["test_sign"]
         check("no picture yet: an outline of its size", place.size == (2 * TILE, 3 * TILE))
-        check("a shadow under the house and the sign, not the bridge", len(g.props.shadows()) == 2)
+        check("a shadow under the house, the sign and the charging kiosk, not the bridge", len(g.props.shadows()) == 3)
         lights = [entry for entry in g.props.placed if entry[0]["id"] == "test_lights"][0]
         check("only an _over picture: no box under the people", lights[3] is None and
-              len(g.props.to_draw()) == 3 and lights[4][1].get_width() == 160)
+              len(g.props.to_draw()) == 4 and lights[4][1].get_width() == 160)
         check("and it blocks nothing", (3, S + 2) not in solid)
         check("the ceiling has an edge", g.props.overhangs and all(
             (place.x // TILE, place.y // TILE - 1) in solid for place, _ in g.props.overhangs))
@@ -118,7 +118,7 @@ def test_props():
 
         os.remove(os.path.join(folder, TOWN + "_props.json"))
         quiet(g.load_location, TOWN)
-        check("no list, no props", g.props.placed == [] and g.props.backdrop is None)
+        check("no list, no props but the charging kiosk", [prop["id"] for prop, *_ in g.props.placed] == [props.KIOSK] and g.props.backdrop is None)
         check("and nothing blocks the street", (5, S + 1) not in
               {(wall.rect.x // TILE, wall.rect.y // TILE) for wall in g.current_level["walls"]})
         quiet(frames, 3)

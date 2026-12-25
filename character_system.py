@@ -416,9 +416,11 @@ class Player(Character, pygame.sprite.Sprite):
 
     def complete_quest(self, quest_id):
         """Mark a quest as completed and get rewards"""
+        done = self.__dict__.setdefault("quests_done", [])
         for quest in self.quests:
-            if quest.id == quest_id and not quest.completed:
+            if quest.id == quest_id and not quest.completed and quest_id not in done:
                 quest.completed = True
+                done.append(quest_id)            # Never paid twice, even after loading a save
                 self.credits += quest.credit_reward
                 self.gain_experience(quest.xp_reward)
                 
@@ -427,9 +429,10 @@ class Player(Character, pygame.sprite.Sprite):
                     if faction in self.reputation:
                         self.reputation[faction] += change
                 
-                # Add item rewards to inventory
+                # Item rewards are ids from items.json: quest_rewards.finish() makes those. Here, only made items
                 for item in quest.item_rewards:
-                    self.add_to_inventory(item)
+                    if not isinstance(item, str):
+                        self.inventory.add_item(item)
                 
                 return True
         return False

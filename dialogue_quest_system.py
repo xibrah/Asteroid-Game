@@ -326,7 +326,12 @@ class DialogueManager:
             
         if "quest_complete" in actions and self.player:
             quest_id = actions["quest_complete"]
-            self.player.complete_quest(quest_id)
+            game = getattr(self.story, "game", None)
+            if game is not None:
+                import quest_rewards
+                quest_rewards.finish(game, quest_id)     # Pays once, and shows what you got
+            else:
+                self.player.complete_quest(quest_id)
             
         if "give_item" in actions and self.player:
             item_id = actions["give_item"]
@@ -550,15 +555,16 @@ class QuestManager:
             )
             
             quest.objective_targets = quest_data.get("objective_targets", [1] * len(quest.objectives))
-            quest.credit_reward = quest_data.get("credit_reward", 0)
-            quest.xp_reward = quest_data.get("xp_reward", 0)
-            # Faction points: quests.json has them under rewards.reputation. The older reputation_changes works too
-            quest.reputation_changes = dict(quest_data.get("rewards", {}).get("reputation", {}))
+            # quests.json lists rewards under "rewards": credits, xp, items and reputation. The older
+            # credit_reward, xp_reward and reputation_changes keys work too. quest_rewards.py pays them.
+            rewards = quest_data.get("rewards", {})
+            quest.credit_reward = rewards.get("credits", quest_data.get("credit_reward", 0))
+            quest.xp_reward = rewards.get("xp", rewards.get("experience", quest_data.get("xp_reward", 0)))
+            quest.item_rewards = list(rewards.get("items", []))
+            quest.reputation_changes = dict(rewards.get("reputation", {}))
             for faction, change in quest_data.get("reputation_changes", {}).items():
                 quest.reputation_changes[faction] = quest.reputation_changes.get(faction, 0) + change
             quest.prerequisite_quests = quest_data.get("prerequisite_quests", [])
-            
-            # Would also handle item rewards here
             
             self.add_quest(quest)
 

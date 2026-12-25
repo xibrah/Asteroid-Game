@@ -150,12 +150,125 @@
           "Yes, I'm what they call a 'perpetual' - an AI trust manager. Been running this place longer than most folks here have been alive.",
           "On Mars, they created us as a tax loophole. A robotic agent managing a corporation for a beneficiary.",
           "Some of us have outlived our trustees. As long as we keep the lights on, Mars lets us be. Earth would shut us down in a heartbeat."
+        ],
+        "about_Lark": [
+          "That's Lark on the stage. I keep the books, honey, but she keeps this place alive. When she stops singing, all you hear is an old rocket."
+        ],
+        "about_the_band": [
+          "A robot here, a robot there. Give a girl a century, honey, and she can put together quite a band."
         ]
       },
       "quests": ["find_zack", "lost_companion"],
       "shop_name": "The Rusty Rocket",
       "shop_tabs": ["goods", "upgrades", "resources"],
       "shop_inventory": ["drink_whiskey", "drink_martian_ale", "room_standard"]
+    },
+    {
+      "id": "lark",
+      "color": [70, 130, 130],
+      "marker": "long_hair",
+      "name": "Lark",
+      "faction": "independent",
+      "position": {
+        "location": "rusty_rocket",
+        "x": 672,
+        "y": 288,
+        "map_number": 4
+      },
+      "description": "The lounge singer at The Rusty Rocket, paying off a debt to Ruby one song at a time. Her words here are placeholders.",
+      "song": "lark_song.ogg",
+      "song_while_talking": "lark_band.ogg",
+      "song_bpm": 66,
+      "dialogue": {
+        "default": [
+          "The band knows how to wait. What can I do for you, sweetheart?"
+        ],
+        "first_meeting": [
+          "Oh, a new face. Don't mind the gown, it was something once. I'm Lark. I sing here."
+        ],
+        "about_the_song": [
+          "It's about this old ship. Everyone who drinks here is a long way from home, so I sing them one."
+        ],
+        "about_Ruby": [
+          "Ruby took me in when nobody else would. We have an arrangement. Ask me again when I know you better."
+        ],
+        "about_the_Rocket": [
+          "She used to fly, back when Lucky had her. Now she only hums. I just try to stay in key with her."
+        ],
+        "about_the_band": [
+          "Ruby bought them one at a time, over more years than I've been alive. Not one of them has ever missed a cue."
+        ]
+      },
+      "human": true,
+      "likes": ["drink_martian_ale"],
+      "quests": [],
+      "shop_inventory": []
+    },
+    {
+      "id": "band_piano",
+      "color": [150, 110, 70],
+      "marker": "antenna",
+      "name": "Keys",
+      "faction": "independent",
+      "position": {
+        "location": "rusty_rocket",
+        "x": 608,
+        "y": 256
+      },
+      "description": "The piano player in Lark's band, the newest of the three robots Ruby has bought over the years.",
+      "plays_along": true,
+      "dialogue": {
+        "default": [
+          "Purchased used. Tuned twice. Requests may be submitted between songs."
+        ]
+      },
+      "human": false,
+      "quests": [],
+      "shop_inventory": []
+    },
+    {
+      "id": "band_bass",
+      "color": [170, 130, 60],
+      "marker": "antenna",
+      "name": "Haul",
+      "faction": "independent",
+      "position": {
+        "location": "rusty_rocket",
+        "x": 640,
+        "y": 256
+      },
+      "description": "The bass player in Lark's band. It hauled ore before Ruby bought it.",
+      "plays_along": true,
+      "dialogue": {
+        "default": [
+          "This unit hauled ore for forty years. The bass is lighter."
+        ]
+      },
+      "human": false,
+      "quests": [],
+      "shop_inventory": []
+    },
+    {
+      "id": "band_drums",
+      "color": [110, 140, 160],
+      "marker": "antenna",
+      "name": "Steady",
+      "faction": "independent",
+      "position": {
+        "location": "rusty_rocket",
+        "x": 704,
+        "y": 256
+      },
+      "description": "The drummer in Lark's band, the oldest robot of the three.",
+      "plays_along": true,
+      "dialogue": {
+        "default": [
+          "Tempo is steady. Tempo has always been steady."
+        ]
+      },
+      "human": false,
+      "quests": [],
+      "shop_inventory": []
     },
     {
       "id": "cv",
@@ -231,8 +344,8 @@
       "quests": ["robot_repair", "decommissioning_trouble"],
       "human": true,
       "likes": ["drink_martian_ale"],
-      "shop_tabs": ["upgrades", "resources"],
-      "shop_inventory": ["domestic_robot", "porter_robot", "repair_kit"]
+      "shop_tabs": ["upgrades", "resources", "goods"],
+      "shop_inventory": ["mining_tool_basic", "repair_kit"]
     },
     {
       "id": "storekeeper",
@@ -642,6 +755,338 @@
         ]
       },
       "human": true,
+      "quests": [],
+      "shop_inventory": []
+    },
+    {
+      "id": "asul",
+      "marker": "bun",
+      "name": "Asul",
+      "faction": "psyche_township",
+      "position": {
+        "location": "shipyard_station",
+        "x": 0,
+        "y": 0,
+        "map_number": 3
+      },
+      "color": [
+        110,
+        120,
+        170
+      ],
+      "description": "PLACEHOLDER line, for the author to rewrite. Asul, she: Vega Industries' perpetual fiduciary, who runs the station's operations for Stella. Too perfect, and nothing else gives her away (the author). Doesn't know you.",
+      "dialogue": {
+        "default": [
+          "Operations. If it's about a delivery, leave it with me. If you want Stella, she's down in the township."
+        ]
+      },
+      "human": false,
+      "quests": [],
+      "shop_inventory": []
+    },
+    {
+      "id": "navy_acceptance_officer",
+      "marker": "cap",
+      "name": "Navy Acceptance Officer",
+      "faction": "earth",
+      "position": {
+        "location": "shipyard_station",
+        "x": 0,
+        "y": 0,
+        "map_number": 5
+      },
+      "color": [
+        60,
+        80,
+        140
+      ],
+      "layers": [
+        "body_4",
+        "clothes_navy",
+        "hair_short"
+      ],
+      "description": "PLACEHOLDER line, for the author to rewrite. An extra: Earth's navy sends them to accept each finished patrol yacht. Doesn't know you.",
+      "dialogue": {
+        "default": [
+          "Earth Republican Navy, acceptance crew. When the yacht downstairs is finished, I sign for it. Not before."
+        ]
+      },
+      "human": true,
+      "quests": [],
+      "shop_inventory": []
+    },
+    {
+      "id": "rodrigues",
+      "marker": "hard_hat",
+      "name": "Chief Engineer Rodrigues",
+      "faction": "psyche_township",
+      "position": {
+        "location": "high_bay",
+        "x": 0,
+        "y": 0,
+        "map_number": 1
+      },
+      "color": [
+        200,
+        140,
+        60
+      ],
+      "layers": [
+        "body_3",
+        "clothes_pipe_fitter",
+        "hair_shaved"
+      ],
+      "description": "PLACEHOLDER line, for the author to rewrite. Chief Engineer Rodrigues, gruff voice, from Book 1. The books don't describe them, so this look is a guess. Doesn't know you.",
+      "dialogue": {
+        "default": [
+          "Rodrigues, chief engineer. Mind your step. Half of this hull is still ribs."
+        ]
+      },
+      "human": true,
+      "quests": [],
+      "shop_inventory": []
+    },
+    {
+      "id": "jack",
+      "marker": "goggles",
+      "name": "Jack",
+      "faction": "psyche_township",
+      "position": {
+        "location": "high_bay",
+        "x": 0,
+        "y": 0,
+        "map_number": 2
+      },
+      "color": [
+        120,
+        150,
+        90
+      ],
+      "layers": [
+        "body_1",
+        "clothes_hauler",
+        "hair_curly"
+      ],
+      "description": "PLACEHOLDER line, for the author to rewrite. Jack, lead engineer, from Book 1. The books don't describe them, so this look is a guess. Doesn't know you.",
+      "dialogue": {
+        "default": [
+          "We've patched this station's power grid more times than I'd like. It holds."
+        ]
+      },
+      "human": true,
+      "quests": [],
+      "shop_inventory": []
+    },
+    {
+      "id": "priya",
+      "marker": "long_hair",
+      "name": "Priya",
+      "faction": "psyche_township",
+      "position": {
+        "location": "high_bay",
+        "x": 0,
+        "y": 0,
+        "map_number": 3
+      },
+      "color": [
+        150,
+        90,
+        150
+      ],
+      "layers": [
+        "body_3",
+        "clothes_driller",
+        "hair_braids"
+      ],
+      "description": "PLACEHOLDER line, for the author to rewrite. Priya, she: an engineer, in High Bay. The books don't describe her, so this look is a guess. Doesn't know you.",
+      "dialogue": {
+        "default": [
+          "I held the scanner while Stella cut a bomb's wires. Now I sweep every reactor before it goes in. Habit."
+        ]
+      },
+      "human": true,
+      "quests": [],
+      "shop_inventory": []
+    },
+    {
+      "id": "rocket_bouncer",
+      "color": [190, 90, 60],
+      "name": "Bouncer",
+      "faction": "independent",
+      "position": {
+        "location": "rusty_rocket",
+        "x": 384,
+        "y": 640,
+        "map_number": 5
+      },
+      "description": "The robot on the Rocket's door. His arms are guns, and he likes you to know it.",
+      "dialogue": {
+        "default": [
+          "Behave, and we're friends."
+        ],
+        "first_meeting": [
+          "Welcome to the Rocket. Hands where I can admire them."
+        ],
+        "about_those_arms": [
+          "These? Left one's persuasion. Right one's punctuation."
+        ]
+      },
+      "quests": [],
+      "shop_inventory": []
+    },
+    {
+      "id": "rocket_dot",
+      "color": [200, 150, 90],
+      "name": "Dot",
+      "faction": "independent",
+      "position": {
+        "location": "rusty_rocket",
+        "x": 416,
+        "y": 192
+      },
+      "description": "One of Ruby's robot companions: small, sturdy, an old service model.",
+      "dialogue": {
+        "default": [
+          "Still here, still charming. What'll it be?"
+        ],
+        "first_meeting": [
+          "Dot. Small frame, long warranty. Pull up a chair."
+        ],
+        "about_the_work": [
+          "People come in lonely and leave less so. Mostly they want to talk. I'm rated for that."
+        ]
+      },
+      "size": 0.75,
+      "quests": [],
+      "shop_inventory": []
+    },
+    {
+      "id": "rocket_velvet",
+      "color": [130, 70, 130],
+      "name": "Velvet",
+      "faction": "independent",
+      "position": {
+        "location": "rusty_rocket",
+        "x": 416,
+        "y": 288
+      },
+      "description": "One of Ruby's robot companions: sleek, plum coloured, always in a half mask.",
+      "dialogue": {
+        "default": [
+          "Sit with me. Lark's about to do the slow one."
+        ],
+        "first_meeting": [
+          "Velvet. The mask stays on, darling. Everything else is conversation."
+        ],
+        "about_Ruby": [
+          "Ruby asks before she books me. Every time. You'd be surprised how rare that is."
+        ]
+      },
+      "quests": [],
+      "shop_inventory": []
+    },
+    {
+      "id": "rocket_duchess",
+      "color": [150, 110, 160],
+      "name": "Duchess",
+      "faction": "independent",
+      "position": {
+        "location": "rusty_rocket",
+        "x": 544,
+        "y": 448
+      },
+      "description": "One of Ruby's robot companions: a very large former crate lifter in a feather boa.",
+      "dialogue": {
+        "default": [
+          "Mind the boa, love."
+        ],
+        "first_meeting": [
+          "They call me Duchess. I used to lift crates on the docks. Now I hold hands."
+        ],
+        "about_the_bouncer": [
+          "He's all guns and no small talk. I sleep better for it, and I don't sleep."
+        ]
+      },
+      "size": 1.15,
+      "quests": [],
+      "shop_inventory": []
+    },
+    {
+      "id": "rocket_marisol",
+      "color": [160, 50, 70],
+      "name": "Marisol",
+      "faction": "independent",
+      "position": {
+        "location": "rusty_rocket",
+        "x": 928,
+        "y": 384
+      },
+      "description": "A companion at the Rocket, in her forties, and there by choice.",
+      "dialogue": {
+        "default": [
+          "Quiet night. I don't mind those."
+        ],
+        "first_meeting": [
+          "Marisol. Buy me an ale and I'll tell you which miners cheat at cards."
+        ],
+        "about_the_Rocket": [
+          "I've worked worse rooms for worse people. Here, no means no, and Ruby means it."
+        ]
+      },
+      "human": true,
+      "likes": ["drink_martian_ale"],
+      "quests": [],
+      "shop_inventory": []
+    },
+    {
+      "id": "rocket_theo",
+      "color": [90, 110, 150],
+      "name": "Theo",
+      "faction": "independent",
+      "position": {
+        "location": "rusty_rocket",
+        "x": 384,
+        "y": 384
+      },
+      "description": "A companion at the Rocket, in his thirties, and there by choice.",
+      "dialogue": {
+        "default": [
+          "Evening. You look like you've had a long shift."
+        ],
+        "first_meeting": [
+          "I'm Theo. First time? You can just sit. Plenty do."
+        ],
+        "about_the_work": [
+          "I listen for a living, mostly. The rest is nobody's business but theirs."
+        ]
+      },
+      "human": true,
+      "likes": ["drink_whiskey"],
+      "quests": [],
+      "shop_inventory": []
+    },
+    {
+      "id": "rocket_mop",
+      "color": [150, 140, 90],
+      "name": "Mop",
+      "faction": "independent",
+      "position": {
+        "location": "rusty_rocket",
+        "x": 640,
+        "y": 704
+      },
+      "description": "The Rocket's janitor and maintenance robot.",
+      "dialogue": {
+        "default": [
+          "Floor was clean. Then: feet."
+        ],
+        "first_meeting": [
+          "Wet floor."
+        ],
+        "about_the_captain's_hatch": [
+          "Unit does not clean in there. Unit has asked."
+        ]
+      },
       "quests": [],
       "shop_inventory": []
     }

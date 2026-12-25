@@ -212,6 +212,7 @@ def _walk_to(target, near):
     width, height = g.current_level["width"] // TILE, g.current_level["height"] // TILE
     me = g.player.rect
     start, goal = (me.centerx // TILE, me.centery // TILE), (target[0] // TILE, target[1] // TILE)
+    walls -= {goal} & set(marker("Z"))     # A kiosk is solid: walk at it, and stop beside it
     came_from, queue = {start: None}, deque([start])
     while queue:
         spot = queue.popleft()

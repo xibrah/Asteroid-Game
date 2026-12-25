@@ -1,58 +1,56 @@
-# Psyche Shipyard Station Map
-# Up on the surface, a barnacle of a station: dry docks where the patrol yachts are built, the command center, The station sits under open sky; the dry dock is an open pit.
-# a conservatory plaza with arches, a fountain and a street cafe, the Plaza Hotel, the technician lounge,
-# the refinery and the reactor, and the bucket lift down to the township.
-# Legend:
-# ~ = Open sky (shows the starfield backdrop; solid). The dry dock has no roof.
-# W = Wall/Bulkhead (and the plaza's columns)
-# F = Floor
-# Z = Charging station
-# D = Door (two side by side)
-# T = Table   C = Chair   Y = Bed   B = Counter
-# M = Machinery/Equipment
-# S = Storage
-# V = Viewport/Window
-# (H, the hangar floor, is now F: the dry dock floor under open sky)
-# G = The fountain
-# X = Palms in planters
-# E = Exit: the bucket lift down to the township
-# @ = Player starting position
-# 1-9 = NPC positions (see bottom for references)
-# NPC Reference:
-# 1 = Stella Vega (Station Commander)
-# 2 = Robot #27 (Stella's guard)
-# 3 = Asul (Operations Manager)
-# 4 = Jeremy (If present in story)
-# 5 = Earth Military Representative
-~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-~~~~~~~~~~~~~~~~~~~~~~WWWWWWWWWWWWWW
-~~~~~~~~~~~~~~~~~~~~~~WVVVVVVVVVVVVW
-~~~~~~~~~~~~~~~~~~~~~~W 12         W
-WFFFFFFFFFFFFFFFFFFFFFW MMMM  MMMM W
-WFFFFFFFFFFFFFFFFFFFFFW     CCCC   W
-WMMMMMMMM   MMMMMMMMMMW    TTTT    W
-W     V     V     V   W     CCCC   W
-W                      WWWWWDDWWWWWW
-W   FFFFFFFFFFFFFFFFFFF            W
-W    W   W   W   W   W             W
-W   X     X    X @    X WWWWWWWWWWWW
-W    CTC           CTC  W  3   SS  W
-W      Z    GG          D BBBB     W
-W       X   GG   X      D     WWDDWW
-W    CTC           CTC  W     WY Y W
-W         X    X        W C C W    W
-W   X                 X W     W   SW
-W    W   W   W   W   W  WWWWWWWWWWWW
-W                       WWWWWWWWWWWW
-WWWWDDWWWWWWWW   WWWWWWWWWWWWWWWWWWW
-W SSSS   W                         W
-W BBBB   W MMM          5 MMMMMM   W
-W        W MMM   4        M    M   W
-W CTTC   W         W  W   M    M   W
-W        W SS   S  W  W   MMMMMM   W
-W    CTC W        SW  WS           W
-W        W         W  W            W
-WWWWWWWWWWWWWWWWWWWWEEWWWWWWWWWWWWWW
+# Psyche Shipyard Station: the plaza level (Books 1-2), 64 x 44.
+# A glass conservatory in a revived Beaux-Arts style:
+# City Beautiful, grand archways, towering columns, lush greenery, fountains.
+# NW Vega Industries offices (stair to the executive level and the control tower). N the street cafe and the
+# brass lift pavilion down to the High Bays (high_bay), lounges and technical levels. NE technician housing on
+# 3rd street. Centre Fountain Square in its colonnade. W the plaza restaurant and Asul's operations office.
+# E the Plaza Hotel: lobby with chandeliers and the grand stair, its ballroom with vast viewports. S the lift
+# hall: E goes down toward the headgear and the Psyche Township. People wander; digits are where they start.
+# ~ the conservatory dome overhead (solid). W wall/column, V arched window, D door, G fountain (2x2), X palm,
+# T table, C chair, B counter, M machinery, S storage, Z charging kiosk (where you pay the Mars bank), E exit, @ arrival.
+# A the brass lift down to High Bay Three: its doors, under the lift_kiosk prop.
+# NPC Reference: 1 Stella Vega, 2 Robot #27, 3 Asul, 4 Jeremy, 5 Earth Military Representative
+~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+WWWWWWWWWWWWWWWWWWW  WWWWWWWWWW   WWWWWWWWWWWWWWWWWWW  WWWWWWWWW
+WWVVVVVVVVVVVVVVVVW  WWWWWWWWWW   WWWWWWWWWWWWWWWWWWW  WWWWWWWWW
+WW 1 2            W  WWWWWWWWWWAAAWWWWWWWWWWWWWWWWWWW  WWWWWWWWW
+WW MMMM    MMMM   W  WWWWWWWWWW   WWWWWWWWWWWWWWWWWWW  WWWWWWWWW
+WW                W  WWWWWWWWWW   WWWWWWWWWWWWWWWWWWW  WWWWWWWWW
+WW    CCCC        W                                            W
+WW    TTTT        W                                            W
+WW    CCCC        W  WWWWWWWWWW   WWWWWWWW  WWWVVWWWWDDWWWVVWWWW
+WW                W  WWWWWWWWWW   WWWWWWWW  W                 WW
+WWWWWWWWWDDWWWWWWWW  WWWWWWWWWW   WWWWWWWW  WX               XWW
+W                                           W     5           WW
+W                                           W    BBBB         WW
+WWWVVWWVVWWVVWWVVW    CTC   CTC   CTC CTC   W                 WW
+WW            BB W                          W                 WW
+WW  CTC   CTC BB W                          W                 WW
+WW               D          X      X        W                 WW
+WW               D                          W   CTC    CTC    WW
+WW  CTC   CTC    WWWW          GG           D                 WW
+WW               WWWW          GG           D                 WW
+WWWWWWWWWWWWWWWWWWWWW                       W                 WW
+WW               W          X      X        W                 WW
+WW  MM MM   3    D                          W                 WW
+WW               D                          WWWWWWWWDDWWWWWWWWWW
+WW  CTT  S S     W                          W                 WW
+WW               W                          W                 WW
+WWWWWWWWWWWWWWWWWW                          W                 VW
+W                    W   W   W   W   W   W  W   CTC     CTC   VW
+W                        Z                  W                 WW
+WWWWWWWW  WWWWWWWW                          W                 VW
+WWWWWWWW  WWWWWWWW  WWWWWWWWWWWDDWWWWWWWWWWWW                 VW
+WWWWWWWW  WWWWWWWW  WWWWWWW          WWWWWWWW                 WW
+WWWWWWWW  WWWWWWWW  WWWWWWW S      S WWWWWWWW   CTC     CTC   VW
+WWWWWWWW  WWWWWWWW  WWWWWWWX        XWWWWWWWW                 VW
+W                   WWWWWWW  4       WWWWWWWW                 WW
+W                   WWWWWWW          WWWWWWWW       CTC       VW
+WWWWWWWW            WWWWWWW          WWWWWWWW                 VW
+WWWWWWWW            WWWWWWW    @     WWWWWWWW                 WW
+WWWWWWWW            WWWWWWW          WWWWWWWW                 WW
+WWWWWWWW            WWWWWWWWWWWEEWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWW
+WWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWW

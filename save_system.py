@@ -36,6 +36,11 @@ class SaveSystem:
                 "max_health": getattr(self.game.player, 'max_health', 100),
                 "credits": getattr(self.game.player, 'credits', 0),
                 "reputation": dict(self.game.player.reputation),     # Faction points
+                "quests_done": list(getattr(self.game.player, "quests_done", [])),   # Paid once (quest_rewards.py)
+                "level": getattr(self.game.player, "level", 1),
+                "experience": getattr(self.game.player, "experience", 0),
+                "experience_to_level": getattr(self.game.player, "experience_to_level", 100),
+                "skill_points": getattr(self.game.player, "skill_points", 0),
                 # Add other player attributes here
             },
             
@@ -196,6 +201,14 @@ class SaveSystem:
             points = save_data["player"].get("reputation", {})
             for faction in self.game.player.reputation:
                 self.game.player.reputation[faction] = points.get(faction, 0)
+
+            # Quests already paid, and experience. Older saves have neither.
+            player, saved = self.game.player, save_data["player"]
+            player.quests_done = list(saved.get("quests_done", []))
+            player.level = saved.get("level", 1)
+            player.experience = saved.get("experience", 0)
+            player.experience_to_level = saved.get("experience_to_level", 100)
+            player.skill_points = saved.get("skill_points", 0)
         
         # Restore inventory if player has inventory system
         if "inventory" in save_data and hasattr(self.game.player, 'inventory'):

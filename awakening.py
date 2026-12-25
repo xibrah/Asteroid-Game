@@ -34,6 +34,7 @@ CHARGER_SECONDS = 10       # With it, this long aboard the ship gives you 1%.
 CHARGE_PRICE = {
     "psyche_township": 1.0,
     "shipyard_station": 1.5,
+    "high_bay": 1.5,
     "ceres_port": 2.0,
     "rusty_rocket": 0.5,
     "pallas_wardenhouse": 0.25,
@@ -244,13 +245,17 @@ class Awakening:
         tile = self.nearest()
         if not tile:
             return self.game.homestead.use() or self.game.home.use()
+        self.touch(tile)
+        return True
+
+    def touch(self, tile):
+        """Use this charger, vein or part of the wreck. In VR your hand says which one."""
         if tile.tile_type == CHARGER:
             self.charge()
         elif tile.tile_type in VEINS:
             self.dig(tile)
         else:
             self.repair(tile)
-        return True
 
     def price(self):
         return CHARGE_PRICE.get(self.place(), 1.0)

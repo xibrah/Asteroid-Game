@@ -21,7 +21,7 @@ FACINGS = ("down", "left", "right", "up")     # The rows of a character's pictur
 TILE_NAMES = {
     "floor": "floor", "f": "floor_plate", "wall": "wall", "door": "door", "exit": "exit", "a": "entrance",
     "t": "table", "c": "chair", "b": "counter", "y": "bed", "s": "storage", "m": "machinery", "g": "glass",
-    "p": "cell", "v": "window", "helm": "helm", "x": "exhibit", "r": "worker_robot", "z": "charger",
+    "p": "cell", "v": "window", "helm": "helm", "x": "exhibit", "r": "worker_robot",
     "i": "vein_iron", "u": "vein_copper", "n": "vein_titanium", "j": "hull_breach", "q": "power_coupling",
     "k": "claim_rock", "l": "claim_rock", "o": "power_meter",
 }
@@ -118,6 +118,8 @@ def dress(level):
         x, y = tile.rect.x // TILE, tile.rect.y // TILE
         if name == "floor" and y < len(level["layout"]) and level["layout"][y][x:x + 1] != " ":
             name = floor_at(level, x, y)     # Where somebody stands, or you start
+        if kind == "z":
+            name = floor_at(level, x, y)     # props.py stands a kiosk on it
         if name:
             paint(level, tile, name)
 
@@ -258,13 +260,16 @@ class PeopleArtist:
         sheet = getattr(person, "sheet", None)
         if not sheet:
             return person.image
+        singing = getattr(person, "singing", False) and picture("characters", person.id + "_singing")
+        sheet = singing or sheet
         walking = 0 <= now - moved < .12
         if sheet.get_width() == sheet.get_height() and sheet.get_width() < TILE * 4:
             return sheet        # One picture, for everything
         width = sheet.get_width() // 4
         rows = 4 if sheet.get_height() >= width * 4 else 1
         row = FACINGS.index(facing) if rows == 4 else 0
-        column = int(now / STEP_SECONDS) % 4 if walking else int(now / IDLE_SECONDS) % 2 * 2
+        column = int(now / STEP_SECONDS) % 4 if walking else int(now / IDLE_SECONDS) % 4 if singing \
+            else int(now / IDLE_SECONDS) % 2 * 2
         height = sheet.get_height() // rows
         return sheet.subsurface((column * width, row * height, width, height))
 

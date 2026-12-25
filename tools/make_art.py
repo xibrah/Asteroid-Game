@@ -1050,13 +1050,13 @@ def clothes_layer(p, top, style, pants):
             for x0 in (8, 22):
                 rect(img, x0, 17 + u, x0 + 1, 18 + u, (235, 86, 75)); hline(img, x0, x0 + 1, 18 + u, (176, 48, 92))
             if front:
-                rect(img, 13, 14 + u, 18, 15 + u, (235, 86, 75)); px(img, 15, 16 + u, (235, 86, 75)); px(img, 16, 16 + u, (176, 48, 92))
+                rect(img, 13, 14 + u, 18, 15 + u, (235, 86, 75)); px(img, 14, 16 + u, (235, 86, 75)); px(img, 15, 16 + u, (176, 48, 92))
                 vline(img, 15, 17 + u, 23, td)
                 px(img, 19, 18 + u, (255, 228, 120))                               # the star patch
                 rect(img, 11, 20 + u, 13, 21 + u, shade(top, 1.4))                 # a pocket
             else:
                 rect(img, 12, 14 + u, 19, 15 + u, (235, 86, 75))
-                px(img, 15, 18 + u, (255, 228, 120)); px(img, 16, 18 + u, (235, 86, 75))  # drill and star, small
+                px(img, 13, 18 + u, (255, 228, 120)); px(img, 14, 18 + u, (235, 86, 75))  # drill and star (off column 15, which VR drops)
         elif style == "harness":
             if front:
                 vline(img, 12, 14 + u, 23, (230, 190, 60)); vline(img, 19, 14 + u, 23, (230, 190, 60))
@@ -1450,7 +1450,7 @@ def robot_sheet(body, accent, head="box", eye="visor", extras=()):
                         rect(img, x0, 17 + u, x0 + 2, 17 + u, (235, 86, 75)); rect(img, x0, 18 + u, x0 + 2, 18 + u, (39, 39, 54))
                     if f == "up":
                         rect(img, 13, 16 + u, 18, 19 + u, (39, 39, 54)); rect(img, 14, 17 + u, 17, 18 + u, (235, 86, 75))
-                        px(img, 15, 17 + u, (255, 228, 120))         # the drill-and-star banner on the back
+                        px(img, 14, 17 + u, (255, 228, 120))         # the drill-and-star banner on the back (off column 15)
             if e == "lashes":
                 if f == "down":
                     px(img, 12, 5 + u, EYE); px(img, 19, 5 + u, EYE)
@@ -1540,7 +1540,7 @@ CLOTHES = {
     "clothes_pipe_fitter": ((60, 100, 170), "overalls", (60, 100, 170)),
     "clothes_ore_sorter": ((70, 140, 90), "vest", (90, 80, 70)),
     "clothes_cook": ((240, 240, 235), "chef", (60, 60, 70)),
-    "clothes_customs": ((50, 62, 120), "uniform", (40, 40, 56)),   # Earth customs officer, Luna
+    "clothes_customs": ((50, 62, 120), "uniform", (71, 59, 120)),   # trousers light enough for boots to show in VR   # Earth customs officer, Luna
     "clothes_navy": ((194, 194, 209), "navy", (50, 62, 120)),      # Earth Republican Navy (Davis, Butler, ratings)
     "clothes_pallas": ((62, 53, 70), "union", (96, 96, 112)),      # Pallas syndicalists (Volger and his people)
     "clothes_plain": ((96, 96, 112), "suit", (67, 67, 79)),        # plain clothes, a grey suit (Agent Lao)
@@ -1775,7 +1775,8 @@ def personnel_door():
     return img
 
 
-INDOORS = ("township_store", "township_bar", "mining_office", "shipyard_station", "ship_cabin", "ceres_port",
+# The Shipyard's plaza isn't here: tools/make_plaza.py draws its stone.
+INDOORS = ("township_store", "township_bar", "mining_office", "high_bay", "ship_cabin", "ceres_port",
            "rusty_rocket", "pallas_wardenhouse", "the_core_museum", "luna_spaceport")
 
 

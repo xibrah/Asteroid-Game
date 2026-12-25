@@ -1,0 +1,16 @@
+{
+  "props": [
+    {"id": "crash_scar", "x": 4, "y": 15, "flat": true, "footprint": ["......."]},
+    {"id": "hull_scrap_a", "x": 13, "y": 4, "footprint": ["#"]},
+    {"id": "hull_scrap_b", "x": 5, "y": 5, "footprint": ["#"]},
+    {"id": "hull_scrap_a", "x": 11, "y": 6, "footprint": ["#"], "flip": true},
+    {"id": "hull_scrap_b", "x": 15, "y": 6, "footprint": ["#"]},
+    {"id": "hull_scrap_a", "x": 19, "y": 8, "footprint": ["#"]},
+    {"id": "floodlight", "x": 32, "y": 8, "footprint": ["#"]},
+    {"id": "hull_scrap_b", "x": 4, "y": 10, "footprint": ["#"], "flip": true},
+    {"id": "hull_scrap_a", "x": 12, "y": 12, "footprint": ["#"]},
+    {"id": "hull_scrap_b", "x": 5, "y": 15, "footprint": ["#"]},
+    {"id": "claim_stake", "x": 17, "y": 15, "footprint": ["#"]},
+    {"id": "hull_scrap_a", "x": 9, "y": 17, "footprint": ["#"], "flip": true}
+  ]
+}

@@ -27,7 +27,7 @@
     {
       "id": "homestead",
       "title": "A home of your own",
-      "about": "There is raw metal at the south end of Psyche Township. Claim it, carve it out, hang a door and join the power. Same price, same rock as everybody else.",
+      "about": "There is raw metal high on the west wall of Psyche Township. Claim it, carve it out, hang a door and join the power. Same price, same rock as everybody else.",
       "steps": [
         {"id": "gus_offered_claim", "text": "Ask Mayor Gus for a plot"},
         {"id": "earn", "text": "Earn the price of the claim"},

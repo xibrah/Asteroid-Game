@@ -39,7 +39,7 @@ All the others are drawn on top of `floor` (or `floor_plate`, in a metal part of
 | exit | Way out, two side by side |
 | table, chair, counter, bed, storage, machinery | Fittings |
 | glass, cell, window, exhibit, worker_robot, hangar | Fittings in other places |
-| charger | Public charging station |
+| charger | The old flat charging station. The game now draws `props/charging_kiosk` instead, but VR still uses this one |
 | power_meter | The meter on your plot |
 | vein_iron, vein_copper, vein_titanium, vein_empty | Ore, and ore you just dug |
 | helm, helm_fixed | The ship's helm |
@@ -47,7 +47,10 @@ All the others are drawn on top of `floor` (or `floor_plate`, in a metal part of
 | power_coupling, power_fixed | The same, for the power |
 
 Places, for `tiles/<place>/`: crash_site, psyche_township, home, township_store, township_bar, mining_office,
-shipyard_station, ship_cabin, ceres_port, rusty_rocket, pallas_wardenhouse, the_core_museum.
+shipyard_station, high_bay, ship_cabin, ceres_port, rusty_rocket, pallas_wardenhouse, the_core_museum.
+
+The Shipyard's pictures have their own tools: `python tools/make_plaza.py assets/art` and
+`python tools/make_high_bay.py assets/art`.
 
 ## Furniture: assets/art/furniture/<name>.png
 
@@ -90,6 +93,14 @@ The first picture is also the face in conversations, at three times the size.
 | leo | Leo, robot mechanic |
 | ruby | Ruby, a robot who runs the Rusty Rocket |
 | cv | CV, a robot journalist |
+| lark | Lark, the singer at the Rusty Rocket |
+| band_piano, band_bass, band_drums | Lark's band: Keys, Haul and Steady. Each has a _singing sheet for playing |
+| lark_singing | Lark singing. All four pictures play in turn; the first is the same calm pose |
+| rocket_bouncer | The Rusty Rocket's bouncer, whose forearms are guns |
+| rocket_dot, rocket_velvet, rocket_duchess | Ruby's robot companions: small, medium and large |
+| rocket_marisol, rocket_theo | Ruby's human companions |
+| rocket_mop | The Rocket's janitor robot |
+| asul | Asul, who runs the Shipyard Station's operations. She's too perfect, and nothing else gives her away: exact symmetry, and pictures 1 and 3 are the same, so she never breathes |
 | storekeeper | Lars |
 | bartender | Jess |
 | coordinator | Bob |
@@ -120,6 +131,9 @@ bridges. Bigger than one tile, and drawn in with the people, so you walk behind 
 - No picture yet: the game shows a box with the prop's name, so it can be placed first and drawn later.
 - A prop can have **only** `<id>_over.png`, with no `<id>.png`, such as string lights over a street. Then nothing
   is drawn under the people: no shadow and no box. Give it a footprint of `.` so it blocks nothing.
+
+**Chargers.** `props/charging_kiosk.png` (32 x 60) stands wherever a map has a `Z`, and blocks that tile. No props file
+has to list it.
 
 **Where they go: assets/maps/<place>_props.json**, next to the map:
 

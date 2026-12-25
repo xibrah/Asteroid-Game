@@ -4,7 +4,7 @@ from collections import deque
 from driver import *
 import test_chapter_four as chapter_four
 
-REDRAWN = ("psyche_township", "rusty_rocket", "shipyard_station")
+REDRAWN = ("psyche_township", "rusty_rocket", "shipyard_station", "high_bay")
 
 
 def tiles(kind):
@@ -43,8 +43,10 @@ def test_everything_can_be_reached():
         check(f"{place} loads", g.current_level["name"] == place)
         open_tiles = reachable()
         check(f"{place} has a way out and a charger", tiles("exit") and tiles("z"))
-        for spot in tiles("exit") + tiles("z"):
-            check(f"{place}: exit or charger at {spot}", spot in open_tiles)
+        for spot in tiles("exit"):
+            check(f"{place}: exit at {spot}", spot in open_tiles)
+        for spot in tiles("z"):
+            check(f"{place}: charger at {spot}", beside(spot) & open_tiles)
         for person in g.npcs:
             spot = (person.rect.centerx // TILE, person.rect.centery // TILE)
             check(f"{place}: {person.name} at {spot}", spot in open_tiles)
@@ -63,8 +65,8 @@ def test_neighbours_have_room():
 
 def test_leaving_a_building():
     chapter_four.settled()
-    for building in g.buildings.buildings:
-        quiet(g.load_location, "psyche_township")
+    for building, place in g.buildings.buildings.items():
+        quiet(g.load_location, place["inside"])
         open_tiles = reachable()
         g.player.rect.topleft = (0, 0)
         g.buildings.stand_outside(building)
