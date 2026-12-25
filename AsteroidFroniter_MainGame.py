@@ -23,6 +23,7 @@ from residents import Residents
 import factions
 from factions import FactionPoints
 from shops import Shops
+from company import Company
 from gifts import Gifts
 from jobs import Jobs
 from buildings import Buildings
@@ -109,6 +110,7 @@ class AsteroidFrontier:
         self.factions = FactionPoints(self)
         self.shops = Shops(self)
         self.gifts = Gifts(self)
+        self.company = Company(self)
         self.jobs = Jobs(self)
         self.buildings = Buildings(self)
         self.closed_ways = ClosedWays(self)
@@ -171,6 +173,11 @@ class AsteroidFrontier:
             print(f"Error loading NPCs: {e}")
             return []
 
+    def is_away(self, npc_data):
+        """People can leave for a while. "away" in npcs.json is two story flags: gone after the first, back after the second."""
+        gone, back = npc_data.get("away", (None, None))
+        return self.scenes.happened(gone) and not self.scenes.happened(back)
+
     def load_npcs_from_json(self, location_id):
         """Load NPCs for a location from the npcs.json file"""
         try:
@@ -183,7 +190,7 @@ class AsteroidFrontier:
             # Find NPCs for this location
             for npc_data in npcs_data:
                 position = npc_data.get("position", {})
-                if position.get("location") == location_id:
+                if position.get("location") == location_id and not self.is_away(npc_data):
                     # Get NPC position: the number on the map if they have one, so the map can move them
                     x = position.get("x", 0)
                     y = position.get("y", 0)

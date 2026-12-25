@@ -21,7 +21,7 @@
 WWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWW
 WWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWW
 WWWWW  SSSSSSSM  WWWWWWW   WWWWWWWWW
-WWWWW     1    3 WWWWWWW   WWWWWWWWW
+WWWWW     1   3  WWWWWWW   WWWWWWWWW
 WWWWW MBBBBBBBBM WWWWWWW    WWWWWWWW
 WWWWW           X   P   X    WWWWWWW
 WWWWWW                       WWWWWWW
@@ -50,6 +50,6 @@ WWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWW
 # NPC Reference:
 # 1 = Ruby (The proprietor)
 # 2 = CV (The journalist)
-# 3 = Zack (The barback - if quest is complete)
+# 3 = Zach (The barback, when he isn't missing)
 # 4 = Lark (The lounge singer, on the stage)
 # 5 = Bouncer

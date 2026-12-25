@@ -1,0 +1,46 @@
+{
+  "how_this_works": "PLACEHOLDERS, for the author to rewrite. Asking one of Ruby's companions to keep you company. Words in {braces} are filled in. 'night' is a list of story pages, and \\n starts a new line. The page about the battery and the save comes after them, from chapter_four.json.",
+  "ask": "Would you keep me company tonight?",
+  "agree": "It's a date.",
+  "not_now": "Another time.",
+  "goodbye": "See you around.",
+  "taken": "You have plans with {name} tonight. I don't poach.",
+  "about_tonight": "About tonight...",
+  "second_thoughts": "Second thoughts? No harm in it.",
+  "cancel": "I've changed my mind.",
+  "keep": "No. See you later.",
+  "cancelled": "Then it's forgotten. Stay for the song.",
+  "room_note": "A full battery, a saved game, and {name} for company",
+  "people": {
+    "rocket_dot": {
+      "name": "Dot",
+      "yes": "Good taste. You take a room from Ruby, I knock. Either of us says stop, it stops. {price} credits, on the room.",
+      "agreed": "Go see Ruby. I'll finish my round.",
+      "no": "Not tonight. Service day. Ask me tomorrow.",
+      "night": [
+        "Three knocks, evenly spaced. Dot turns the lamp down.\nThe old ship hums.",
+        "Morning. There is a bead on the pillow."
+      ]
+    },
+    "rocket_velvet": {
+      "name": "Velvet",
+      "yes": "You asked me, not Ruby. I like that. Take a room, darling, I'll find the door. {price} credits, on the room.",
+      "agreed": "Until later.",
+      "no": "Not tonight, darling. Tonight is mine.",
+      "night": [
+        "Velvet hangs your day on the hook by the door. The mask stays on.\nThe lamp doesn't.",
+        "Morning. The other side of the bed is already made."
+      ]
+    },
+    "rocket_duchess": {
+      "name": "Duchess",
+      "yes": "I'd like that, love. {price} credits, on the room. Ask Ruby for a wide door.",
+      "agreed": "I'll wear the good boa.",
+      "no": "Not tonight, love. Even a crane gets a night off.",
+      "night": [
+        "Duchess turns sideways to fit through the door. She holds your hand, as advertised.\nDown the hall, Lark starts the slow one.",
+        "Morning. There is a pink feather on the pillow."
+      ]
+    }
+  }
+}

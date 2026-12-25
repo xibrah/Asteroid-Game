@@ -1021,16 +1021,16 @@
         "x": 928,
         "y": 384
       },
-      "description": "A companion at the Rocket, in her forties, and there by choice.",
+      "description": "A guest at the Rocket: a freight pilot in her forties.",
       "dialogue": {
         "default": [
           "Quiet night. I don't mind those."
         ],
         "first_meeting": [
-          "Marisol. Buy me an ale and I'll tell you which miners cheat at cards."
+          "Marisol. I fly freight out to Vesta and back. This is the 'and back'."
         ],
         "about_the_Rocket": [
-          "I've worked worse rooms for worse people. Here, no means no, and Ruby means it."
+          "Most bars want your credits. Ruby wants to know if you've eaten."
         ]
       },
       "human": true,
@@ -1048,16 +1048,16 @@
         "x": 384,
         "y": 384
       },
-      "description": "A companion at the Rocket, in his thirties, and there by choice.",
+      "description": "A guest at the Rocket: a cargo clerk in his thirties.",
       "dialogue": {
         "default": [
           "Evening. You look like you've had a long shift."
         ],
         "first_meeting": [
-          "I'm Theo. First time? You can just sit. Plenty do."
+          "Theo. I count crates all day, so in here I count nothing."
         ],
-        "about_the_work": [
-          "I listen for a living, mostly. The rest is nobody's business but theirs."
+        "about_Lark": [
+          "I've heard this song forty times. I'd still miss the last shuttle for it."
         ]
       },
       "human": true,
@@ -1087,6 +1087,41 @@
           "Unit does not clean in there. Unit has asked."
         ]
       },
+      "quests": [],
+      "shop_inventory": []
+    },
+    {
+      "id": "rocket_zach",
+      "color": [120, 140, 90],
+      "name": "Zach",
+      "faction": "independent",
+      "position": {
+        "location": "rusty_rocket",
+        "x": 448,
+        "y": 96,
+        "map_number": 3
+      },
+      "description": "Ruby's barback, a young man who left Mars. Here until you have a home, then missing until he's found.",
+      "dialogue": {
+        "default": [
+          "Clean glass? I've got plenty. Clean-ish."
+        ],
+        "first_meeting": [
+          "Zach. I do glasses, crates and spills. Ruby does everything else."
+        ],
+        "about_Mars": [
+          "I left. That's all of that story I tell on shift."
+        ],
+        "about_the_crew": [
+          "I never had a family that came with its own bouncer."
+        ]
+      },
+      "human": true,
+      "likes": ["township_ration_pack"],
+      "away": [
+        "has_home",
+        "found_zack"
+      ],
       "quests": [],
       "shop_inventory": []
     }

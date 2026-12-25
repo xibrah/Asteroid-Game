@@ -198,7 +198,7 @@ def test_ruby():
     settled()
     go_to("rusty_rocket")
     check("Ruby talks", talk("Ruby"))
-    check("about Zack", "Zack" in g.dialogue_manager.active_dialogue.text)
+    check("about Zach", "Zach" in g.dialogue_manager.active_dialogue.text)
     answer_all(first)
     check("the side quest is in the log", "find_zack" in [quest["id"] for quest in g.quest_log.visible()]
           and g.quest_log.current() is None and "heard_about_zack" not in opens())

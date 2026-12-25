@@ -47,11 +47,11 @@
       "done": "heard_about_zack",
       "nodes": {
         "start": {
-          "text": "Look at you, walking in like somebody with an address. Sit anywhere. I'd send Zack over to say hello, but Zack isn't here.",
-          "answers": [["Who's Zack?", "who"], ["Where is he?", "where"]]
+          "text": "Look at you, walking in like somebody with an address. Sit anywhere. I'd send Zach over to say hello, but Zach isn't here.",
+          "answers": [["Your barback?", "who"], ["Where is he?", "where"]]
         },
         "who": {
-          "text": "My barback. Young, quick, from Mars. Never said why he left, and I never asked. People tell me things when they're ready.",
+          "text": "That's him. Young, quick, from Mars. Trouble followed him here once, and I sent it home. If it's back, I want to know.",
           "answers": [["Where is he now?", "where"]]
         },
         "where": {

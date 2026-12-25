@@ -241,6 +241,7 @@ class DialogueManager:
     
             if self.story:
                 self.story.game.gifts.add_to(npc, self.dialogue_tree)
+                self.story.game.company.add_to(npc, self.dialogue_tree)
 
             # Start the dialogue
             self.active_dialogue = self.dialogue_tree.get_node("start")

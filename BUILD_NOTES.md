@@ -17,14 +17,19 @@ Your saves are safe: the tests save to a temporary folder, and check at the end 
 ## 2026-12-25: Ruby's staff at the Rusty Rocket
 
 Seven people work the Rocket now, each with a hello, an everyday line and one thing to ask about.
-- Companions: Dot (small), Velvet (medium) and Duchess (large) are robots; Marisol and Theo are human, and take gifts.
+- Companions: Dot (small), Velvet (medium) and Duchess (large), all robots. Marisol and Theo are guests. Humans take gifts.
 - The Bouncer stands inside the airlock. The books say he shows off his guns, so his forearms are guns.
   He's the map's 5, where the R was. The others stand by x and y in `npcs.json`, like the band.
 - Mop, the janitor robot, is in the hall outside the guest rooms.
 - Everybody new is there by choice; only Lark has a debt. Names, looks and words are placeholders (Lore okayed the words).
 - "size" on Dot and Duchess is for VR. This game ignores it, and their pictures are drawn at their real size.
   VR uses `rocket_dot_vr.png` and `rocket_duchess_vr.png` instead, and scales them.
-- Zack is still missing, and the map's 3 is still his.
+- Zach the barback stands behind the bar, on the map's 3. He's gone once you have a home, which is when Ruby says he missed
+  his shift, and back when `found_zack` happens (nothing sets that yet). "away" in `npcs.json` does this for anybody.
+- Company for the night: ask Dot, Velvet or Duchess, and if she says yes, Ruby's room includes her (50 credits more) and the
+  night has its own pages. One of the three has a night off each day, in turn, and says no. `company.py` has the rules and
+  `assets/dialogues/company.json` the words. Without company, or at Jess's, a room is as before.
+- It's spelled "Zach" wherever players see it. Ids like `find_zack` keep the old spelling, because saves use them.
 - Tests: `tests/test_rocket_staff.py`.
 
 ## 2026-12-25: The Shipyard's new plaza, and High Bay Three

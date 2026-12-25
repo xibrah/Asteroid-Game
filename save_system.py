@@ -91,6 +91,7 @@ class SaveSystem:
             # The neighbours, who likes you, the job you're on, and which faction points were earned today
             "residents": self.game.residents.save(),
             "gifts": self.game.gifts.save(),
+            "company": self.game.company.save(),
             "home": self.game.home.save(),
             "jobs": self.game.jobs.save(),
             "factions": self.game.factions.save(),
@@ -176,6 +177,7 @@ class SaveSystem:
         self.game.homestead.load(save_data.get("homestead"))
         self.game.residents.load(save_data.get("residents"))
         self.game.gifts.load(save_data.get("gifts"))
+        self.game.company.load(save_data.get("company"))
         self.game.home.load(save_data.get("home"))
         self.game.jobs.load(save_data.get("jobs"))
         self.game.factions.load(save_data.get("factions"))
