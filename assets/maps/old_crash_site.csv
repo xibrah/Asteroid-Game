@@ -1,0 +1,35 @@
+# Old Crash Site (a place to mine, once your ship flies)
+# The same ground as crash_site.csv, which is only for chapter one. The ship is gone.
+# Legend:
+# W = Rock. A W on its own is a scrap of hull (old_crash_site_props.json puts the picture on it)
+# I = Iron vein   U = Copper vein   N = Titanium vein
+# S = Crates left behind     Z = Charging station
+# E = Exit (to Psyche Township)
+# @ = Player starting position
+
+WWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWW
+WWWW        WWW           WWWWW    WWW
+WW            W                     WW
+W                  II          N     W
+W       I    W     I    I            W
+W    W                          UU   W
+W          W   W                 U   W
+W                                    W
+W                I W            W Z  W
+W           N            WW          W
+W   W        N          WWWW         W
+W              I         WW         EW
+W   U       W                     @ EW
+W                     UU            EW
+W              I       U             W
+W    W        II W                   W
+W     SS                             W
+W        W                     U     W
+W  S                  WWW            W
+W             I     WWWWWW     NN    W
+W                     WWW      NN    W
+W   II           U      N            W
+W    II      UU                 WW   W
+WW            U               WWWWWWWW
+WWWW        WWWW         WWWWWWWWWWWWW
+WWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWW

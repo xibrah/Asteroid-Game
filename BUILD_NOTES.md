@@ -23,6 +23,15 @@ Public chargers stand up now, instead of lying on the floor. You walk up to one 
 - The charging dock at home is furniture, and is unchanged. `tiles/charger.png` stays because VR uses it.
 - Tests: `tests/test_kiosks.py`.
 
+## 2026-12-24: The old crash site is a mining area
+
+Once the ship flies, the township's way out also offers the **Old Crash Site**: the same ground as chapter one, without
+the ship. It has more ore veins (iron, copper, titanium), a public charger, and scraps of hull around the scar she left.
+- `assets/maps/old_crash_site.csv` and `old_crash_site_props.json`: a new place. Chapter one's `crash_site` is unchanged.
+- Rule for this map, for VR: everything solid is a `W`. A `W` on its own has a picture on it (hull scrap, floodlight, stake).
+- `get_available_destinations` offers `crash_site` before the repair, and `old_crash_site` after it.
+- Digging, resting veins and charging are the same code as chapter one (`awakening.py`).
+- Tests: `tests/test_old_crash_site.py`.
 
 ## 2026-12-21: The Sun
 

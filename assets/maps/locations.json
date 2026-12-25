@@ -12,6 +12,17 @@
       }
     },
     {
+      "id": "old_crash_site",
+      "name": "Old Crash Site",
+      "type": "mining_area",
+      "faction": "neutral",
+      "map_file": "old_crash_site.csv",
+      "description": "The open ground on Psyche's surface where your ship came down. The ship is gone. The ore isn't.",
+      "connected_locations": {
+        "psyche_township": 1
+      }
+    },
+    {
       "id": "psyche_township",
       "name": "Psyche Township",
       "type": "settlement",

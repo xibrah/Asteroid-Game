@@ -1243,6 +1243,16 @@ class AsteroidFrontier:
         
 
 
+    def nearest_merchant(self):
+        """The nearest shopkeeper you can trade with from where you stand (T), or None.
+        TALK_RANGE reaches across a counter, from the tile in front of it."""
+        if not hasattr(self, 'npcs'):
+            return None
+        feet = self.player.rect.midbottom
+        near = [(math.dist(feet, npc.rect.midbottom), npc) for npc in self.npcs if getattr(npc, "shop_tabs", None)]
+        near = [(distance, npc) for distance, npc in near if distance < TALK_RANGE]
+        return min(near, key=lambda pair: pair[0])[1] if near else None
+
     def check_merchant_interaction(self):
         """Check if player is interacting with a merchant NPC"""
         # Make sure we're in the right game state and have NPCs

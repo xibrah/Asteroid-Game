@@ -23,6 +23,7 @@ TRAVELS_WITH = {"luna": "earth", "rusty_rocket": "ceres"}
 # Places you walk around in, and which dot on the map they belong to.
 PART_OF = {
     "crash_site": "psyche",
+    "old_crash_site": "psyche",
     "psyche_township": "psyche",
     "shipyard_station": "psyche",
     "ceres_port": "ceres",
