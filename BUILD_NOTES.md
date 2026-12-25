@@ -102,7 +102,7 @@ the ship. It has more ore veins (iron, copper, titanium), a public charger, and 
 
 ## 2026-12-21: Space overhaul: ships from tiles, planets, traffic
 
-- Ships are still Max's letter grids in assets/ships/<ship>.csv. A "# Style: earth" line picks whose pictures they use (player if none).
+- Ships are still the author's letter grids in assets/ships/<ship>.csv. A "# Style: earth" line picks whose pictures they use (player if none).
 - ship_art.py builds a ship from assets/art/ships/<style>/ (hull.png picked by neighbours, up 1 right 2 down 4 left 8; C P G O X part pictures on top; T S W picked the same way), as tools/make_ships.py describes. It's pixel for pixel what the art tool makes.
 - Depth: shade_ship() lights the hull as if rounded, sun up and to the left (needs numpy; without it ships are flat). thickness() adds a darker side after turning, so the sun stays put. Every ship is built once and turned 72 ways (5 degrees each); nothing is turned while flying. All 5 ships take under a second, once.
 - A missing picture means the old plain-colour ship.
@@ -122,7 +122,7 @@ the ship. It has more ore veins (iron, copper, titanium), a public charger, and 
 
 ## 2026-12-21: People at Ceres Port and on Pallas
 
-All placeholder: names from the books, and one line each for Max to rewrite. None of them knows you yet. They're in assets/dialogues/npcs.json, standing on the numbers on each map (the notes at the bottom of each map say who's who).
+All placeholder: names from the books, and one line each for the author to rewrite. None of them knows you yet. They're in assets/dialogues/npcs.json, standing on the numbers on each map (the notes at the bottom of each map say who's who).
 
 | Where | Who (map number) |
 |---|---|
@@ -149,7 +149,7 @@ All placeholder: names from the books, and one line each for Max to rewrite. Non
 - Walk through the airlock to the suit lockers and the lounge, then customs and the concourse. The back room (P) is locked: nobody can get in.
 - The way into Shackleton dome city (E) isn't open yet: it's a wall, and standing at it says "Shackleton dome city isn't open yet." That's "closed_exits" in locations.json (closed_ways.py): take the E out when the city is built.
 - Press E on the pad to go back to your ship ("ship_pad" in locations.json).
-- Two placeholder people, for Max to name and write: the duty-free clerk (1) and the customs officer (2), in npcs.json. They're drawn from the neighbours' pictures ("layers"), and know only what someone working at Luna would.
+- Two placeholder people, for the author to name and write: the duty-free clerk (1) and the customs officer (2), in npcs.json. They're drawn from the neighbours' pictures ("layers"), and know only what someone working at Luna would.
 - tests/test_luna.py: landing, what you can walk to, the closed way, and back to the ship.
 
 ## 2026-12-20: Shopkeepers are neighbours, and work shifts
@@ -163,7 +163,7 @@ assets/dialogues/shifts.json says who works each counter, and when (24-hour cloc
 | Township Bar and Rooms | Jess 10-18, a night bartender 18-02, closed 02-10 |
 | Mining office | Bob 06-14, closed the rest of the day |
 
-The evening clerk and the night bartender get names from the neighbours' list, the same ones for the same save. Max named the others: Lars keeps the store, Jess the bar, and Bob the mining office. Change a name in shifts.json and saves follow.
+The evening clerk and the night bartender get names from the neighbours' list, the same ones for the same save. The author named the others: Lars keeps the store, Jess the bar, and Bob the mining office. Change a name in shifts.json and saves follow.
 
 ### How it works
 - Workers are neighbours: they have a name, a nature, a favourite gift, greetings that warm up, and friendship. They're in the neighbours quest step too.
@@ -229,7 +229,7 @@ Only the rows of tiles on screen are drawn. That halves the time to draw a big m
 
 ## 2026-12-20: Chapter four, settling in
 
-All the words and names are placeholders for Max to rewrite. Names in [square brackets] need a real one.
+All the words and names are placeholders for the author to rewrite. Names in [square brackets] need a real one.
 
 ### What you do
 - It starts when your home gets power. Saves with a finished home start it when they load.
@@ -289,7 +289,7 @@ You walk into these from the street with E. They say "not open yet" until chapte
   Both numbers are to be adjusted after playing.
 - Nothing reacts to being known yet, and nothing in the game gives points yet.
 
-### Max's design, for when being known matters
+### The author's design, for when being known matters
 - Earth: being known there exposes you to the insurance man. He is an Earth agent, sent from Luna.
 - Pallas: they won't tell an insurance man anything. Being known there hides you.
 - Mars: more interested in your credit. They care about debt.
@@ -307,7 +307,7 @@ You walk into these from the street with E. They say "not open yet" until chapte
 
 ### Where things are
 - `homestead.py`: claiming, carving, the door and the power. Prices are at the top.
-- `assets/dialogues/chapter_three.json`: every word. **Placeholders, for Max to rewrite.**
+- `assets/dialogues/chapter_three.json`: every word. **Placeholders, for the author to rewrite.**
 - `assets/maps/psyche_township.csv`: the plot is `K` (rock), `L` (doorway) and `O` (meter). Draw it bigger and it still works.
 - `chapter_two.py` is now `story_scenes.py`, and runs the conversations for every chapter. Add new chapter files to `CHAPTERS` at the top.
 - New facts remembered: `gus_offered_claim`, `signed_new_droid` or `signed_blank`, and `has_home`.
@@ -315,10 +315,10 @@ You walk into these from the street with E. They say "not open yet" until chapte
 ### Also changed
 - The ship's laser hits the first asteroid it touches. Before, it only hit at its far end.
 
-### Quest log (after Max's review)
+### Quest log (after the author's review)
 - One list: each chapter is a quest, with its steps ticked off underneath. Finished quests stay, ticked. Up / Down chooses one, and the pane on the right explains it.
 - `quest_log.py` works out every tick from the game itself. Nothing new is saved, so older saves work.
-- `assets/quests/story_quests.json`: titles, explanations and step names. **Placeholders, for Max to rewrite.** A new step needs a story fact as its `id`, or a line in `step_done`.
+- `assets/quests/story_quests.json`: titles, explanations and step names. **Placeholders, for the author to rewrite.** A new step needs a story fact as its `id`, or a line in `step_done`.
 - The banner is now just the current step. It fades 10 seconds after the step arrives (walking, standing or flying; menus and talking don't count), and comes back for the next one.
 - Low battery (15% or less) always shows its own banner, in every chapter, until you charge. The longer hint is in the quest log, under "Next".
 - People no longer hand out "Help with an important task", which could never be finished. `quests.json` is untouched, for when those quests are real.
@@ -345,7 +345,7 @@ You walk into these from the street with E. They say "not open yet" until chapte
 3. Fix the ship, fly to the Rusty Rocket and talk to CV, then Ruby. She asks what you want.
 
 ### Where things are
-- `assets/dialogues/chapter_two.json`: every word, and the order of the scenes. **Placeholders, for Max to rewrite.**
+- `assets/dialogues/chapter_two.json`: every word, and the order of the scenes. **Placeholders, for the author to rewrite.**
 - `story_scenes.py`: decides whose turn it is to talk.
 - Facts the game remembers (saved): `leo_looked`, `stella_sent_you`, `cv_took_the_case`, `ruby_asked`,
   one of `want_past` / `want_lights` / `want_home` / `want_unsure`, and `miner_saw_wreck`.
@@ -376,7 +376,7 @@ If the battery runs out, somebody carries you to power and leaves a bill. Credit
 
 ### Where things are
 - `awakening.py`: battery, charging, digging, repairs. Numbers to tune are at the top.
-- `assets/dialogues/awakening.json`: every word of the story. **Placeholders, for Max to rewrite.**
+- `assets/dialogues/awakening.json`: every word of the story. **Placeholders, for the author to rewrite.**
 - `assets/maps/crash_site.csv`: the opening map. Edit it like the others.
 - New map letters: `Z` charger (a kiosk), `I` iron, `U` copper, `N` titanium, `J` hull breach, `Q` power coupling.
 - `props.py`: big pictures on a map, from `assets/maps/<place>_props.json`. Only their footprint changes where you walk. Also the ceiling's edge drawn over you, and a backdrop behind void tiles (`~`). ART_GUIDE.md has the rules.
