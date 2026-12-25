@@ -134,6 +134,7 @@ class Ship:
 
         self.base_cargo_capacity = self.cargo_capacity     # Before any upgrades
         self.max_hull = self.hull_strength                  # Patched back to this after a tow
+        self.max_shield_strength = self.shield_strength     # Full shield. A shield upgrade sets it again
         
         print(f"Ship properties calculated:")
         print(f"  Thrust: {self.thrust_power:.2f}")

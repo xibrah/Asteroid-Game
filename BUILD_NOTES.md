@@ -14,6 +14,18 @@ Your saves are safe: the tests save to a temporary folder, and check at the end 
 - `tests/test_*.py`: one file for each part of the game.
 - `tests/fixtures/`: copies of two old saves, to check that old saves still load.
 
+## 2026-12-25: What space looks like, for VR
+
+`game.space_travel.space_view_state()` (`space_view.py`) returns your ship, the faction ships, rocks, loose ore, shots,
+floating words and the Sun within 1500 steps, as plain dicts and lists ready for JSON. It reads and changes nothing,
+and draws nothing.
+- Every asteroid and piece of loose ore has an `id` now, counted up as they're made (`asteroid.py`), so VR can follow
+  one from frame to frame. A rock also keeps its colour. Neither draws a random number.
+- `ship.max_shield_strength` is the full shield from the start, not only after a shield upgrade.
+- Space can't be replayed from a seed alone: the first rocks and each faction ship's first cooldown are rolled when
+  the game starts. The test re-rolls them after seeding.
+- Tests: `tests/test_space_view.py`, including the same seeded flight with and without it, which must end the same.
+
 ## 2026-12-25: Home furniture as fixed props
 
 A map's `_props.json` can stand a piece of home furniture, so a chair looks the same at home, in a bar and in VR:
