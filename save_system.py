@@ -96,6 +96,9 @@ class SaveSystem:
             "jobs": self.game.jobs.save(),
             "factions": self.game.factions.save(),
 
+            # The floor you're on, and the false walls you've found
+            "floors": self.game.floors.save(),
+
             # What has happened in the story, such as who you've met
             "story_flags": self.game.dialogue_manager.game_flags,
 
@@ -181,6 +184,7 @@ class SaveSystem:
         self.game.home.load(save_data.get("home"))
         self.game.jobs.load(save_data.get("jobs"))
         self.game.factions.load(save_data.get("factions"))
+        self.game.floors.load_found(save_data.get("floors"))
         self.game.dialogue_manager.game_flags = dict(save_data.get("story_flags", {}))
 
         # Restore player data
@@ -266,6 +270,7 @@ class SaveSystem:
             
                 # Load the location
                 self.game.load_location(location_id)
+                self.game.floors.put_back(save_data.get("floors"), save_data.get("player", {}).get("position"))
         
         # Restore ship data if space travel exists
         if "ship" in save_data and hasattr(self.game, 'space_travel') and hasattr(self.game.space_travel, 'ship'):

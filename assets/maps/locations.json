@@ -218,6 +218,11 @@
       "faction": "independent",
       "controlling_character": "ruby",
       "map_file": "rusty_rocket.csv",
+      "solid": "PVX",
+      "floors": [
+        {"map_file": "rusty_rocket.csv", "height": 0, "called": "Lower deck"},
+        {"map_file": "rusty_rocket_balcony.csv", "height": 4, "called": "Balcony deck"}
+      ],
       "background_image": "rusty_rocket_bg.png",
       "music": "rusty_rocket_theme.mp3",
       "description": "The friendliest little bordello on Ceres, run by Ruby, an unsupervised perpetual AI. The establishment was converted from an actual rocket ship to serve as a neutral ground for visitors to Ceres.",

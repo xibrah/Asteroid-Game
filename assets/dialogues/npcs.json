@@ -1124,8 +1124,9 @@
       "faction": "independent",
       "position": {
         "location": "rusty_rocket",
-        "x": 640,
-        "y": 704
+        "x": 576,
+        "y": 448,
+        "floor": 1
       },
       "description": "The Rocket's janitor and maintenance robot.",
       "dialogue": {

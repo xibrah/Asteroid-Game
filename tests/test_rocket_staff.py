@@ -5,13 +5,22 @@ from test_chapter_four import enter, settled, shop
 import art
 
 STAFF = {"Bouncer": (12, 20), "Dot": (13, 6), "Velvet": (13, 9), "Duchess": (17, 14),
-         "Marisol": (29, 12), "Theo": (12, 12), "Mop": (20, 22), "Zach": (14, 3)}
+         "Marisol": (29, 12), "Theo": (12, 12), "Mop": (18, 14), "Zach": (14, 3)}
 HUMANS = {"Marisol", "Theo", "Zach"}
 ALE = "drink_martian_ale"
 
 
 def spot(person):
     return person.rect.x // TILE, person.rect.y // TILE
+
+
+def go_near(name):
+    """At the Rocket, on the deck where they are."""
+    go_to("rusty_rocket")
+    floor = next(person.floor for person in g.floors.everybody() if person.name == name)
+    if floor:
+        quiet(g.floors.go_to, floor)
+        g.player.rect.topleft = (10 * TILE, 14 * TILE)     # Along the balcony: walk_to would cut across the opening
 
 
 def goodbye():
@@ -22,8 +31,10 @@ def goodbye():
 def test_everybody_is_in():
     working_ship("rusty_rocket")
     for name, place in STAFF.items():
+        go_near(name)
         check(f"{name} is in their place", spot(npc(name)) == place, spot(npc(name)))
         check(f"{name} has a picture", art.picture("characters", npc(name).id), npc(name).id)
+    go_to("rusty_rocket")
     check("one bouncer, not two", not marker("R") and marker("5") == [STAFF["Bouncer"]])
     spots = [spot(person) for person in g.npcs]
     check("nobody stands in anybody else", len(set(spots)) == len(spots), spots)
@@ -32,7 +43,7 @@ def test_everybody_is_in():
 def test_they_talk():
     working_ship("rusty_rocket")
     for name in STAFF:
-        go_to("rusty_rocket")
+        go_near(name)
         check(f"you can walk up to {name}", talk(name))
         talks = g.dialogue_manager
         check(f"it's {name} who answers", talks.current_npc.name == name, talks.current_npc.name)
@@ -71,15 +82,8 @@ def test_across_the_bar():
     check("Dot is too far to talk to with only floor between", not talks.is_dialogue_active())
 
 
-def test_real_furniture():
-    """The rooms have beds you can see, not letters on the map, and the store sells the Rocket's fancy pieces too."""
+def test_the_store_has_its_furniture():
     working_ship("rusty_rocket")
-    beds = [prop for prop, *_ in g.props.placed if prop["id"] in ("furniture:bed", "furniture:velvet_bed")]
-    check("a bed in each room to let, and two in Lark and Zach's", sorted(bed["x"] for bed in beds) == [6, 9, 16, 20, 24, 26], beds)
-    check("no bed letters on the map", not marker("Y"))
-    for prop, *_ in g.props.placed:
-        if "piece" in prop:
-            check(f"{prop['id']} has a picture", art.picture("furniture", prop["piece"]["id"]))
     price = {row["id"]: row["price"] for row in g.home.catalogue()}
     check("fancy costs more than plain", price["velvet_bed"] > price["bed"] and price["fringe_lamp"] > price["lamp"], price)
     check("the coat rack is for sale", "coat_rack" in price)
@@ -89,7 +93,7 @@ def test_only_humans_drink():
     working_ship("rusty_rocket")
     g.player.inventory.add_item(g.shops.make_item(ALE))
     for name in STAFF:
-        go_to("rusty_rocket")
+        go_near(name)
         talk(name)
         offers = [text for text, _ in g.dialogue_manager.active_dialogue.responses]
         check(f"{name}: gifts are for humans", (g.gifts.words["offer"] in offers) == (name in HUMANS), offers)

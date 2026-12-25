@@ -31,6 +31,7 @@ from closed_ways import ClosedWays
 from home import Home
 from props import Props
 from music import Music
+from stacked_places import StackedPlaces
 import art
 
 # Initialize Pygame
@@ -118,6 +119,7 @@ class AsteroidFrontier:
         self.home = Home(self)
         self.props = Props(self)
         self.music = Music(self)
+        self.floors = StackedPlaces(self)
         self.people_artist = art.PeopleArtist()
         art.dress_player(self.player)
         self.player.credits = 0
@@ -198,6 +200,12 @@ class AsteroidFrontier:
                     spots = self.current_level.get("npc_positions", {}) if self.current_level else {}
                     if position.get("map_number") in spots:
                         x, y = spots[position["map_number"]]
+                    floor = 0
+                    if self.floors.here():
+                        spot = self.floors.spot(position)
+                        if not spot:
+                            continue     # Behind a wall you haven't found
+                        x, y, floor = spot
                 
                     # Get dialogue
                     dialogue_data = npc_data.get("dialogue", {})
@@ -217,6 +225,7 @@ class AsteroidFrontier:
 
                     # Shops: the pages, and what's on the goods page. Not has_shop: that adds a menu to talking
                     npc.id = npc_data["id"]
+                    npc.floor = floor
                     npc.shop_tabs = npc_data.get("shop_tabs", [])
                     npc.shop_name = npc_data.get("shop_name", "")
                     npc.shop_inventory = npc_data.get("shop_inventory", [])
@@ -485,9 +494,12 @@ class AsteroidFrontier:
                 if location_data and 'map_file' in location_data:
                     map_file = location_data['map_file']
             
-                # Load map using Level class
-                level = Level(location_id, map_file, SCREEN_WIDTH, SCREEN_HEIGHT, TILE_SIZE)
-                self.current_level = level.get_data()
+                if location_data and "floors" in location_data:
+                    self.current_level = self.floors.load(location_data)
+                else:
+                    # Load map using Level class
+                    level = Level(location_id, map_file, SCREEN_WIDTH, SCREEN_HEIGHT, TILE_SIZE)
+                    self.current_level = level.get_data()
         
             # Place player at starting position
             if hasattr(self, 'player') and "player_start" in self.current_level:
@@ -502,14 +514,7 @@ class AsteroidFrontier:
                     self.player.rect.y = self.current_level["height"] // 2
                     print(f"Using fallback player position: ({self.player.rect.x}, {self.player.rect.y})")
 
-            # Load NPCs from JSON
-            self.npcs = self.load_npcs_from_json(location_id)
-        
-            # Update camera with map size
-            self.camera.set_map_size(self.current_level["width"], self.current_level["height"])
-            art.dress(self.current_level)
-            self.props.arrive()     # Before the neighbours: props change where they can walk
-            self.closed_ways.arrive()
+            self.furnish(location_id)     # Before the neighbours: props change where they can walk
             self.people_artist.forget()
             self.awakening.arrive()
             self.residents.arrive()
@@ -521,6 +526,18 @@ class AsteroidFrontier:
             print(f"ERROR in load_location: {e}")
             self.create_default_level()
             return False  # Still return False to indicate failure
+
+    def furnish(self, location_id):
+        """The people, pictures and props of a place, on every floor it has."""
+        # Load NPCs from JSON
+        self.npcs = self.floors.share_out(self.load_npcs_from_json(location_id))
+
+        # Update camera with map size
+        self.camera.set_map_size(self.current_level["width"], self.current_level["height"])
+        for _ in self.floors.each():
+            art.dress(self.current_level)
+            self.props.arrive()     # On an upper floor, only the props that say so
+            self.closed_ways.arrive()
 
     def create_default_level(self):
         """Create a simple default level as fallback"""
@@ -1494,6 +1511,7 @@ class AsteroidFrontier:
                         x = sprite.rect.x + left
                         if -TILE_SIZE < x < view.width:
                             screen.blit(sprite.image, (x, sprite.rect.y + top))
+        self.floors.draw_people_below(screen)
         self.people_artist.draw(screen, self.camera, self.player, self.npcs, self.home.to_draw() + self.props.to_draw(),
                                 self.props.drawn_over(), self.props.shadows())
 
@@ -1566,6 +1584,9 @@ class AsteroidFrontier:
             docked_at = self.docked_location.replace("_", " ").title()
             location_name = f"Ship Cabin (Docked at {docked_at})"
     
+        if self.floors.called():
+            location_name += ", " + self.floors.called()
+
         location_text = font.render(f"Location: {location_name}", True, WHITE)
         art.text_on_strip(screen, location_text, (SCREEN_WIDTH - location_text.get_width() - 10, 10))
     
@@ -2336,7 +2357,9 @@ class AsteroidFrontier:
             elif not menu_open:
                 # Only update player position if no menu is open
                 if self.current_level and "walls" in self.current_level:
-                    self.player.update(keys, dt, self.current_level["walls"])
+                    before = self.player.rect.topleft
+                    self.player.update(keys, dt, self.floors.walls())
+                    self.floors.step(before)
                 else:
                     # Fallback if no current level or walls
                     self.player.update(keys, dt, None)

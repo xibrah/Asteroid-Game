@@ -14,6 +14,18 @@ Your saves are safe: the tests save to a temporary folder, and check at the end 
 - `tests/test_*.py`: one file for each part of the game.
 - `tests/fixtures/`: copies of two old saves, to check that old saves still load.
 
+## 2026-12-25: Places can have floors, and the Rusty Rocket has two decks
+
+`floors.py` has the rules, and `stacked_places.py` puts them in the game. Its top comment says how to add a place.
+Stairs, lifts, openings you look down through, crawlways and false walls are all letters on the maps.
+- The Rocket's bar, stage and lounge are on the lower deck. Stairs on the right go up to a balcony that looks down on the stage,
+  with the cabins along it: four to let, then Lark and Zach's. The captain's hatch is up there too, still locked.
+- One map for each deck: `rusty_rocket.csv` and `rusty_rocket_balcony.csv`. A prop's "floor" says which.
+- From a floor with an opening you see the people and furniture below, dimmer.
+- A save made on a floor brings you back to your spot on it.
+- Mop sweeps the balcony now. Everybody else is where they were.
+- Tests: `tests/test_floors.py` on a made-up place, and `tests/test_rocket_decks.py`.
+
 ## 2026-12-25: Spacewalk repairs mend the hull
 
 The red patches on a spacewalk come from the hull you've really lost: one for each tenth missing, rounded up, at most 10.

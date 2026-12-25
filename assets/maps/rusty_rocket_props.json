@@ -82,14 +82,6 @@
    "flip": true
   },
   {
-   "id": "captains_hatch",
-   "x": 20,
-   "y": 5,
-   "footprint": [
-    "."
-   ]
-  },
-  {
    "id": "hull_patch",
    "x": 28,
    "y": 4,
@@ -141,8 +133,8 @@
   },
   {
    "id": "dressing_screen",
-   "x": 24,
-   "y": 8,
+   "x": 23,
+   "y": 5,
    "footprint": [
     "##"
    ]
@@ -260,78 +252,6 @@
    ]
   },
   {
-   "id": "red_lantern",
-   "x": 8,
-   "y": 21,
-   "footprint": [
-    "."
-   ]
-  },
-  {
-   "id": "red_lantern",
-   "x": 20,
-   "y": 21,
-   "footprint": [
-    "."
-   ]
-  },
-  {
-   "id": "red_lantern",
-   "x": 24,
-   "y": 21,
-   "footprint": [
-    "."
-   ]
-  },
-  {
-   "id": "red_lantern",
-   "x": 27,
-   "y": 21,
-   "footprint": [
-    "."
-   ]
-  },
-  {
-   "id": "lark_wall",
-   "x": 24,
-   "y": 16,
-   "footprint": [
-    "."
-   ]
-  },
-  {
-   "id": "zach_shelf",
-   "x": 26,
-   "y": 16,
-   "footprint": [
-    "."
-   ]
-  },
-  {
-   "id": "lark_vanity",
-   "x": 25,
-   "y": 17,
-   "footprint": [
-    "#"
-   ]
-  },
-  {
-   "id": "birdcage",
-   "x": 24,
-   "y": 20,
-   "footprint": [
-    "#"
-   ]
-  },
-  {
-   "id": "zach_bag",
-   "x": 26,
-   "y": 19,
-   "footprint": [
-    "_"
-   ]
-  },
-  {
    "furniture": "plant",
    "x": 26,
    "y": 2
@@ -354,7 +274,7 @@
   {
    "furniture": "fringe_lamp",
    "x": 24,
-   "y": 5
+   "y": 2
   },
   {
    "furniture": "fringe_lamp",
@@ -367,49 +287,297 @@
    "y": 15
   },
   {
-   "furniture": "velvet_bed",
-   "x": 6,
-   "y": 18
-  },
-  {
-   "furniture": "velvet_bed",
-   "x": 9,
-   "y": 18
-  },
-  {
-   "furniture": "velvet_bed",
-   "x": 16,
-   "y": 18
-  },
-  {
-   "furniture": "velvet_bed",
+   "id": "captains_hatch",
    "x": 20,
-   "y": 18
+   "y": 5,
+   "footprint": [
+    "."
+   ],
+   "floor": 1
   },
   {
    "furniture": "velvet_bed",
-   "x": 24,
-   "y": 18
+   "x": 8,
+   "y": 18,
+   "floor": 1
+  },
+  {
+   "furniture": "chair",
+   "x": 6,
+   "y": 20,
+   "floor": 1
+  },
+  {
+   "id": "red_lantern",
+   "x": 8,
+   "y": 16,
+   "footprint": [
+    "."
+   ],
+   "floor": 1
+  },
+  {
+   "furniture": "velvet_bed",
+   "x": 12,
+   "y": 18,
+   "floor": 1
   },
   {
    "furniture": "chair",
    "x": 10,
-   "y": 20
+   "y": 20,
+   "floor": 1
+  },
+  {
+   "id": "red_lantern",
+   "x": 12,
+   "y": 16,
+   "footprint": [
+    "."
+   ],
+   "floor": 1
+  },
+  {
+   "furniture": "velvet_bed",
+   "x": 16,
+   "y": 18,
+   "floor": 1
+  },
+  {
+   "furniture": "chair",
+   "x": 14,
+   "y": 20,
+   "floor": 1
+  },
+  {
+   "id": "red_lantern",
+   "x": 16,
+   "y": 16,
+   "footprint": [
+    "."
+   ],
+   "floor": 1
+  },
+  {
+   "furniture": "velvet_bed",
+   "x": 20,
+   "y": 18,
+   "floor": 1
   },
   {
    "furniture": "chair",
    "x": 18,
-   "y": 20
+   "y": 20,
+   "floor": 1
   },
   {
-   "furniture": "chair",
-   "x": 22,
-   "y": 20
+   "id": "red_lantern",
+   "x": 20,
+   "y": 16,
+   "footprint": [
+    "."
+   ],
+   "floor": 1
+  },
+  {
+   "id": "lark_wall",
+   "x": 26,
+   "y": 16,
+   "footprint": [
+    "."
+   ],
+   "floor": 1
+  },
+  {
+   "furniture": "velvet_bed",
+   "x": 26,
+   "y": 18,
+   "floor": 1
+  },
+  {
+   "id": "lark_vanity",
+   "x": 27,
+   "y": 17,
+   "footprint": [
+    "#"
+   ],
+   "floor": 1
+  },
+  {
+   "id": "birdcage",
+   "x": 24,
+   "y": 20,
+   "footprint": [
+    "#"
+   ],
+   "floor": 1
+  },
+  {
+   "id": "zach_shelf",
+   "x": 28,
+   "y": 16,
+   "footprint": [
+    "."
+   ],
+   "floor": 1
   },
   {
    "furniture": "bed",
+   "x": 28,
+   "y": 18,
+   "floor": 1
+  },
+  {
+   "id": "zach_bag",
+   "x": 28,
+   "y": 19,
+   "footprint": [
+    "_"
+   ],
+   "floor": 1
+  },
+  {
+   "furniture": "fringe_lamp",
+   "x": 6,
+   "y": 6,
+   "floor": 1
+  },
+  {
+   "furniture": "plant",
+   "x": 24,
+   "y": 3,
+   "floor": 1
+  },
+  {
+   "furniture": "plant",
+   "x": 12,
+   "y": 15,
+   "floor": 1
+  },
+  {
+   "furniture": "fringe_lamp",
+   "x": 23,
+   "y": 15,
+   "floor": 1
+  },
+  {
+   "furniture": "table",
+   "x": 28,
+   "y": 13,
+   "floor": 1
+  },
+  {
+   "furniture": "chair",
+   "x": 27,
+   "y": 13,
+   "floor": 1
+  },
+  {
+   "furniture": "chair",
+   "x": 30,
+   "y": 13,
+   "floor": 1,
+   "flip": true
+  },
+  {
+   "id": "rocket_stairs",
    "x": 26,
-   "y": 18
+   "y": 10,
+   "footprint": [
+    "__",
+    "__",
+    "__",
+    "__",
+    "__",
+    "__"
+   ],
+   "flat": true
+  },
+  {
+   "id": "rail_x8_back",
+   "x": 8,
+   "y": 8,
+   "footprint": [
+    "........"
+   ],
+   "floor": 1
+  },
+  {
+   "id": "rail_x8_back",
+   "x": 16,
+   "y": 8,
+   "footprint": [
+    "........"
+   ],
+   "floor": 1
+  },
+  {
+   "id": "rail_x8_front",
+   "x": 8,
+   "y": 12,
+   "footprint": [
+    "........"
+   ],
+   "floor": 1
+  },
+  {
+   "id": "rail_x8_front",
+   "x": 16,
+   "y": 12,
+   "footprint": [
+    "........"
+   ],
+   "floor": 1
+  },
+  {
+   "id": "rail_y5_west",
+   "x": 8,
+   "y": 12,
+   "footprint": [
+    ".",
+    ".",
+    ".",
+    ".",
+    "."
+   ],
+   "floor": 1
+  },
+  {
+   "id": "rail_y5_east",
+   "x": 23,
+   "y": 12,
+   "footprint": [
+    ".",
+    ".",
+    ".",
+    ".",
+    "."
+   ],
+   "floor": 1
+  },
+  {
+   "id": "rail_y6_west",
+   "x": 26,
+   "y": 10,
+   "footprint": [
+    ".",
+    ".",
+    ".",
+    ".",
+    ".",
+    "."
+   ],
+   "floor": 1
+  },
+  {
+   "id": "stage_chandelier",
+   "x": 19,
+   "y": 9,
+   "footprint": [
+    "....",
+    "...."
+   ],
+   "floor": 1
   }
  ]
 }

@@ -24,6 +24,7 @@ TILE_NAMES = {
     "p": "cell", "v": "window", "helm": "helm", "x": "exhibit", "r": "worker_robot",
     "i": "vein_iron", "u": "vein_copper", "n": "vein_titanium", "j": "hull_breach", "q": "power_coupling",
     "k": "claim_rock", "l": "claim_rock", "o": "power_meter",
+    "crawlway": "floor", "passage": "floor",
 }
 # The same letter means something else in these places.
 ONLY_HERE = {

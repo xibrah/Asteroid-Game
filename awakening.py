@@ -115,7 +115,7 @@ class Awakening:
         for tile in list(self.resting):
             self.resting[tile] -= dt
             if self.resting[tile] <= 0:
-                art.paint(self.game.current_level, tile, tile.usual_look, tile.color)
+                art.paint(self.game.floors.level_of(tile), tile, tile.usual_look, tile.color)
                 del self.resting[tile]
 
         spot = self.game.player.rect.center
@@ -203,7 +203,7 @@ class Awakening:
         """Called whenever a new map has loaded."""
         self.last_spot = None
         self.resting = {}
-        for tile in self.game.current_level["objects"]:
+        for tile in self.game.floors.objects():
             tile.color = tuple(tile.image.get_at((0, 0)))[:3]
             tile.usual_look = getattr(tile, "look", None)
             if self.place() == "crash_site" and BROKEN.get(tile.tile_type) in self.fixed:
@@ -230,7 +230,7 @@ class Awakening:
         tile = self.nearest()
         if not tile:
             return self.game.homestead.prompt() or self.game.home.prompt() or self.game.residents.prompt() or \
-                self.game.closed_ways.prompt()
+                self.game.closed_ways.prompt() or self.game.floors.prompt()
         if tile.tile_type == CHARGER:
             bank = self.game.factions.bank_prompt()
             return f"Press E to charge ({self.price():g} cr per 1%)" + (f". {bank}" if bank else "")
@@ -245,7 +245,7 @@ class Awakening:
         """E was pressed. Returns True if there was something here to use."""
         tile = self.nearest()
         if not tile:
-            return self.game.homestead.use() or self.game.home.use()
+            return self.game.homestead.use() or self.game.home.use() or self.game.floors.use()
         self.touch(tile)
         return True
 
