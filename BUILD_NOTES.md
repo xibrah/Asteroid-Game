@@ -14,6 +14,16 @@ Your saves are safe: the tests save to a temporary folder, and check at the end 
 - `tests/test_*.py`: one file for each part of the game.
 - `tests/fixtures/`: copies of two old saves, to check that old saves still load.
 
+## 2026-12-24: Chargers are kiosks
+
+Public chargers stand up now, instead of lying on the floor. You walk up to one and press E from the tile beside it.
+- Maps still use `Z`. `props.py` stands `assets/art/props/charging_kiosk.png` on each one and makes that tile solid, in
+  every place, so no props file lists it.
+- Prices, the prompt and paying the Mars bank are unchanged (`awakening.py`, `factions.py`).
+- The charging dock at home is furniture, and is unchanged. `tiles/charger.png` stays because VR uses it.
+- Tests: `tests/test_kiosks.py`.
+
+
 ## 2026-12-21: The Sun
 
 - sun.py: the Sun is drawn in space at the middle of the system map (navigation.SUN times SPACE_SCALE, (6000, 6000)), which never moves while the planets go round it. It's art/space/sun.png stretched to 500 across, with a soft added glow. It isn't a place: you can't dock there. The system map already drew it.
@@ -314,7 +324,7 @@ If the battery runs out, somebody carries you to power and leaves a bill. Credit
 - `awakening.py`: battery, charging, digging, repairs. Numbers to tune are at the top.
 - `assets/dialogues/awakening.json`: every word of the story. **Placeholders, for Max to rewrite.**
 - `assets/maps/crash_site.csv`: the opening map. Edit it like the others.
-- New map letters: `Z` charger, `I` iron, `U` copper, `N` titanium, `J` hull breach, `Q` power coupling.
+- New map letters: `Z` charger (a kiosk), `I` iron, `U` copper, `N` titanium, `J` hull breach, `Q` power coupling.
 - `props.py`: big pictures on a map, from `assets/maps/<place>_props.json`. Only their footprint changes where you walk. Also the ceiling's edge drawn over you, and a backdrop behind void tiles (`~`). ART_GUIDE.md has the rules.
 - In space, the sky is a far picture and two layers of stars, each moving at its own speed (`space_travel.py`, top).
 - `SOLID_HERE` in `map_system.py` says which picture letters block your way on which map. In the township: `P` front door, `V` window, `G` plant bed, `X` lamp post.

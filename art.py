@@ -21,7 +21,7 @@ FACINGS = ("down", "left", "right", "up")     # The rows of a character's pictur
 TILE_NAMES = {
     "floor": "floor", "f": "floor_plate", "wall": "wall", "door": "door", "exit": "exit", "a": "entrance",
     "t": "table", "c": "chair", "b": "counter", "y": "bed", "s": "storage", "m": "machinery", "g": "glass",
-    "p": "cell", "v": "window", "helm": "helm", "x": "exhibit", "r": "worker_robot", "z": "charger",
+    "p": "cell", "v": "window", "helm": "helm", "x": "exhibit", "r": "worker_robot",
     "i": "vein_iron", "u": "vein_copper", "n": "vein_titanium", "j": "hull_breach", "q": "power_coupling",
     "k": "claim_rock", "l": "claim_rock", "o": "power_meter",
 }
@@ -118,6 +118,8 @@ def dress(level):
         x, y = tile.rect.x // TILE, tile.rect.y // TILE
         if name == "floor" and y < len(level["layout"]) and level["layout"][y][x:x + 1] != " ":
             name = floor_at(level, x, y)     # Where somebody stands, or you start
+        if kind == "z":
+            name = floor_at(level, x, y)     # props.py stands a kiosk on it
         if name:
             paint(level, tile, name)
 
