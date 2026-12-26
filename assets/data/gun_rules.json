@@ -1,32 +1,62 @@
 {
-  "how_this_works": "The words have had their lore check. Where you can shoot, and what comes of it: gun_rules.py. 'rule' is free, ship or town. 'runs' is who you lose points with: earth, pallas or psyche_township, or leave it out if nobody minds that much. 'guard' is the id in npcs.json of whoever keeps an eye on you there. 'stop' is what happens when they've had enough. A place that isn't here keeps the safety on. 'law' is who uses force there, after 'stop' and then 'warning': #27, on Psyche, and nobody else. There's no safety then. 'remember' is what people say first when they've heard you shoot, and 'remember_hit' if you shot them. 'own' is for people with a line of their own, by their id, whichever it was: with 'at', only if you fired in that place. 'robots' is what the ones in 'robot_ids' say. Nobody but you is ever hurt.",
+  "how_this_works": "The words have had their lore check. Where you can shoot, and what comes of it: gun_rules.py. 'places': 'rule' is free, ship or town. A place that isn't here keeps the safety on. A town place has a 'security'. 'guard' is the id in npcs.json of whoever keeps an eye on you there. 'ask' and 'cause' are for a place where they differ from its security's. 'security': who keeps order. 'faction' is who you lose points with, as in faction_points.json, or leave it out if no faction runs it. 'who' comes for you: if they aren't in npcs.json they come in by the door. 'does' is kill or take. 'words' are what they say: 'ask' the first time you fire, then 'take' and 'out', or for a killer 'warning', 'force', and 'let_go' if you put your gun away in time. 'words': 'back' is for when you're outside again. 'remember' is what people say first when they've heard you shoot, and 'remember_hit' if you shot them. 'own' is for people with a line of their own, by their id, whichever it was: with 'at', only if you fired in that place. 'robots' is what the ones in 'robot_ids' say. Nobody but you is ever hurt.",
   "places": {
     "home": {"rule": "free"},
     "crash_site": {"rule": "free"},
     "old_crash_site": {"rule": "free"},
     "psyche_surface": {"rule": "free"},
     "ship_cabin": {"rule": "ship"},
-    "psyche_township": {"rule": "town", "runs": "psyche_township", "law": "robot_27"},
-    "township_store": {"rule": "town", "runs": "psyche_township", "law": "robot_27"},
-    "township_bar": {"rule": "town", "runs": "psyche_township", "law": "robot_27"},
-    "mining_office": {"rule": "town", "runs": "psyche_township", "law": "robot_27"},
-    "shipyard_station": {"rule": "town", "guard": "navy_acceptance_officer", "law": "robot_27", "stop": "Yard security walks over. \"That's enough. Put it away.\""},
-    "high_bay": {"rule": "town", "law": "robot_27", "stop": "Yard security walks over. \"That's enough. Put it away.\""},
-    "flight_deck": {"rule": "town", "guard": "deck_chief", "law": "robot_27", "stop": "Yard security walks over. \"That's enough. Put it away.\""},
-    "rusty_rocket": {"rule": "town", "guard": "rocket_bouncer", "stop": "The bouncer puts a hand over your gun. \"Can't you read? Check your irons.\""},
-    "pallas_wardenhouse": {"rule": "town", "runs": "pallas", "guard": "pallas_robot_guard", "stop": "The robot guard steps in front of you. \"Discharge logged. Weapon safe, or restraint follows.\""},
-    "the_core_museum": {"rule": "town", "runs": "pallas", "stop": "Two museum guards step in. \"Haven't these walls had enough? Put it away.\""},
-    "ceres_port": {"rule": "town", "runs": "earth", "guard": "ceres_navy_rating", "stop": "The navy steps in. \"Put it away. Next time we keep it.\""},
-    "luna_spaceport": {"rule": "town", "runs": "earth", "guard": "luna_customs", "stop": "Customs steps in. \"Put it away, or you'll have forms to fill in.\""}
+    "psyche_township": {"rule": "town", "security": "psyche"},
+    "township_store": {"rule": "town", "security": "psyche"},
+    "township_bar": {"rule": "town", "security": "psyche"},
+    "mining_office": {"rule": "town", "security": "psyche"},
+    "shipyard_station": {"rule": "town", "security": "psyche", "guard": "navy_acceptance_officer", "cause": "unit_27_yard", "ask": "Yard security walks over. \"That's enough. Put it away.\""},
+    "high_bay": {"rule": "town", "security": "psyche", "cause": "unit_27_yard", "ask": "Yard security walks over. \"That's enough. Put it away.\""},
+    "flight_deck": {"rule": "town", "security": "psyche", "guard": "deck_chief", "cause": "unit_27_yard", "ask": "Yard security walks over. \"That's enough. Put it away.\""},
+    "rusty_rocket": {"rule": "town", "security": "rocket"},
+    "pallas_wardenhouse": {"rule": "town", "security": "wardenhouse"},
+    "the_core_museum": {"rule": "town", "security": "museum"},
+    "ceres_port": {"rule": "town", "security": "ceres", "guard": "ceres_navy_rating"},
+    "luna_spaceport": {"rule": "town", "security": "luna", "guard": "luna_customs"}
+  },
+  "security": {
+    "psyche": {"faction": "psyche_township", "does": "kill", "cause": "unit_27", "who": {"id": "robot_27", "name": "#27", "kit": "robot_27"}, "words": {
+      "ask": "Two miners walk over. \"That's enough. Put it away.\"",
+      "warning": "#27: \"Unit 27 has logged your discharges. This is your only vocal alert. Holster the weapon, or termination protocols engage.\"",
+      "force": "#27: \"Termination protocols engaged.\"",
+      "let_go": "#27: \"Termination was not required. Unit 27 notes that you made it close.\""
+    }},
+    "ceres": {"faction": "earth", "does": "take", "who": {"id": "ceres_sheriff", "name": "Sheriff", "kit": "body_2+clothes_driller+hair_shaved"}, "words": {
+      "ask": "Sheriff: \"Holster that, friend.\"",
+      "take": "Sheriff: \"I'll hold on to that. You get it back at the door.\"",
+      "out": "Sheriff: \"That's twice. Out.\""
+    }},
+    "luna": {"faction": "earth", "does": "take", "who": {"id": "luna_police", "name": "Port Police", "kit": "body_1+clothes_navy+hair_bun"}, "words": {
+      "ask": "Port police: \"Put it away, or you'll have forms to fill in.\"",
+      "take": "Port police: \"I'll take that. You can collect it on your way out.\"",
+      "out": "Port police: \"Another one? You're leaving.\""
+    }},
+    "rocket": {"does": "take", "who": {"id": "rocket_bouncer", "name": "Bouncer", "kit": "rocket_bouncer"}, "words": {
+      "ask": "Bouncer: \"Not in here.\"",
+      "take": "The bouncer puts a hand over your gun. \"Can't you read? Check your irons.\"",
+      "out": "Bouncer: \"Ruby says goodnight.\""
+    }},
+    "wardenhouse": {"faction": "pallas", "does": "take", "who": {"id": "pallas_robot_guard", "name": "Robot Guard", "kit": "robot_guard"}, "words": {
+      "ask": "The robot guard steps in front of you. \"Discharge logged. Weapon safe, or restraint follows.\"",
+      "take": "Robot guard: \"Weapon held. It will be returned at the exit.\"",
+      "out": "Robot guard: \"Weapon drawn again. You will be escorted out.\""
+    }},
+    "museum": {"faction": "pallas", "does": "take", "who": {"id": "museum_robot_guard", "name": "Robot Guard", "kit": "robot_guard"}, "words": {
+      "ask": "Robot guard: \"Discharge logged. These walls have had enough. Weapon safe, or restraint follows.\"",
+      "take": "Robot guard: \"Weapon held. It will be returned at the exit.\"",
+      "out": "Robot guard: \"Weapon drawn again. You will be escorted out.\""
+    }}
   },
   "words": {
     "hull": "That went through the hull. There's a red patch to mend outside.",
     "shots": "Everybody ducks. They'll remember that.",
     "hit": "They're all right. They're not happy.",
-    "stop": "Two miners walk over. \"That's enough. Put it away.\"",
-    "warning": "#27: \"Unit 27 has logged your discharges. This is your only vocal alert. Holster the weapon, or termination protocols engage.\"",
-    "force": "#27: \"Termination protocols engaged.\"",
-    "let_go": "#27: \"Termination was not required. Unit 27 notes that you made it close.\"",
+    "back": "Your guns are back.",
     "warned": "Unit 27 remembers your discharges. Cooperation ensures your continued function.",
     "remember": ["You're the one who was shooting.", "Keep that gun on your hip, please.", "My ears are still ringing."],
     "remember_hit": ["You shot me. I'm fine. You still shot me.", "Point that somewhere else this time."],

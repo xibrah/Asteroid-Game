@@ -44,8 +44,17 @@ def test_every_place_has_a_rule():
     for name, place in g.gun_rules.places.items():
         check(f"{name}: a known rule", place["rule"] in ("free", "ship", "town"))
         check(f"{name}: its guard works there", "guard" not in place or home.get(place["guard"]) == name)
-        if "runs" in place:
-            check(f"{name}: it costs points", all(g.factions.actions[f"{what}:{place['runs']}"]["points"] < 0 for what in ("shots_fired", "shot_somebody")))
+        security = g.gun_rules.security(name)
+        check(f"{name}: security in towns", bool(security) == (place["rule"] == "town"))
+        if not security:
+            continue
+        check(f"{name}: a known way to do it", security["does"] in ("kill", "take"))
+        check(f"{name}: somebody to come", all(security["who"][word] for word in ("id", "name", "kit")))
+        check(f"{name}: with words", {"ask", *(("take", "out") if security["does"] == "take" else ("warning", "force", "let_go"))} == set(g.gun_rules.securities[security["id"]]["words"]))
+        if security["faction"]:
+            check(f"{name}: it costs points", security["faction"] in g.player.reputation and
+                  all(g.factions.actions[f"{what}:{security['faction']}"]["points"] < 0 for what in ("shots_fired", "shot_somebody")))
+    check("only the Rocket is no faction's", [name for name in g.gun_rules.places if (g.gun_rules.security(name) or {"faction": 1})["faction"] is None] == ["rusty_rocket"])
 
 
 def test_free_places():
@@ -53,7 +62,7 @@ def test_free_places():
     before = dict(g.player.reputation)
     for name in ("home", "old_crash_site"):
         go(name)
-        check(f"{name}: shoot away", all(fire() for _ in range(20)) and not g.gun_rules.stopped)
+        check(f"{name}: shoot away", all(fire() for _ in range(20)) and not g.gun_rules.step)
     check("it costs nothing", g.player.reputation == before)
 
 
@@ -89,7 +98,7 @@ def test_a_town():
     fire()
     fire()
     check("shots close together count once", points() == before - 2, points() - before)
-    check("asked kindly first", not g.gun_rules.stopped and "Put it away" in g.awakening.notice and "-2 Psyche" in g.awakening.notice, g.awakening.notice)
+    check("asked kindly first", "Put it away" in g.awakening.notice and "-2 Psyche" in g.awakening.notice, g.awakening.notice)
     fire("leo")
     fire("leo")
     check("hitting somebody costs more", points() == before - 7, points() - before)
@@ -104,7 +113,6 @@ def test_a_town():
     check("they say it once", line.count(line.split(".")[0]) == 1 and talk("gus") == line)
     later()
     fire()
-    check("no safety on Psyche", not g.gun_rules.stopped and not g.gun_rules.tell()["stopped"])
     quiet(g.save_system.save_game, "guns_out")
     chapter_four.settled()
     check("a new game has forgotten it", not g.gun_rules.seen)
@@ -144,7 +152,8 @@ def in_trouble(place="psyche_township", last="held"):
 def test_27():
     chapter_four.settled()
     go("psyche_township")
-    rules, words = g.gun_rules, g.gun_rules.words
+    rules = g.gun_rules
+    words = dict(rules.words, **rules.securities["psyche"]["words"])
     spot = next(npc for npc in g.npcs if npc.id == "robot_27").rect.topleft
     fire(shots=5)
     fire(shots=5)
@@ -189,8 +198,9 @@ def test_27():
 def test_only_27():
     chapter_four.settled()
     for name, place in g.gun_rules.places.items():
-        psyche = place.get("runs") == "psyche_township" or name in ("shipyard_station", "high_bay", "flight_deck")
-        check(f"{name}: #27 on Psyche, nobody anywhere else", place.get("law") == ("robot_27" if psyche else None))
+        psyche = name in ("psyche_township", "township_store", "township_bar", "mining_office", "shipyard_station", "high_bay", "flight_deck")
+        kills = [one for one in [g.gun_rules.security(name)] if one and one["does"] == "kill"]
+        check(f"{name}: #27 on Psyche, nobody anywhere else", (kills and kills[0]["who"]["id"]) == ("robot_27" if psyche else []))
     go("psyche_township")
     g.homestead.powered = False
     fire()
@@ -308,9 +318,114 @@ def test_other_towns():
     fire()
     fire(next(npc.id for npc in g.npcs))
     check("nobody's points at the Rocket", g.player.reputation == before)
-    later()
+
+
+GUNS = ["space_pistol", "scattergun", "mining_laser"]
+
+
+def armed(place):
+    chapter_four.settled()
+    for gun in GUNS:
+        if gun not in [item.id for item in g.player.inventory.items]:
+            g.player.inventory.add_item(g.shops.make_item(gun))
+    g.docked_location = "ceres_port" if place == "rusty_rocket" else place         # You came by ship
+    go(place)
+
+
+def drawable():
+    return g.gun_range.arms()["carried"]
+
+
+def owned():
+    return [gun for gun in GUNS if any(item.id == gun for item in g.player.inventory.items)]
+
+
+def until_taken(place, *guns):
+    armed(place)
     fire()
-    check("but its bouncer stops you", g.gun_rules.stopped and "bouncer" in g.awakening.notice)
+    step(gun_rules.PATIENT + 1)
+    g.gun_rules.hear({"shots": 1, "hit": [], "guns": list(guns)})
+    check(f"{place}: they come", step() == "coming")
+    g.gun_rules.answer({"law": "here", "guns": list(guns)})
+
+
+def test_they_take_it():
+    for place in ("ceres_port", "luna_spaceport", "rusty_rocket", "pallas_wardenhouse", "the_core_museum"):
+        words = g.gun_rules.securities[g.gun_rules.places[place]["security"]]["words"]
+        armed(place)
+        fire()
+        check(f"{place}: asked first", g.awakening.notice.startswith(words["ask"]), g.awakening.notice)
+        until_taken(place, "space_pistol")
+        check(f"{place}: they take it", g.gun_rules.kept == ["space_pistol"] and g.awakening.notice == words["take"])
+        check("you can't draw it, but it's yours", "space_pistol" not in drawable() and owned() == GUNS)
+        check("the others you can", set(drawable()) >= {"scattergun", "mining_laser"})
+        check("they've nothing more to say", step(60) == "taken")
+        check("and the game goes on saving", not g.save_system.in_danger())
+        g.gun_rules.answer({"law": "drawn"})
+        check("draw another and they're back", step() == "drawn")
+        g.gun_rules.answer({"law": "here", "guns": ["scattergun"]})
+        check("to show you out", step() == "out" and g.awakening.notice == words["out"])
+        quiet(step, gun_rules.GOODBYE + .2)
+        check(f"{place}: you're out", g.current_level["name"] != place, g.current_level["name"])
+        check("with all your guns", not g.gun_rules.kept and set(drawable()) >= set(GUNS) and g.awakening.notice == g.gun_rules.words["back"], g.awakening.notice)
+        check("and your health", g.player.health == g.player.max_health)
+
+
+def test_a_gun_is_never_lost():
+    until_taken("ceres_port", *GUNS)
+    check("both hands and more", g.gun_rules.kept and not set(drawable()) & set(GUNS))
+    go("rusty_rocket")
+    check("any door will do", set(drawable()) >= set(GUNS))
+    until_taken("ceres_port", *GUNS)
+    quiet(g.save_system.save_game, "no_gun")
+    quiet(g.save_system.load_game, "no_gun.json")
+    check("loading gives it back", g.current_level["name"] == "ceres_port" and set(drawable()) >= set(GUNS) and step() == "")
+    until_taken("ceres_port", *GUNS)
+    quiet(chapter_four.settled)
+    quiet(g.save_system.load_game, "no_gun.json")
+    check("in a new game, too", set(drawable()) >= set(GUNS))
+    until_taken("ceres_port", *GUNS)
+    quiet(g.save_system.save_game, "newest")
+    g.awakening.dying.hurt(10 ** 6)
+    g.awakening.dying.died -= 60
+    quiet(g.awakening.next_page)
+    check("and dying does", set(drawable()) >= set(GUNS) and not g.gun_rules.kept)
+    until_taken("ceres_port", *GUNS)
+    quiet(g.awakening.go_dark)
+    check("and being towed", set(drawable()) >= set(GUNS) and owned() == GUNS)
+    until_taken("rusty_rocket", "space_pistol")
+    g.gun_rules.answer({"law": "drawn"})
+    g.get_available_destinations, before = (lambda: []), g.get_available_destinations
+    g.gun_rules.answer({"law": "here"})
+    quiet(step, gun_rules.GOODBYE + .2)
+    g.get_available_destinations = before
+    check("nowhere to go: they give up, and give it back", set(drawable()) >= set(GUNS) and step() == "")
+
+
+def test_taking_it_your_way():
+    armed("ceres_port")
+    fire()
+    step(gun_rules.PATIENT + 1)
+    fire()
+    g.gun_rules.answer({"law": "here", "guns": []})
+    check("put away in time, it stays yours", step() == "asked" and not g.gun_rules.kept)
+    g.gun_rules.answer({"law": "drawn"})
+    check("and you may draw it", step() == "asked")
+    step(gun_rules.PATIENT + 1)
+    g.gun_rules.hear({"shots": 1, "hit": [], "guns": ["scattergun"]})
+    check("if they can't reach you, they get it anyway", step(gun_rules.COMING + .2) == "taken" and g.gun_rules.kept == ["scattergun"])
+    g.gun_rules.answer({"law": "drawn"})
+    check("and you go anyway", quiet(step, gun_rules.COMING + .2) == "out")
+    for guns in ("space_pistol", None, ["no_such_gun"], [3]):
+        armed("ceres_port")
+        fire()
+        step(gun_rules.PATIENT + 1)
+        g.gun_rules.hear({"shots": 1, "hit": [], "guns": guns})
+        g.gun_rules.answer({"law": "here", "guns": guns})
+        check(f"{guns}: nonsense takes nothing", not g.gun_rules.kept)
+    in_trouble("psyche_township", last="warned")
+    go("ceres_port")
+    check("off Psyche, #27's warning means nothing", step() == "")
 
 
 def test_nonsense():
