@@ -412,6 +412,27 @@ class StackedPlaces:
         """Before the map loads. Older saves have found nothing."""
         self.found = {place: list(keys) for place, keys in (data or {}).get("found", {}).items()}
 
+    def fit(self):
+        """You can stand closer to a wall in the headset than here. This moves you clear of it, by half a square at most.
+        False if there's no room."""
+        player, walls = self.game.player, self.walls()
+        start = player.rect.topleft
+        steps = [(x, y) for x in range(-16, 17) for y in range(-16, 17)]
+        for x, y in sorted(steps, key=lambda step: math.hypot(*step)):
+            player.rect.topleft = start[0] + x, start[1] + y
+            if not pygame.sprite.spritecollideany(player, walls):
+                return True
+        player.rect.topleft = start
+        return False
+
+    def stand_back(self, position):
+        """put_back, for a place with one floor."""
+        player, level = self.game.player.rect, self.game.current_level
+        way_in = player.topleft
+        player.topleft = position["x"], position["y"]
+        if not pygame.Rect(0, 0, level["width"], level["height"]).contains(player) or not self.fit():
+            player.topleft = way_in
+
     def put_back(self, data, position):
         """After the map has loaded: back where you were. A save from before this place had floors, or a spot that's gone
         since, leaves you at the way in."""
@@ -423,7 +444,6 @@ class StackedPlaces:
         floor, high = self.stack.under(*self.square(), data["feet"])
         self.go(floor)
         self.feet = high
-        if abs(high - data["feet"]) > STEP_UP or \
-                pygame.sprite.spritecollideany(self.game.player, self.walls()):
+        if abs(high - data["feet"]) > STEP_UP or not self.fit():
             self.go(on)
             player.topleft, self.feet = way_in, feet

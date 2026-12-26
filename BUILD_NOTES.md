@@ -15,6 +15,20 @@ Your saves are safe: the tests save to a temporary folder, and check at the end 
 - `tests/test_*.py`: one file for each part of the game.
 - `tests/fixtures/`: copies of two old saves, to check that old saves still load.
 
+## 2026-12-25: The settings page
+
+The last tab behind Q: Save, Load and Quit. VR shows the same page on its own panel.
+- `settings_page.py`: `page()` says what's on it, and `press()` is told what you picked. Every word is in `assets/data/settings_page.json`.
+- Three saves of your own, `saves/Save 1.json` to `Save 3.json`. Nothing else writes over them. Load lists every save in the
+  folder, and F6 and F7 list these too.
+- Loading keeps the game you leave as `The game you left.json`. A save that's damaged, or goes wrong halfway, leaves you
+  in the game you were in.
+- Quit goes where Esc goes: the start screen.
+- `save_system.py`: a save is written beside the old one and then swapped in, so one cut short can't spoil it. A save made on a
+  spacewalk has you back in the cabin, where it used to leave you in an empty room.
+- The menu's open and shut in one place now: `open_tab()`, `close_menu()` and `menu_showing()` in the main game.
+- Tests: `tests/test_settings_page.py`.
+
 ## 2026-12-25: The old crash site is part of the surface
 
 You walk or drive in through a gap in the rock on its east side, and nothing loads. It isn't a place behind a door any more.
@@ -505,6 +519,5 @@ If the battery runs out, somebody carries you to power and leaves a bill. Credit
 
 ### Not done
 - Mars, Luna, Vesta and the other planets still land in a blank room with no charger.
-- Loading a save puts you at the map's starting point, not where you stood.
 - Nothing uses the witness yet.
 - Undecided: how Dex's case ended, and where Zack is now.

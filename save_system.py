@@ -1,6 +1,7 @@
 import json
 import os
 import datetime
+import time
 import pygame
 from pathlib import Path
 
@@ -16,6 +17,16 @@ class SaveSystem:
         
         # Create saves directory if it doesn't exist
         Path(self.save_folder).mkdir(exist_ok=True)
+
+    began = None              # When this game was started from the beginning, so saves of one game can be told from another's
+    safe_from = 0             # Nothing saves before this moment
+
+    def danger(self, seconds=8):
+        """Call this whenever you're hurt, shot at or falling: no saves for a while, so none is from just before you die."""
+        self.safe_from = max(self.safe_from, time.monotonic() + seconds)
+
+    def in_danger(self):
+        return time.monotonic() < self.safe_from
     
     def create_save_data(self):
         """Create a dictionary containing all game state data to be saved"""
@@ -24,6 +35,8 @@ class SaveSystem:
             "meta": {
                 "version": "0.1",
                 "timestamp": datetime.datetime.now().isoformat(),
+                "began": self.began,
+                "in_danger": self.in_danger(),      # Then dying won't take you back to it
                 "save_name": f"save_{datetime.datetime.now().strftime('%Y%m%d_%H%M%S')}"
             },
             
@@ -134,10 +147,10 @@ class SaveSystem:
     
         return save_data
 
-    def save_game(self, save_name=None):
-        """Save the current game state to a file"""
+    def save_game(self, save_name=None, extras=None):
+        """Save the current game state to a file. extras is whatever else should go in it"""
         # Create the save data
-        save_data = self.create_save_data()
+        save_data = {**self.create_save_data(), **(extras or {})}
         
         # Use provided save name or generate one
         if save_name:
@@ -148,9 +161,10 @@ class SaveSystem:
         save_path = os.path.join(self.save_folder, filename)
         
         try:
-            # Write to file
-            with open(save_path, 'w') as f:
+            # Write it beside the old one first, so a save cut short never spoils a good one
+            with open(save_path + ".tmp", 'w') as f:
                 json.dump(save_data, f, indent=2)
+            os.replace(save_path + ".tmp", save_path)
             
             print(f"Game saved successfully to {save_path}")
             return True
@@ -182,6 +196,7 @@ class SaveSystem:
 
     def apply_save_data(self, save_data):
         """Apply loaded save data to the game state"""
+        self.began, self.safe_from = save_data.get("meta", {}).get("began"), 0
         # Restore battery and repairs first: the maps show what's been fixed
         self.game.awakening.load(save_data.get("awakening"))
         self.game.homestead.load(save_data.get("homestead"))
@@ -272,6 +287,8 @@ class SaveSystem:
             # Restore current location
             if "current_location" in save_data:
                 location_id = save_data["current_location"]["id"]
+                if location_id == "ship_eva":     # Saved on a spacewalk, which has no map: you're back in the cabin
+                    location_id = "ship_cabin"
             
                 # Set docked location if applicable
                 if "docked_location" in save_data["current_location"] and save_data["current_location"]["docked_location"]:
@@ -282,6 +299,9 @@ class SaveSystem:
                 self.game.load_location(location_id)
                 self.game.floors.put_back(save_data.get("floors"), save_data.get("player", {}).get("position"))
                 self.game.surface.put_back(location_id, save_data.get("player", {}).get("position"))
+                if self.game.current_level["name"] == save_data["current_location"]["id"] and "position" in save_data.get("player", {}) \
+                        and not self.game.floors.here() and not self.game.surface.here():
+                    self.game.floors.stand_back(save_data["player"]["position"])
         
         # Restore ship data if space travel exists
         if "ship" in save_data and hasattr(self.game, 'space_travel') and hasattr(self.game.space_travel, 'ship'):
