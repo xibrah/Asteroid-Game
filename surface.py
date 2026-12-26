@@ -29,6 +29,7 @@ from surface_ground import CELL, LETTER, Ground, hash01, read_letters, smooth
 SCALE = 12                 # Pixels to a metre. Bigger is closer.
 LOOK_AHEAD = .75           # The view moves this many seconds ahead of the rover.
 TILE = 32                  # On foot, a metre here costs as much battery as a tile anywhere else.
+PAD_LIGHTS = 12            # Round the edge of a landing pad.
 SHIP_LETTER = 3            # Metres to a letter of your ship. At 3, a hold two letters wide would take the rover.
 DOOR_REACH, ROVER_REACH = 4, 5
 FIRST_SPOT = 7, 9, 11, 14, 18, 24     # Metres from the door to the rover, the first time. The nearest one with room
@@ -52,7 +53,7 @@ STEEL, DARK, PALE, BRASS, WARM, RED, GREEN = "#5a6076", "#33333f", "#8f8a94", "#
 # "exit" picks which way out of that place it joins, as the part of the way down the map it's on, from 0 to 1.
 DOORS = [
     {"letter": "Y", "to": "shipyard_station", "called": "take the lift up to the shipyard", "name": "Shipyard lift"},
-    {"letter": "T", "to": "psyche_township", "called": "go down to the township", "name": "Mine airlock", "exit": 0},
+    {"letter": "T", "to": "psyche_township", "called": "ride the cage down to the township", "name": "Old Main Headgear", "exit": 0},
     {"letter": "O", "to": "psyche_township", "called": "go in by the old way", "name": "Old way out", "exit": 1},
 ]
 # Where your ship stands, for each place it can be docked: a letter, then metres east and south of it.
@@ -62,6 +63,8 @@ BERTHS = {
     "shipyard_station": ("T", -46, -46),
     "old_crash_site": ("C", 62, 0),
 }
+# Marked ground for ships to land on, round one of the berths: how far from its middle to its edge, in metres.
+PADS = [{"name": "Township Landing", "berth": "psyche_township", "size": 17.5}]
 
 
 def rgb(color):
@@ -91,6 +94,14 @@ class Surface:
 
     def is_open(self):
         return self.game.awakening.ship_flies()
+
+    def pads(self):
+        found = []
+        for pad in PADS:
+            letter, east, south = BERTHS[pad["berth"]]
+            x, z = self.ground.places[letter]
+            found.append({"name": pad["name"], "x": x + east, "z": z + south, "size": pad["size"]})
+        return found
 
     def exits_from(self, place):
         """Can you walk out onto the surface from here?"""
@@ -133,7 +144,7 @@ class Surface:
         self.rover = Rover(read_letters(os.path.join("assets", "rovers", "rover.csv")))
         self.tune = tune_for(self.world)
         self.sites = lay_sites(self.ground, self.game.props)
-        self.scenery = Scenery(self.ground)
+        self.scenery = Scenery(self.ground, self.pads())
         self.painter = Painter(self.ground, self.sites)
         self.pictures = turned(rover_picture(self.rover))
         self.shadows = [dark(picture) for picture in self.pictures]
@@ -398,7 +409,7 @@ class Surface:
         doors = [{key: door[key] for key in ("to", "letter", "called", "name", "x", "z") if key in door} for door in self.doors()]
         return {"world": self.world, "ground": ground, "rover_letters": letters, "tune": self.tune, "riding": self.feet is None,
                 "rover": [r.x, r.z, r.heading], "you": list(self.you()), "ship": ship, "doors": doors, "heard": self.heard,
-                "sites": [site.tell() for site in self.sites]}
+                "sites": [site.tell() for site in self.sites], "pads": self.pads()}
 
     def hear(self, message):
         """Something the 3D client said. Returns False if it made no sense, and then nothing has changed."""
@@ -693,8 +704,8 @@ class Painter:
 class Scenery:
     """What stands on the surface, as plain shapes: stand-ins until there's real art. The same places and sizes as
     scenery.js in the test drive, which are rough guesses."""
-    def __init__(self, ground):
-        self.ground = ground
+    def __init__(self, ground, pads=()):
+        self.ground, self.pads = ground, pads
         self.solids, self.doors = [], {}
         self.low = []          # (x, z, wide, deep, color) in metres, drawn under you
         self.lamps = []        # (x, z, color, size in metres)
@@ -735,7 +746,7 @@ class Scenery:
                 ground.add_solid(x, z, 3.6, 8)
         self.airlock("Y", 8, WARM)
 
-        # The mine: its headgear, and the airlock down to the township
+        # The old main shaft: its headgear, and the airlock where the cage goes down to the township
         self.airlock("T", 7, GREEN)
         self.low.append((tx, tz - 9, 9, 8, DARK))
         for sx in (-1, 1):
@@ -750,6 +761,11 @@ class Scenery:
             for side in (-3.4, 3.4):
                 share = (k + .5) / 7
                 self.mast(lift[0] + dx * share - dz / far * side, lift[1] + 3 + dz * share + dx / far * side, WARM)
+        for pad in self.pads:                              # Lights round the edge. draw_pads() paints the rest
+            for k in range(PAD_LIGHTS):
+                turn = math.tau * (k + .5) / PAD_LIGHTS
+                self.lamps.append((pad["x"] + math.cos(turn) * pad["size"], pad["z"] + math.sin(turn) * pad["size"],
+                                   GREEN if k % 2 else WARM, .3))
         self.airlock("O", 5, WARM)
         self.mast(ox + 6, oz + 2, WARM, .7)
 
@@ -769,6 +785,7 @@ class Scenery:
 
     def draw_ground(self, screen, place):
         view = screen.get_rect().inflate(200, 200)
+        self.draw_pads(screen, view, place)
         for x, z, wide, deep, color in self.low:
             box = pygame.Rect(place(x - wide / 2, z - deep / 2), (round(wide * SCALE), round(deep * SCALE)))
             if box.colliderect(view):
@@ -780,6 +797,17 @@ class Scenery:
             if view.collidepoint(spot):
                 glow = lamp(rgb(color), round(size * SCALE))
                 screen.blit(glow, glow.get_rect(center=spot), special_flags=pygame.BLEND_RGB_ADD)
+
+    def draw_pads(self, screen, view, place):
+        """Painted on the ground: a ring, a smaller one, and the name on the south side, clear of the ship."""
+        for pad in self.pads:
+            middle, size = place(pad["x"], pad["z"]), round(pad["size"] * SCALE)
+            if not pygame.Rect(middle[0] - size, middle[1] - size, size * 2, size * 2).colliderect(view):
+                continue
+            pygame.draw.circle(screen, rgb(PALE), middle, size, round(.5 * SCALE))
+            pygame.draw.circle(screen, rgb(BRASS), middle, round(size * .6), round(.3 * SCALE))
+            text = words(pad["name"].upper(), rgb(PALE))
+            screen.blit(text, text.get_rect(center=place(pad["x"], pad["z"] + pad["size"] - 1.2)))
 
     def draw_over(self, screen, place, you):
         """The station's legs and the headgear. They fade when you're under them."""

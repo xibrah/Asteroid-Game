@@ -87,10 +87,11 @@ Only in the 3D game. The flat one has nothing to shoot with. `gun_rules.py` deci
 - The 3D game's figure walks over (`law.js`). Whoever isn't in `npcs.json` (the sheriff, the port police, the museum's robot guard) comes in by the door and leaves again when you aren't looking.
 - Tests: `tests/test_gun_rules.py`.
 
-## 2026-12-25: New_Droid's flag
+## 2026-12-25: New_Droid's flag, the headgear and the landing zone
 
 - The stake at the old crash site is New_Droid's own flag. Any prop on a site can have "says", in its `_props.json`: you read it when you stand by it. No fee, and nothing is saved.
-- Tests: `tests/test_old_crash_site.py`.
+- The surface's door to the township is "Old Main Headgear". `PADS` in `surface.py` marks ground for ships to land on, round one of the `BERTHS`.
+- Tests: `tests/test_old_crash_site.py`, `tests/test_surface.py`.
 
 ## 2026-12-25: The surface of Psyche, and a rover to drive on it
 
