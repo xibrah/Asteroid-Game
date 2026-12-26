@@ -1,0 +1,29 @@
+{
+  "how_this_works": "The words have had their lore check. The gun bench at home: gun_bench.py. You always have plain rounds for nothing. 'loads' are the ones you make yourself, and they go in first. 'ore' is what a box takes, and a box is that many full magazines. damage and kick are times the gun's own, and trail is the colour of the shot. 'mods' stay on that gun: 'fits' is which guns take one, 'times' is what it multiplies in guns.json, and 'part' is how it looks: boxes of the gun's voxels, from one corner to the other, and a colour. Those are per gun.",
+  "guns_that_load": ["space_pistol", "scattergun", "sighted_rifle"],
+  "loads": [
+    {"id": "heavy", "name": "Heavy rounds", "note": "Hit twice as hard, and kick harder", "ore": {"iron": 4, "copper": 2}, "magazines": 2, "damage": 2, "kick": 1.4, "trail": "#ff8a4a"},
+    {"id": "bright", "name": "Bright rounds", "note": "You can see where they go. So can everybody", "ore": {"iron": 2, "copper": 3}, "magazines": 2, "damage": 1.2, "kick": 1, "trail": "#69fae1"}
+  ],
+  "mods": [
+    {"id": "big_magazine", "name": "Big magazine", "note": "Half as many rounds again", "ore": {"iron": 10}, "times": {"magazine": 1.5},
+     "part": {"space_pistol": [[1, 14, -5, 5, 20, 0], "#c97a42"], "scattergun": [[2, 25, 4, 6, 31, 10], "#c97a42"], "sighted_rifle": [[2, 37, 0, 6, 45, 5], "#c97a42"]}},
+    {"id": "counterweight", "name": "Counterweight", "note": "Kicks about half as much", "ore": {"iron": 8, "copper": 4}, "times": {"kick": 0.55},
+     "part": {"space_pistol": [[1, 2, 7, 5, 9, 10], "#8583a0"], "scattergun": [[1, 1, 7, 7, 6, 10], "#8583a0"], "sighted_rifle": [[1, 5, 8, 7, 11, 12], "#8583a0"]}},
+    {"id": "choke", "name": "Choke", "note": "Keeps the shot together", "ore": {"iron": 6, "copper": 2}, "times": {"spread": 0.55},
+     "part": {"scattergun": [[-1, -4, 10, 9, 1, 16], "#be5a50"]}},
+    {"id": "cooling_fins", "name": "Cooling fins", "note": "Takes longer to overheat", "ore": {"copper": 12}, "times": {"heats_in": 1.7},
+     "part": {"mining_laser": [[-1, 18, 11, 9, 20, 16], "#cd7342"]}}
+  ],
+  "words": {
+    "about": "Your own rounds load first. Plain rounds never run out. Parts stay with their gun.",
+    "no_guns": "Nothing to work on. The gun shop is down in the machine depths.",
+    "no_ore": "Not enough ore for that.",
+    "made": "{count} {load} for the {gun}.",
+    "full": "That's plenty of those for now.",
+    "fitted": "{mod} fitted to the {gun}.",
+    "off": "{mod} off. It's back on the bench.",
+    "have": "You have {count}",
+    "ore": "Your ore, locker included: {ore}."
+  }
+}

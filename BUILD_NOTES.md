@@ -49,6 +49,15 @@ Only in the 3D game. The flat one has nothing to shoot with. `gun_rules.py` deci
 - People bring it up for two township days when you talk to them. Nobody can be killed or hurt.
 - The Rocket and the Shipyard places cost no points, because no faction with points runs them.
 
+## 2026-12-25: The sighted rifle, and a gun bench at home
+
+- Longshot (`sighted_rifle` in the files), at The Loud End. In `guns.json`, `scope` and `fore` are what make it one you look through and hold with two hands.
+- The gun bench is furniture, from the township store. `gun_bench.py` is all of it, and `home.py` opens and saves it. The words, prices and what each thing does are in `assets/data/gun_bench.json`.
+- Your own rounds: a box costs ore, from what you carry and then from your locker. They go in first, the last made before the rest. Plain rounds stay free.
+- Parts change how one of your guns handles, by multiplying what `guns.json` says. The guns on the shop's counter stay as they were.
+- The flat game can buy and make everything, but still has nothing to shoot.
+- Tests: `tests/test_gun_bench.py`.
+
 ## 2026-12-25: The surface of Psyche, and a rover to drive on it
 
 Open ground between the township, the Shipyard's lift and the old crash site. It opens once your ship flies.

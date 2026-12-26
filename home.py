@@ -10,6 +10,7 @@ import os
 import pygame
 
 import art
+from gun_bench import GunBench
 from map_system import Tile
 
 # ---- Things to tune ----
@@ -35,6 +36,7 @@ class Home:
         self.pieces = {piece["id"]: piece for piece in data["pieces"]}
         self.at_first, self.words = data["at_first"], data["words"]
         self.solid = []            # Walls that stand where furniture is.
+        self.bench = GunBench(game)
         self.load(None)
 
     def here(self):
@@ -107,6 +109,8 @@ class Home:
         if placed:
             if self.pieces[placed["id"]]["does"] == "storage":
                 return "Press E to open the locker"
+            if self.pieces[placed["id"]]["does"] == "bench":
+                return "Press E to work at the gun bench"
             return self.game.homestead.charge_prompt()
         if self.at_bare_patch():
             return "Press E to look at the wall"
@@ -117,6 +121,9 @@ class Home:
         placed = self.nearby()
         if placed and self.pieces[placed["id"]]["does"] == "storage":
             self.mode, self.side, self.index = "storage", "carried", 0
+        elif placed and self.pieces[placed["id"]]["does"] == "bench":
+            self.mode = "bench"
+            self.bench.open()
         elif placed:
             self.game.homestead.charge()
         elif self.at_bare_patch():
@@ -308,8 +315,11 @@ class Home:
     # ---- Keys ----
 
     def key(self, key):
-        """Called for every key while decorating, or at the locker."""
-        if key in (pygame.K_ESCAPE, pygame.K_q) or (self.mode == "decorate" and key == DECORATE_KEY):
+        """Called for every key while decorating, or at the locker or the gun bench."""
+        if self.mode == "bench":
+            if not self.bench.key(key):
+                self.mode = None
+        elif key in (pygame.K_ESCAPE, pygame.K_q) or (self.mode == "decorate" and key == DECORATE_KEY):
             self.mode = None
         elif self.mode == "decorate":
             if key in MOVES:
@@ -351,6 +361,8 @@ class Home:
             self.draw_decorating(screen, font)
         elif self.mode == "storage":
             self.draw_storage(screen, font)
+        elif self.mode == "bench":
+            self.bench.draw(screen, font)
 
     def draw_decorating(self, screen, font):
         camera, ghost = self.game.camera, self.ghost()
@@ -407,7 +419,7 @@ class Home:
     # ---- Saving ----
 
     def save(self):
-        return {"owned": self.owned, "placed": self.placed, "ore": self.ore, "items": self.items}
+        return {"owned": self.owned, "placed": self.placed, "ore": self.ore, "items": self.items, "bench": self.bench.save()}
 
     def load(self, data):
         """Older saves have no furniture: they start with a locker and a charging dock, like everybody."""
@@ -416,4 +428,5 @@ class Home:
         self.placed = [dict(placed) for placed in data.get("placed", []) if placed["id"] in self.pieces]
         self.ore = dict(data.get("ore", {}))
         self.items = {item: count for item, count in data.get("items", {}).items() if item in self.game.shops.items}
+        self.bench.load(data.get("bench"))
         self.mode, self.piece = None, None

@@ -443,7 +443,7 @@
       "human": true,
       "shop_name": "The Loud End",
       "shop_tabs": ["goods"],
-      "shop_inventory": ["space_pistol", "mining_laser", "scattergun"]
+      "shop_inventory": ["space_pistol", "mining_laser", "scattergun", "sighted_rifle"]
     },
     {
       "id": "luna_clerk",
