@@ -101,7 +101,7 @@ The first picture is also the face in conversations, at three times the size.
 | rocket_marisol, rocket_theo | Guests at the Rusty Rocket |
 | rocket_zach | Zach, the barback |
 | rocket_mop | The Rocket's janitor robot |
-| asul | Asul, who runs the Shipyard Station's operations. She's too perfect, and nothing else gives her away: exact symmetry, and pictures 1 and 3 are the same, so she never breathes |
+| asul | Asul, who runs the Shipyard Station's operations. tools/make_asul.py makes her sheet |
 | storekeeper | Lars |
 | bartender | Jess |
 | coordinator | Bob |
