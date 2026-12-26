@@ -155,6 +155,33 @@ def test_mining():
     check("it charges", g.awakening.battery > 80 and g.player.credits < 50, g.awakening.battery)
 
 
+def test_the_flag():
+    """It's New_Droid's claim, worked like any other ground. The flag only says whose it is."""
+    out_there()
+    here = site()
+    flag = next(prop for prop in here.props if prop.get("says"))
+    x, z = here.left + flag["x"] + .5, here.top + flag["y"] + .5
+    check("a flag of its own, not a free plot's stake", flag["id"] == "claim_flag" and art_file(flag["id"]))
+    beside = next((x + a, z + b) for a, b in ((0, 1.2), (0, -1.2), (1.2, 0), (-1.2, 0)) if not here.blocked(x + a, z + b))
+    credits = g.player.credits
+    standing(*beside)
+    if g.awakening.nearest():
+        check("a vein in reach comes first", not g.surface.prompt())
+    else:
+        check("it says whose claim it is", g.surface.prompt() == flag["says"], g.surface.prompt())
+        key(pygame.K_e)
+        check("and asks nothing for it", g.player.credits == credits and g.surface.here())
+    check("you can always read it from somewhere", any(
+        not here.blocked(x + a, z + b) and (standing(x + a, z + b) or g.surface.prompt() == flag["says"])
+        for a in (-1.5, 0, 1.5) for b in (-1.5, 0, 1.5)))
+    standing(here.left + here.wide - 2, here.top + 12.5)
+    check("not from the way in", g.surface.prompt() != flag["says"])
+
+
+def art_file(name):
+    return os.path.exists(os.path.join("assets", "art", "props", name + ".png"))
+
+
 def test_driving_in():
     out_there()
     s, here = g.surface, site()

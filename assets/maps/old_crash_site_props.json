@@ -10,7 +10,8 @@
     {"id": "hull_scrap_b", "x": 4, "y": 10, "footprint": ["#"], "flip": true},
     {"id": "hull_scrap_a", "x": 12, "y": 12, "footprint": ["#"]},
     {"id": "hull_scrap_b", "x": 5, "y": 15, "footprint": ["#"]},
-    {"id": "claim_stake", "x": 17, "y": 15, "footprint": ["#"]},
+    {"id": "claim_flag", "x": 17, "y": 15, "footprint": ["#"],
+     "says": "New_Droid's flag. The ship came down hard here and split open a good seam. This ground is claimed."},
     {"id": "hull_scrap_a", "x": 9, "y": 17, "footprint": ["#"], "flip": true}
   ]
 }

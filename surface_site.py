@@ -9,6 +9,7 @@
 # The letters it knows: W rock, I U N veins, S crates, Z a charger. Anything else is open ground.
 # site.js draws the same sites in 3D. tell() is what it's given.
 
+import math
 import os
 
 import pygame
@@ -24,6 +25,7 @@ TITLES = {"old_crash_site": "Old Crash Site"}
 ROCK_LOW, ROCK_MORE = 1.8, 1.6       # Metres: the lowest rock, and how much higher the lumps go
 SCRAP_HIGH, VEIN_HIGH, CRATE_HIGH, KIOSK_HIGH = 1.2, .9, .9, 1.9
 BANK = 3                             # Metres of rubble banked up against the outside
+READ = 2.2                           # Metres: how close you must be to read a prop that says something
 ROOM = .6                            # How far out each solid square keeps you, from its middle. Two squares side by side leave no gap
 
 THINGS = {"I": VEIN_HIGH, "U": VEIN_HIGH, "N": VEIN_HIGH, "S": CRATE_HIGH, "Z": KIOSK_HIGH}
@@ -71,6 +73,12 @@ class Site:
     def holds(self, x, z):
         i, j = self.square(x, z)
         return 0 <= i < self.wide and 0 <= j < self.long
+
+    def note(self, x, z):
+        """What the nearest prop with "says" has to say, if you're close enough to read it."""
+        near = [(math.dist((x, z), (self.left + prop["x"] + .5, self.top + prop["y"] + .5)), prop["says"])
+                for prop in self.props if prop.get("says")]
+        return min(near)[1] if near and min(near)[0] < READ else ""
 
     def tiles(self):
         """Its veins, crates and chargers, where they are on the surface."""

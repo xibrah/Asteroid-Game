@@ -14,6 +14,7 @@
 
 import math
 import os
+import textwrap
 import time
 
 import pygame
@@ -373,8 +374,14 @@ class Surface:
     def prompt(self):
         what = self.nearby()
         if not what:
-            return ""
+            return self.note()
         return "Press E to " + ("drive the rover" if what == "rover" else "get out" if what == "out" else what["called"])
+
+    def note(self):
+        """What there is to read here, such as a flag: "says" on one of a site's props."""
+        if not self.feet or self.game.awakening.nearest():
+            return ""
+        return next((site.note(*self.you()) for site in self.sites if site.note(*self.you())), "")
 
     # ---- The 3D client ----
 
@@ -505,8 +512,10 @@ class Surface:
         width, height = screen.get_size()
         prompt = self.prompt()
         if prompt:
-            text = words(prompt, (0, 255, 0))
-            art.text_on_strip(screen, text, (width // 2 - text.get_width() // 2, height - 60))
+            lines = textwrap.wrap(prompt, 72)
+            for k, line in enumerate(lines):
+                text = words(line, (0, 255, 0))
+                art.text_on_strip(screen, text, (width // 2 - text.get_width() // 2, height - 60 - 26 * (len(lines) - 1 - k)))
         r = self.driving
         if self.feet:
             keys = "Arrows: Walk | Space: Hop | E: Interact | Q: Menu"
