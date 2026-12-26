@@ -214,6 +214,8 @@ class Awakening:
 
     def nearest(self):
         """The closest thing within reach that this file looks after, or None."""
+        if self.game.surface.here() and not self.game.surface.feet:
+            return None                      # Get out of the rover first
         kinds = [CHARGER] + list(VEINS)
         if self.place() == "crash_site":
             kinds += list(BROKEN)

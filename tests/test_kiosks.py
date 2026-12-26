@@ -4,7 +4,7 @@ import props
 from test_maps import beside, reachable, solid_tiles
 
 PLACES = ("psyche_township", "shipyard_station", "high_bay", "rusty_rocket", "luna_spaceport", "ceres_port",
-          "pallas_wardenhouse", "the_core_museum", "old_crash_site")
+          "pallas_wardenhouse", "the_core_museum")
 
 
 def test_every_charger_is_a_kiosk():

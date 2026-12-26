@@ -473,6 +473,7 @@ class AsteroidFrontier:
     def load_location(self, location_id):
         """Load a specific location's map and NPCs"""
         print(f"Loading location: {location_id}")
+        location_id = self.surface.leads_to(location_id)     # The old crash site is part of the surface
     
         try:
             # Special handling for ship cabin
@@ -1114,6 +1115,7 @@ class AsteroidFrontier:
         # Return to ship cabin
         return self.enter_ship_cabin()
         print(f"Loading location: {location_id}")
+        location_id = self.surface.leads_to(location_id)     # The old crash site is part of the surface
     
         try:
             # Special handling for ship cabin

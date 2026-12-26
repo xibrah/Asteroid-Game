@@ -281,6 +281,7 @@ class SaveSystem:
                 # Load the location
                 self.game.load_location(location_id)
                 self.game.floors.put_back(save_data.get("floors"), save_data.get("player", {}).get("position"))
+                self.game.surface.put_back(location_id, save_data.get("player", {}).get("position"))
         
         # Restore ship data if space travel exists
         if "ship" in save_data and hasattr(self.game, 'space_travel') and hasattr(self.game.space_travel, 'ship'):

@@ -157,7 +157,7 @@ def test_saving():
     new_game()
     check("it loads", load("rover.json") and g.current_level["name"] == NAME, g.current_level["name"])
     check("in the rover, in the same place", g.surface.feet is None and math.dist(g.surface.you(), here) < 1, g.surface.you())
-    enter(door_to("old_crash_site"))
+    enter(door_to("shipyard_station"))
     quiet(g.save_system.save_game, "indoors")
     new_game()
     load("indoors.json")
@@ -176,7 +176,7 @@ def test_your_ship_stays():
     working_ship()
     quiet(g.dock_at_location, "psyche")
     leave("psyche_township")
-    for place in ("old_crash_site", "psyche_township", "shipyard_station"):
+    for place in ("shipyard_station", "psyche_township"):
         top_up()
         quiet(g.travel_to_location, place)
         check(f"walking to {place} leaves it where it was", g.current_level["name"] == place
@@ -241,7 +241,7 @@ def test_the_3d_client():
     go_out(door="T")
     s = g.surface
     told = json.loads(json.dumps(s.tell()))
-    check("it hears where everything is", told["riding"] is False and len(told["rover"]) == 3 and len(told["doors"]) == 5, told["doors"])
+    check("it hears where everything is", told["riding"] is False and len(told["rover"]) == 3 and len(told["doors"]) == 4, told["doors"])
     check("and your ship's letters", len(told["ship"]["rows"]) * told["ship"]["metres"] == told["ship"]["long"]
           and len(told["ship"]["rows"][0]) * told["ship"]["metres"] == told["ship"]["wide"], told["ship"])
     battery = g.awakening.battery

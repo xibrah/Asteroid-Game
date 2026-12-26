@@ -15,6 +15,16 @@ Your saves are safe: the tests save to a temporary folder, and check at the end 
 - `tests/test_*.py`: one file for each part of the game.
 - `tests/fixtures/`: copies of two old saves, to check that old saves still load.
 
+## 2026-12-25: The old crash site is part of the surface
+
+You walk or drive in through a gap in the rock on its east side, and nothing loads. It isn't a place behind a door any more.
+- `surface_site.py` lays a map on the surface. To add another: a letter on level ground in `assets/surface/psyche.csv`, and a line in `SITES`.
+- `surface.leads_to()` in `load_location` turns the old way in into the new one. "Old Crash Site" in the travel menu puts you at the gap.
+- A save made in the old site opens where you stood: `put_back()`, from `save_system.py`.
+- The veins, crates and charger are ordinary tiles, at the surface's own metres. You can't dig from the driver's seat.
+- Chapter one's `crash_site` is as it was.
+- Tests: `tests/test_old_crash_site.py`, `tests/test_surface.py`, `tests/test_kiosks.py`.
+
 ## 2026-12-25: The surface of Psyche, and a rover to drive on it
 
 Open ground between the township, the Shipyard's lift and the old crash site. It opens once your ship flies.
