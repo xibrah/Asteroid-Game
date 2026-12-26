@@ -37,6 +37,7 @@ import surface
 from surface import Surface
 import gun_range
 from gun_range import GunRange
+from gun_rules import GunRules
 import art
 
 # Initialize Pygame
@@ -127,6 +128,7 @@ class AsteroidFrontier:
         self.floors = StackedPlaces(self)
         self.surface = Surface(self)
         self.gun_range = GunRange(self)
+        self.gun_rules = GunRules(self)
         self.people_artist = art.PeopleArtist()
         art.dress_player(self.player)
         self.player.credits = 0
@@ -545,6 +547,7 @@ class AsteroidFrontier:
                 self.surface.arrive()
             if location_id == gun_range.NAME:
                 self.gun_range.arrive()
+            self.gun_rules.arrive()
 
             return True
 
@@ -2411,6 +2414,7 @@ class AsteroidFrontier:
                     self.player.update(keys, dt, None)
                 self.awakening.update(dt)
                 self.residents.update(dt)
+                self.gun_rules.update(dt)
                 self.update_hints()
             else:
                 # Handle map navigation if map tab is open and arrow keys are pressed

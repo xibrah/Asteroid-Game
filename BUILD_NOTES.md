@@ -39,6 +39,16 @@ You walk or drive in through a gap in the rock on its east side, and nothing loa
 - Chapter one's `crash_site` is as it was.
 - Tests: `tests/test_old_crash_site.py`, `tests/test_surface.py`, `tests/test_kiosks.py`.
 
+## 2026-12-25: Shooting anywhere
+
+Only in the 3D game. The flat one has nothing to shoot with. `gun_rules.py` decides what comes of it, and `assets/data/gun_rules.json` says which rule each place has, with the words, which have had their lore check.
+
+- Home, both crash sites and Psyche's surface: free. At home there are cans on your shelf and locker, once you own a gun.
+- Your ship: about one shot in three goes through the hull and costs 3% of it. That leaves a red patch to mend on a spacewalk. Shooting never takes the hull below 40%.
+- Towns, shops, the Rocket and the stations: people duck. Shots within ten seconds of each other are one disturbance. Each costs 2 points with whoever runs the place, and hitting somebody costs 5 more. At the third disturbance (a hit counts as two) somebody stops you, and the safety stays on until you leave and come back.
+- People bring it up for two township days when you talk to them. Nobody can be killed or hurt.
+- The Rocket and the Shipyard places cost no points, because no faction with points runs them.
+
 ## 2026-12-25: The surface of Psyche, and a rover to drive on it
 
 Open ground between the township, the Shipyard's lift and the old crash site. It opens once your ship flies.

@@ -125,6 +125,7 @@ class DialogueManager:
             self.dialogue_tree = scene
             if hasattr(npc, "resident") or npc.id == "coordinator":     # Story scenes have no small talk
                 self.story.game.gifts.add_to(npc, scene)
+                self.story.game.gun_rules.add_to(npc, scene)
             self.active_dialogue = scene.get_node("start")
             return self.active_dialogue
 
@@ -241,6 +242,7 @@ class DialogueManager:
     
             if self.story:
                 self.story.game.gifts.add_to(npc, self.dialogue_tree)
+                self.story.game.gun_rules.add_to(npc, self.dialogue_tree)
                 self.story.game.company.add_to(npc, self.dialogue_tree)
 
             # Start the dialogue

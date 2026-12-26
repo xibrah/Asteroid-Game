@@ -1,5 +1,5 @@
 {
-  "how_this_works": "What earns faction points. 'faction' is earth, mars, pallas or psyche_township. 'once_a_day' means it counts once each township day (DAY_SECONDS in residents.py), so selling ore one piece at a time doesn't help. 'buy:...' and 'sell:...' end with the person's id in npcs.json. Gifts are limited already: one a day for each person. Earth, Mars and Pallas get nothing yet.",
+  "how_this_works": "What earns faction points. 'faction' is earth, mars, pallas or psyche_township. 'once_a_day' means it counts once each township day (DAY_SECONDS in residents.py), so selling ore one piece at a time doesn't help. 'buy:...' and 'sell:...' end with the person's id in npcs.json. Gifts are limited already: one a day for each person. Earth, Mars and Pallas get nothing yet. 'shots_fired:...' and 'shot_somebody:...' end with who runs the place, and are what shooting there costs: gun_rules.py.",
   "actions": {
     "sell:leo": {"faction": "psyche_township", "points": 1, "once_a_day": true},
     "buy:storekeeper": {"faction": "psyche_township", "points": 1, "once_a_day": true},
@@ -8,7 +8,13 @@
     "finish_job": {"faction": "psyche_township", "points": 3},
     "meet_neighbour": {"faction": "psyche_township", "points": 2},
     "gift": {"faction": "psyche_township", "points": 1},
-    "gift_liked": {"faction": "psyche_township", "points": 2}
+    "gift_liked": {"faction": "psyche_township", "points": 2},
+    "shots_fired:psyche_township": {"faction": "psyche_township", "points": -2},
+    "shot_somebody:psyche_township": {"faction": "psyche_township", "points": -5},
+    "shots_fired:pallas": {"faction": "pallas", "points": -2},
+    "shot_somebody:pallas": {"faction": "pallas", "points": -5},
+    "shots_fired:earth": {"faction": "earth", "points": -2},
+    "shot_somebody:earth": {"faction": "earth", "points": -5}
   },
   "mars_bank": {
     "how_this_works": "PLACEHOLDER words, for Max to write. When a tow costs more than you have, the Mars bank pays the rest and you owe it. {debt} is what you owe, {paid} what you just paid, {owed} what this tow added.",
