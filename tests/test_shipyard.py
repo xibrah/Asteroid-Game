@@ -133,7 +133,7 @@ def test_the_people():
                 import art
                 own = art.picture("characters", "asul")
                 still = [pygame.image.tostring(own.subsurface((column * 32, 0, 32, 44)), "RGBA") for column in (0, 2)]
-                check("Asul has her own picture, and never breathes", person.sheet is own and still[0] == still[1])
+                check("Asul has her own picture, with 1 and 3 the same", person.sheet is own and still[0] == still[1])
             top_up()
             check(f"you can talk to {person_id}", talk(person.name), g.game_state)
             g.dialogue_manager.end_dialogue()

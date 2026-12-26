@@ -407,42 +407,6 @@ class SaveSystem:
             print("No quicksave found")
             return False
 
-# Example method to add to your main game class to use the save system
-def add_save_system(self):
-    """Add the save system to the game"""
-    self.save_system = SaveSystem(self)
-    
-    # Track visited locations
-    if not hasattr(self, 'visited_locations'):
-        self.visited_locations = []
-    
-    # Add the current location to visited if not already there
-    if self.current_level and "name" in self.current_level:
-        location_id = self.current_level["name"]
-        if location_id not in self.visited_locations:
-            self.visited_locations.append(location_id)
-
-# Extend handle_events to include save/load hotkeys
-def handle_save_load_events(self, event):
-    """Handle save/load keyboard shortcuts"""
-    if event.type == pygame.KEYDOWN:
-        # F5 for quicksave
-        if event.key == pygame.K_F5:
-            self.save_system.quick_save()
-            
-        # F9 for quickload
-        elif event.key == pygame.K_F9:
-            self.save_system.quick_load()
-            
-        # F6 to show save menu
-        elif event.key == pygame.K_F6:
-            self.game_state = GameState.SAVE_MENU
-            
-        # F7 to show load menu
-        elif event.key == pygame.K_F7:
-            self.game_state = GameState.LOAD_MENU
-
-
 
 class SaveLoadMenu:
     def __init__(self, screen_width, screen_height):
