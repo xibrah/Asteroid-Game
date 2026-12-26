@@ -1,6 +1,7 @@
 # Asteroid Frontier RPG
 # The Sun in space: drawn at the middle of the system map, where everything orbits. Too close and its heat
-# eats your shield, then your hull, and drains the battery faster. Asteroids that drift into it burn up,
+# eats your shield, then your hull, and drains the battery faster. Without a hull that's the end of you
+# (dying.py), so it warns you while there's time to turn. Asteroids that drift into it burn up,
 # and the faction ships steer round it (space_npcs.py asks avoid()).
 #
 # The numbers are in assets/data/space_hazards.json, under "sun".
@@ -29,6 +30,8 @@ class Sun:
         self.picture = None        # Made the first time it's drawn
         self.glow = None
         self.heat = 0              # 0 outside the heat, 1 at the surface
+        self.ahead = False         # Whether you'll soon be in it, if you go on like this
+        self.last = None           # Where you were
 
     @property
     def pos(self):
@@ -53,8 +56,24 @@ class Sun:
     def battery_times(self, pos):
         return self.rules["battery_times"] if self.heat_at(pos) > 0 else 1
 
+    def look_ahead(self, pos, dt):
+        """Where you're going, from where you were last time."""
+        last, self.last = self.last, tuple(pos)
+        self.ahead = False
+        if not last or dt <= 0 or math.dist(last, pos) > self.radius:       # Put here, not flown here
+            return
+        steps = 20
+        times = self.rules["warn_seconds"] / dt / steps
+        self.ahead = any(self.heat_at([pos[i] + (pos[i] - last[i]) * times * step for i in (0, 1)]) > 0 for step in range(1, steps + 1))
+
+    def warning(self):
+        """What to tell you, or None."""
+        words = self.rules["words"]
+        return words["warning"] if self.heat > 0 else words["ahead"] if self.ahead else None
+
     def burn(self, ship, pos, dt):
         """Heat your ship for dt seconds: the shield first, then the hull. Returns True if the hull is gone."""
+        self.look_ahead(pos, dt)
         self.heat = self.heat_at(pos)
         damage = self.damage_per_second(pos) * dt
         if damage <= 0:
@@ -128,11 +147,12 @@ class Sun:
 
     def draw_heat(self, screen, font):
         """A warmer screen the closer you are, and a warning."""
-        if self.heat <= 0:
+        if not self.warning():
             return
-        tint = pygame.Surface(screen.get_size(), pygame.SRCALPHA)
-        tint.fill((255, 110, 30, int(30 + 110 * self.heat)))
-        screen.blit(tint, (0, 0))
+        if self.heat > 0:
+            tint = pygame.Surface(screen.get_size(), pygame.SRCALPHA)
+            tint.fill((255, 110, 30, int(30 + 110 * self.heat)))
+            screen.blit(tint, (0, 0))
         if int(pygame.time.get_ticks() / 300) % 2 or self.heat > .7:
-            words = font.render(self.rules["words"]["warning"], True, (255, 228, 120))
+            words = font.render(self.warning(), True, (255, 228, 120))
             screen.blit(words, (screen.get_width() // 2 - words.get_width() // 2, 90))

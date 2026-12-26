@@ -1,0 +1,11 @@
+{
+  "how_this_works": "What you read when your health runs out: dying.py. 'causes' has whatever can do it. 'page' is what you read. 'robots' is how many times harder it hits a robot, and you're one: leave it out for 1. A cause that isn't here, or has no page, says 'anything'.",
+  "title": "GAME OVER",
+  "next": "Back to your last save.",
+  "causes": {
+    "unit_27": {"page": "Terminated by Unit 27.\nOrder is restored in the township."},
+    "unit_27_yard": {"page": "Terminated by Unit 27.\nOrder is restored."},
+    "sun": {"page": "Too close to the Sun.\nEverything goes white."}
+  },
+  "anything": "Your systems stop. Everything goes quiet."
+}

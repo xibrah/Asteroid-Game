@@ -1,6 +1,6 @@
 {
   "sun": {
-    "_about": "The Sun, at the middle of the system map. Sizes are steps in space (the map's 1 is 6 here; Mercury goes round 900 out). Its heat reaches heat_times its radius: no harm at the edge, rising to surface_heat hull a second at its surface, and touching it costs touch_heat a second. Shields take heat first. In the heat, the battery drains battery_times as fast as usual. Asteroids that drift into it burn up, and ships steer round the heat with avoid_margin to spare.",
+    "_about": "The Sun, at the middle of the system map. Sizes are steps in space (the map's 1 is 6 here; Mercury goes round 900 out). Its heat reaches heat_times its radius: no harm at the edge, rising to surface_heat hull a second at its surface, and touching it costs touch_heat a second. Shields take heat first. In the heat, the battery drains battery_times as fast as usual. Asteroids that drift into it burn up, and ships steer round the heat with avoid_margin to spare. If you're heading for its heat, 'ahead' comes up warn_seconds before you're in it. It's the one thing in space that can end your game: dying.py.",
     "radius": 250,
     "heat_times": 3,
     "surface_heat": 25,
@@ -8,12 +8,10 @@
     "battery_times": 2,
     "glow_times": 2.2,
     "avoid_margin": 150,
+    "warn_seconds": 5,
     "words": {
-      "warning": "HULL HEATING",
-      "burned": [
-        "...",
-        "HULL FAILED. You flew too close to the Sun.\nA tug pulled what was left of you out, and towed your ship to {place}.\nThey patched the hull, and left a bill: {fee} credits."
-      ]
+      "ahead": "SUN AHEAD",
+      "warning": "HULL HEATING"
     }
   }
 }

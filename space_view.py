@@ -104,5 +104,5 @@ def space_view_state(space):
         "words": [[text, _rgb(color), _xy(where)] for text, color, where, until in fleet.floating
                   if until > clock and math.dist(where, here) <= NEAR],
         "sun": {"pos": _xy(sun.pos), "radius": sun.radius, "heat_radius": sun.heat_radius,
-                "heat": round(sun.heat, 3), "warning": sun.rules["words"]["warning"] if sun.heat > 0 else None},
+                "heat": round(sun.heat, 3), "warning": sun.warning()},
     }

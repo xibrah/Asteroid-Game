@@ -45,9 +45,9 @@ Only in the 3D game. The flat one has nothing to shoot with. `gun_rules.py` deci
 
 - Home, both crash sites and Psyche's surface: free. At home there are cans on your shelf and locker, once you own a gun.
 - Your ship: about one shot in three goes through the hull and costs 3% of it. That leaves a red patch to mend on a spacewalk. Shooting never takes the hull below 40%.
-- Towns, shops, the Rocket and the stations: people duck. Shots within ten seconds of each other are one disturbance. Each costs 2 points with whoever runs the place, and hitting somebody costs 5 more. At the third disturbance (a hit counts as two) somebody stops you, and the safety stays on until you leave and come back.
+- Towns, shops, the Rocket and the stations: people duck. Shots within ten seconds of each other are one disturbance. Each costs 2 points with the faction that runs security there, and hitting somebody costs 5 more. Then security comes: see "Who runs security".
 - People bring it up for two township days when you talk to them. Nobody can be killed or hurt.
-- The Rocket and the Shipyard places cost no points, because no faction with points runs them.
+- The Rocket costs no points, because Ruby runs her own security. The Shipyard costs Psyche points, because its security answers to #27.
 
 ## 2026-12-25: The sighted rifle, and a gun bench at home
 
@@ -57,6 +57,41 @@ Only in the 3D game. The flat one has nothing to shoot with. `gun_rules.py` deci
 - Parts change how one of your guns handles, by multiplying what `guns.json` says. The guns on the shop's counter stay as they were.
 - The flat game can buy and make everything, but still has nothing to shoot.
 - Tests: `tests/test_gun_bench.py`.
+
+## 2026-12-25: Dying, and #27
+
+- `dying.py` is the one rule for getting hurt: `game.awakening.dying.hurt(how much, "what did it")`. At zero you read one page, and then `settings.come_back()` puts you in the newest save of this game. `back()` is what happens at zero, so a backup of yourself would go there. Health comes back by itself after 8 quiet seconds.
+- `assets/data/dying.json` has a page for each cause, and `robots`: how many times harder a cause hits a robot, which you are. Nothing uses that yet. It's for explosives.
+- In space only the Sun ends the game. "SUN AHEAD" comes up 5 seconds before you'd be in its heat. Everything else in space still gets you a tow.
+- #27 is the only one who uses force on Psyche, the township and the Shipyard alike (`"does": "kill"` in `gun_rules.json`). The first time, people ask you kindly. Another shot 3 seconds later, or hitting somebody else, brings #27, who warns you once. A shot after that and #27 kills you in about 3 seconds. Putting your gun away ends it at any moment. After 5 minutes without a shot the warning is forgotten.
+- #27 follows you through doors on Psyche, but never leaves the spot the story needs in here: only the 3D game's figure walks. Before your home has power, #27 doesn't come at all.
+- Nothing is saved for 8 seconds after you're hurt, or while #27 is coming, warning you or has you (`save_system.danger()`). Putting your gun away ends that.
+- Two more mods: a long scope for the Longshot, and a small scope for the pistol. A mod's `sets` puts values in `guns.json`'s place, where `times` multiplies them.
+- Tests: `tests/test_gun_rules.py`, `tests/test_sun.py`, `tests/test_gun_bench.py`.
+
+## 2026-12-25: Who runs security
+
+`"security"` in `assets/data/gun_rules.json` has one entry for each area, and every town place names one. Each says which faction runs it, who comes for you, whether they kill or take, and what they say.
+
+| Where | Faction | Who | Does |
+|---|---|---|---|
+| Psyche Township, its shops, the Shipyard | Psyche Township | #27 | kill |
+| Ceres Port | Earth | a sheriff | take |
+| Luna Spaceport | Earth | port police | take |
+| The Rusty Rocket | none, Ruby's own | the bouncer | take |
+| Pallas Wardenhouse, the Core Museum | Pallas | a robot guard | take |
+
+- `game.gun_rules.security(place)` returns `{id, faction, who: {id, name, kit}, does}` or None, for anything that wants to know whose place it is. Faction agents can read it.
+- Take: you're asked once. Another shot 3 seconds later, or hitting somebody, and they walk over and take the guns in your hands. If you've put them away by then, nothing happens. Draw another gun and they show you out: to your ship if it's docked there, and otherwise next door.
+- A gun they've taken never leaves your inventory. `gun_rules.kept` only keeps it out of your hands, and it isn't saved. Any other place, loading, dying or a tow ends it. So a gun can't be lost.
+- The 3D game's figure walks over (`law.js`). Whoever isn't in `npcs.json` (the sheriff, the port police, the museum's robot guard) comes in by the door and leaves again when you aren't looking.
+- Tests: `tests/test_gun_rules.py`.
+
+## 2026-12-25: New_Droid's flag, the headgear and the landing zone
+
+- The stake at the old crash site is New_Droid's own flag. Any prop on a site can have "says", in its `_props.json`: you read it when you stand by it. No fee, and nothing is saved.
+- The surface's door to the township is "Old Main Headgear". `PADS` in `surface.py` marks ground for ships to land on, round one of the `BERTHS`.
+- Tests: `tests/test_old_crash_site.py`, `tests/test_surface.py`.
 
 ## 2026-12-25: The surface of Psyche, and a rover to drive on it
 

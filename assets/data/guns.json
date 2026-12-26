@@ -17,7 +17,7 @@
     "sighted_rifle": {
       "model": "rifle", "voxels": 90, "grip": [4, 51, 6], "muzzle": [4, 0, 14], "screen": [4, 58.2, 12.5], "per_second": 1.1,
       "magazine": 5, "reload": 2, "pellets": 1, "spread": 0.03, "kick": 6, "sound": "rifle", "long": true, "help": 0.12,
-      "fore": [4, 25, 9], "scope": {"at": [4, 60.3, 20], "radius": 0.032, "sees": 7, "steady": 0.92}
+      "fore": [4, 25, 9], "scope": {"at": [4, 60.3, 20], "radius": 0.032, "sees": 8.5, "flat": 17, "steady": 0.92}
     }
   }
 }

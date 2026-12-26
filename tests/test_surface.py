@@ -201,6 +201,20 @@ def test_your_ship_stays():
     check("which hasn't moved", g.docked_location == "psyche_township")
 
 
+def test_township_landing():
+    go_out(door="T")
+    s = g.surface
+    pad = s.pads()[0]
+    ship, headgear = s.ship, door_to("psyche_township", "T")
+    check("your ship stands in the middle of the pad", math.dist((ship["x"], ship["z"]), (pad["x"], pad["z"])) < .1)
+    check("and fits on it", math.hypot(ship["wide"], ship["long"]) / 2 < pad["size"], (ship, pad))
+    check("a short walk from the headgear", math.dist((pad["x"], pad["z"]), (headgear["x"], headgear["z"])) < 75)
+    check("the names", (pad["name"], headgear["name"]) == ("Township Landing", "Old Main Headgear"))
+    check("the 3D client hears about it", json.loads(json.dumps(s.tell()))["pads"] == s.pads())
+    stand_at(pad["x"] + pad["size"] - 1, pad["z"])
+    check("you can walk on it", not s.blocked(*s.you()))
+
+
 def test_on_the_flight_deck():
     working_ship()
     g.docked_location = "flight_deck"

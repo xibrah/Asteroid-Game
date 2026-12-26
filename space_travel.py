@@ -214,7 +214,7 @@ class SpaceTravel:
         if hasattr(self, 'asteroid_field'):
             self.sun.burn_asteroids(self.asteroid_field)
         if self.sun.burn(self.ship, self.ship_pos, dt):
-            self.fleet.shot_down = "sun"     # The main game tows you
+            self.fleet.shot_down = "sun"     # That's the end of you
 
         if self.nav:
             self.fleet.update(dt, self.nav)

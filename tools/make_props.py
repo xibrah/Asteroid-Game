@@ -630,6 +630,16 @@ def claim_stake():
     return outline(img)
 
 
+def claim_flag():
+    """New_Droid's own flag: the colour of their light, with their visor on it. The green stakes are plots still free. 1 x 2."""
+    img = canvas(T, 2 * T)
+    vline(img, 8, 6, 60, (110, 84, 64)); vline(img, 9, 6, 60, (150, 110, 80))
+    rect(img, 10, 8, 29, 23, (100, 230, 230)); hline(img, 10, 29, 8, (207, 255, 255)); hline(img, 10, 29, 23, (60, 159, 156))
+    rect(img, 14, 12, 25, 19, (205, 210, 225)); rect(img, 15, 14, 24, 16, (39, 39, 54)); rect(img, 21, 14, 23, 16, (100, 230, 230))
+    rect(img, 3, 56, 15, 60, (126, 126, 143)); px(img, 6, 54, BRASS)
+    return outline(img)
+
+
 # ---------------------------------------------------------------- the old crash site
 
 def hull_scrap(seed=1):
@@ -969,6 +979,7 @@ PROPS = {
     "pipes_over": pipes_over,
     "brothel_front": brothel_front,
     "claim_stake": claim_stake,
+    "claim_flag": claim_flag,
     "hull_scrap_a": lambda: hull_scrap(1),
     "hull_scrap_b": lambda: hull_scrap(4),
     "crash_scar": crash_scar,

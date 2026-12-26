@@ -35,8 +35,9 @@ class GunRange:
     # ---- What the 3D client hears and says ----
 
     def arms(self):
-        """Every gun, and which of them you own. It's the same wherever you are."""
-        yours = [item.id for item in self.game.player.inventory.items if item.id in self.guns]
+        """Every gun, and which of them you own and can draw. Security may have one: gun_rules.py."""
+        kept = self.game.gun_rules.kept if hasattr(self.game, "gun_rules") else []
+        yours = [item.id for item in self.game.player.inventory.items if item.id in self.guns and item.id not in kept]
         return {"guns": self.guns, "carried": sorted(set(yours), key=list(self.guns).index)}
 
     def yours(self):
