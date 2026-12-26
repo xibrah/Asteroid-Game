@@ -39,6 +39,11 @@ class GunRange:
         yours = [item.id for item in self.game.player.inventory.items if item.id in self.guns]
         return {"guns": self.guns, "carried": sorted(set(yours), key=list(self.guns).index)}
 
+    def yours(self):
+        """arms(), and how your own guns handle with what you've made for them at home: gun_bench.py."""
+        arms, bench = self.arms(), self.game.home.bench
+        return dict(arms, yours={gun: bench.spec(gun) for gun in arms["carried"]}, loads=bench.loads)
+
     def tell(self):
         """Everything range.js needs when you come into the shop. Plain enough for JSON."""
         return {"letters": "\n".join(self.game.current_level["layout"]), "guns": self.guns, "counter": self.counter,

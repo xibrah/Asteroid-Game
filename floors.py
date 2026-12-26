@@ -35,15 +35,20 @@ class Stack:
         self.floors, self.solid_letters = floors, solid
         self.low = LOW if low is None else low
         self.top = floors[-1]["height"] + roof
-        self.found = set()       # False walls somebody has opened, as "floor,x,z". They go in the save
+        self.found = set()       # False walls and locked doors somebody has opened, as "floor,x,z". They go in the save
 
     def find(self, floor, x, z):
-        if self.at(floor, x, z) == "%":
+        letter = self.at(floor, x, z)
+        if letter == "%" or self.locked(letter):
             self.found.add(f"{floor},{math.floor(x)},{math.floor(z)}")
+
+    def locked(self, letter):
+        """Can it be opened? Anything solid can, such as a hatch, but not rock or nothing."""
+        return letter in self.solid_letters and letter not in "W~"
 
     def wall(self, floor, x, z, found=None):
         letter = self.at(floor, x, z)
-        if letter == "%":
+        if letter == "%" or self.locked(letter):
             return f"{floor},{math.floor(x)},{math.floor(z)}" not in (self.found if found is None else found)
         return letter in self.solid_letters
 
@@ -179,18 +184,57 @@ class Stack:
                     go(stop, x, z)
         return seen
 
-    def shown(self):
-        """The maps as they look to somebody who hasn't found everything: a false wall is a wall, and so is whatever is
-        behind it. Only these are drawn, or sent to a player, so a secret can't be read out of the data."""
+    def secret(self):
+        """What's behind the false walls nobody has found."""
         everything = {f"{floor},{x},{z}" for floor, one in enumerate(self.floors)
                       for z, row in enumerate(one["rows"]) for x, letter in enumerate(row) if letter == "%"}
-        secret = self.reach(everything) - self.reach()
+        return self.reach(everything | self.found) - self.reach()
+
+    def seen(self, secret):
+        """What you could see from the squares you can walk to: (the squares, and the openings you'd see from beneath).
+        You see over low things and openings, and down through them. Locked doors and walls stop you."""
+        squares, over, following = set(), set(), []
+
+        def look(floor, x, z, beneath=False):
+            key, letter = f"{floor},{x},{z}", self.at(floor, x, z)
+            if letter == "~" or key in secret or key in squares or beneath and (letter != "o" or key in over) or \
+                    letter == "o" and f"{self.below(floor, x, z)},{x},{z}" in secret or \
+                    self.wall(floor, x, z) and letter not in self.low:
+                return
+            (over if beneath else squares).add(key)
+            following.append((floor, x, z, beneath))
+        for key in self.reach():
+            look(*map(int, key.split(",")))
+        while following:
+            floor, x, z, beneath = following.pop()
+            for dx, dz in WAYS.values():
+                look(floor, x + dx, z + dz, beneath)
+            if not beneath:
+                look(self.above(floor, x, z), x, z, True)
+                if self.at(floor, x, z) == "o":
+                    look(self.below(floor, x, z), x, z)
+        return squares, over
+
+    def shown(self):
+        """The maps as they look to somebody who hasn't been everywhere. A false wall is a wall, and so is whatever is behind it
+        or behind a locked door. A floor you can't see any of is nothing at all, so ~. Only these are drawn, or sent to a
+        player, so a secret can't be read out of the data."""
+        secret = self.secret()
+        squares, over = self.seen(secret)
+        known = {int(key.split(",")[0]) for key in squares | over}
+
+        def by(floor, x, z, some):
+            return any(f"{floor},{x + dx},{z + dz}" in some for dx in (-1, 0, 1) for dz in (-1, 0, 1))
 
         def look(floor, x, z, letter):
-            hidden = f"{floor},{x},{z}" in secret or \
-                letter == "o" and f"{self.below(floor, x, z)},{x},{z}" in secret or \
-                letter == "%" and f"{floor},{x},{z}" not in self.found
-            return self.behind(floor) if hidden else letter
+            key = f"{floor},{x},{z}"
+            if floor not in known:
+                return "~"
+            if letter in "W~" or key in squares or key in over:
+                return " " if self.locked(letter) and key in self.found else letter       # A door that's open now is floor
+            hidden = key in secret or letter == "%" or letter == "o" and f"{self.below(floor, x, z)},{x},{z}" in secret
+            beside = by(floor, x, z, over) or self.wall(floor, x, z) and by(floor, x, z, squares)
+            return letter if beside and not hidden else self.behind(floor)
         return [["".join(look(floor, x, z, letter) for x, letter in enumerate(row)) for z, row in enumerate(one["rows"])]
                 for floor, one in enumerate(self.floors)]
 

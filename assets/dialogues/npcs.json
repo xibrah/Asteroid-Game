@@ -443,7 +443,7 @@
       "human": true,
       "shop_name": "The Loud End",
       "shop_tabs": ["goods"],
-      "shop_inventory": ["space_pistol", "mining_laser", "scattergun"]
+      "shop_inventory": ["space_pistol", "mining_laser", "scattergun", "sighted_rifle"]
     },
     {
       "id": "luna_clerk",
@@ -799,7 +799,7 @@
         120,
         170
       ],
-      "description": "PLACEHOLDER line, for the author to rewrite. Asul, she: Vega Industries' perpetual fiduciary, who runs the station's operations for Stella. Too perfect, and nothing else gives her away (the author). Doesn't know you.",
+      "description": "Asul, Vega Industries' operations manager. Look: immaculate cream suit, dark chignon; see the art notes.",
       "dialogue": {
         "default": [
           "Operations. If it's about a delivery, leave it with me. If you want Stella, she's down in the township."

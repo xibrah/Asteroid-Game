@@ -86,6 +86,29 @@
       "effects": []
     },
     {
+      "id": "sighted_rifle",
+      "name": "Longshot",
+      "type": "weapon",
+      "subtype": "firearm",
+      "description": "A long barrel and a good piece of glass. For things you'd rather not walk up to.",
+      "lore": "",
+      "icon": "sighted_rifle_icon.png",
+      "sprite": "sighted_rifle_sprite.png",
+      "value": 420,
+      "weight": 5.0,
+      "stackable": false,
+      "properties": {
+        "damage": 45,
+        "range": 30,
+        "fire_rate": 1.1,
+        "accuracy": 98,
+        "durability": 100,
+        "max_durability": 100
+      },
+      "requirements": {},
+      "effects": []
+    },
+    {
       "id": "light_armor",
       "name": "Light Armor Vest",
       "type": "armor",

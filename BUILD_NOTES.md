@@ -15,6 +15,49 @@ Your saves are safe: the tests save to a temporary folder, and check at the end 
 - `tests/test_*.py`: one file for each part of the game.
 - `tests/fixtures/`: copies of two old saves, to check that old saves still load.
 
+## 2026-12-25: The settings page
+
+The last tab behind Q: Save, Load and Quit. VR shows the same page on its own panel.
+- `settings_page.py`: `page()` says what's on it, and `press()` is told what you picked. Every word is in `assets/data/settings_page.json`.
+- Three saves of your own, `saves/Save 1.json` to `Save 3.json`. Nothing else writes over them. Load lists every save in the
+  folder, and F6 and F7 list these too.
+- Loading keeps the game you leave as `The game you left.json`. A save that's damaged, or goes wrong halfway, leaves you
+  in the game you were in.
+- Quit goes where Esc goes: the start screen.
+- `save_system.py`: a save is written beside the old one and then swapped in, so one cut short can't spoil it. A save made on a
+  spacewalk has you back in the cabin, where it used to leave you in an empty room.
+- The menu's open and shut in one place now: `open_tab()`, `close_menu()` and `menu_showing()` in the main game.
+- Tests: `tests/test_settings_page.py`.
+
+## 2026-12-25: The old crash site is part of the surface
+
+You walk or drive in through a gap in the rock on its east side, and nothing loads. It isn't a place behind a door any more.
+- `surface_site.py` lays a map on the surface. To add another: a letter on level ground in `assets/surface/psyche.csv`, and a line in `SITES`.
+- `surface.leads_to()` in `load_location` turns the old way in into the new one. "Old Crash Site" in the travel menu puts you at the gap.
+- A save made in the old site opens where you stood: `put_back()`, from `save_system.py`.
+- The veins, crates and charger are ordinary tiles, at the surface's own metres. You can't dig from the driver's seat.
+- Chapter one's `crash_site` is as it was.
+- Tests: `tests/test_old_crash_site.py`, `tests/test_surface.py`, `tests/test_kiosks.py`.
+
+## 2026-12-25: Shooting anywhere
+
+Only in the 3D game. The flat one has nothing to shoot with. `gun_rules.py` decides what comes of it, and `assets/data/gun_rules.json` says which rule each place has, with the words, which have had their lore check.
+
+- Home, both crash sites and Psyche's surface: free. At home there are cans on your shelf and locker, once you own a gun.
+- Your ship: about one shot in three goes through the hull and costs 3% of it. That leaves a red patch to mend on a spacewalk. Shooting never takes the hull below 40%.
+- Towns, shops, the Rocket and the stations: people duck. Shots within ten seconds of each other are one disturbance. Each costs 2 points with whoever runs the place, and hitting somebody costs 5 more. At the third disturbance (a hit counts as two) somebody stops you, and the safety stays on until you leave and come back.
+- People bring it up for two township days when you talk to them. Nobody can be killed or hurt.
+- The Rocket and the Shipyard places cost no points, because no faction with points runs them.
+
+## 2026-12-25: The sighted rifle, and a gun bench at home
+
+- Longshot (`sighted_rifle` in the files), at The Loud End. In `guns.json`, `scope` and `fore` are what make it one you look through and hold with two hands.
+- The gun bench is furniture, from the township store. `gun_bench.py` is all of it, and `home.py` opens and saves it. The words, prices and what each thing does are in `assets/data/gun_bench.json`.
+- Your own rounds: a box costs ore, from what you carry and then from your locker. They go in first, the last made before the rest. Plain rounds stay free.
+- Parts change how one of your guns handles, by multiplying what `guns.json` says. The guns on the shop's counter stay as they were.
+- The flat game can buy and make everything, but still has nothing to shoot.
+- Tests: `tests/test_gun_bench.py`.
+
 ## 2026-12-25: The surface of Psyche, and a rover to drive on it
 
 Open ground between the township, the Shipyard's lift and the old crash site. It opens once your ship flies.
@@ -143,7 +186,7 @@ levels come later.
 - The Mars bank is still the plaza's charger, under the south arches. High Bay's charger only charges.
 - People, in `npcs.json`, one placeholder line each (Lore okayed them): Asul (3) and a Navy Acceptance Officer (5) on the
   plaza; Chief Engineer Rodrigues (1), Jack (2) and Priya (3) in High Bay. The books don't describe them, so their looks
-  are guesses, except Asul's: the author wants her too perfect, with no other tell (`tools/make_asul.py`). The plaza's 1, 2 and 4 are empty.
+  are guesses. Asul, Vega Industries' operations manager. Look: immaculate cream suit, dark chignon; see the art notes. The plaza's 1, 2 and 4 are empty.
 - Pictures: `tools/make_plaza.py` and `tools/make_high_bay.py`.
 - Tests: `tests/test_shipyard.py`.
 
@@ -495,6 +538,5 @@ If the battery runs out, somebody carries you to power and leaves a bill. Credit
 
 ### Not done
 - Mars, Luna, Vesta and the other planets still land in a blank room with no charger.
-- Loading a save puts you at the map's starting point, not where you stood.
 - Nothing uses the witness yet.
 - Undecided: how Dex's case ended, and where Zack is now.

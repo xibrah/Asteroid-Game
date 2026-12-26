@@ -1,11 +1,10 @@
-# Old Crash Site (a place to mine, once your ship flies)
+# Old Crash Site (part of the surface, once your ship flies: surface_site.py lays it there)
 # The same ground as crash_site.csv, which is only for chapter one. The ship is gone.
 # Legend:
 # W = Rock. A W on its own is a scrap of hull (old_crash_site_props.json puts the picture on it)
 # I = Iron vein   U = Copper vein   N = Titanium vein
 # S = Crates left behind     Z = Charging station
-# E = Exit (to Psyche Township)
-# @ = Player starting position
+# The gap in the rock on the east is the way in. Keep it 7 squares wide or more, for the rover
 
 WWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWW
 WWWW        WWW           WWWWW    WWW
@@ -16,13 +15,13 @@ W    W                          UU   W
 W          W   W                 U   W
 W                                    W
 W                I W            W Z  W
-W           N            WW          W
-W   W        N          WWWW         W
-W              I         WW         EW
-W   U       W                     @ EW
-W                     UU            EW
-W              I       U             W
-W    W        II W                   W
+W           N            WW
+W   W        N          WWWW
+W              I         WW
+W   U       W
+W                     UU
+W              I       U
+W    W        II W
 W     SS                             W
 W        W                     U     W
 W  S                  WWW            W

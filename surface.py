@@ -5,6 +5,8 @@
 # assets/surface/psyche.csv and the rover's in assets/rovers/rover.csv. surface_ground.py makes the hills and
 # surface_drive.py does the moving, in metres. This file has the doors, what stands on the surface, and the drawing.
 #
+# Some places are part of it, such as the old crash site: surface_site.py lays their maps on the ground.
+#
 # It opens once your ship flies. Chapter one's walk to the township stays as it was.
 #
 # In 3D, the headset or browser does the driving (surface.js). tell() is what it needs to know when you arrive, and hear()
@@ -19,6 +21,7 @@ import pygame
 import art
 import ship_art
 from surface_drive import STEP, Feet, Moving, Rover, drive, step, tune_for
+from surface_site import SITES, lay_sites
 from surface_ground import CELL, LETTER, Ground, hash01, read_letters, smooth
 
 # ---- Things to tune ----
@@ -50,7 +53,6 @@ DOORS = [
     {"letter": "Y", "to": "shipyard_station", "called": "take the lift up to the shipyard", "name": "Shipyard lift"},
     {"letter": "T", "to": "psyche_township", "called": "go down to the township", "name": "Mine airlock", "exit": 0},
     {"letter": "O", "to": "psyche_township", "called": "go in by the old way", "name": "Old way out", "exit": 1},
-    {"letter": "C", "to": "old_crash_site", "called": "look around the old crash site", "name": "Old Crash Site"},
 ]
 # Where your ship stands, for each place it can be docked: a letter, then metres east and south of it.
 # Docked on the flight deck, it's up there, not down here.
@@ -107,21 +109,42 @@ class Surface:
         down = self.game.player.rect.centery / max(1, self.game.current_level["height"])
         self.from_place = min(doors, key=lambda door: abs(door.get("exit", 0) - down))["letter"] if doors else None
 
+    def leads_to(self, place):
+        """Asked to load a place that's part of the surface: it's the surface that loads, with you at the way in."""
+        letter = next((letter for letter, name in SITES.items() if name == place), None)
+        if letter:
+            self.from_place = letter
+        return NAME if letter else place
+
+    def put_back(self, place, position):
+        """A save made in a site, from when it was a place of its own: back where you were in it."""
+        for site in self.sites if self.here() and position else ():
+            x, z = site.left + position["x"] / TILE + .5, site.top + position["y"] / TILE + .5
+            if site.name == place and site.holds(x, z) and not site.blocked(x, z):
+                self.feet = Feet(x, z, self.ground)
+                self.follow()
+                self.camera = self.you()
+
     def open(self):
         if self.ground:
             return
         self.ground = Ground(self.world)
         self.rover = Rover(read_letters(os.path.join("assets", "rovers", "rover.csv")))
         self.tune = tune_for(self.world)
+        self.sites = lay_sites(self.ground, self.game.props)
         self.scenery = Scenery(self.ground)
-        self.painter = Painter(self.ground)
+        self.painter = Painter(self.ground, self.sites)
         self.pictures = turned(rover_picture(self.rover))
         self.shadows = [dark(picture) for picture in self.pictures]
 
     def level(self):
-        """The surface, as the rest of the game knows a place: no tiles, and sized as if a metre were a tile."""
+        """The surface, as the rest of the game knows a place: sized as if a metre were a tile, with no tiles but its sites'."""
         self.open()
         groups = {name: pygame.sprite.Group() for name in ("walls", "floor", "objects", "doors", "all_sprites")}
+        for site in self.sites:
+            for tile in site.tiles():
+                groups["objects"].add(tile)
+                groups["all_sprites"].add(tile)
         return dict(groups, name=NAME, width=self.ground.wide * TILE, height=self.ground.long * TILE, layout=[],
                     markers={}, npc_positions={}, player_start=(TILE, TILE))
 
@@ -166,7 +189,8 @@ class Surface:
         """Where you stand after coming out of a door."""
         if door == "ship" and self.ship:
             return self.ship_door()
-        return next(((d["x"], d["z"] + .8) for d in self.doors() if d.get("letter") == door), self.scenery.doors["Y"])
+        x, z = self.scenery.doors.get(door, self.scenery.doors["Y"])
+        return x, z + .8
 
     def doors(self):
         found = [dict(door, x=self.scenery.doors[door["letter"]][0], z=self.scenery.doors[door["letter"]][1]) for door in DOORS]
@@ -184,7 +208,7 @@ class Surface:
             game.enter_ship_cabin()
             return
         game.load_location(door["to"])
-        if "exit" in door or door["to"] in ("shipyard_station", "old_crash_site"):
+        if "exit" in door or door["to"] == "shipyard_station":
             self.stand_inside(door.get("exit", 1))
 
     def stand_inside(self, part):
@@ -238,7 +262,7 @@ class Surface:
 
     def blocked(self, x, z):
         ship = self.ship
-        return self.scenery.blocked(x, z) or bool(ship) and abs(x - ship["x"]) < ship["wide"] / 2 + .3 and \
+        return self.scenery.blocked(x, z) or any(site.blocked(x, z) for site in self.sites) or bool(ship) and abs(x - ship["x"]) < ship["wide"] / 2 + .3 and \
             abs(z - ship["z"]) < ship["long"] / 2 + .3
 
     def bump_ship(self):
@@ -317,6 +341,8 @@ class Surface:
             self.get_out()
         elif what:
             self.leave(what)
+        elif self.game.awakening.nearest():
+            return self.game.awakening.use()     # A vein or a charger, in a site
         return what is not None
 
     def nearby(self):
@@ -324,6 +350,8 @@ class Surface:
         r = self.driving
         if not self.feet:
             return "out" if abs(r.speed) < GET_OUT_SPEED and not r.air and self.way_out() else None
+        if self.game.awakening.nearest():
+            return None              # Something you can touch comes before the rover, which you can reach from further off
         x, z = self.you()
         doors = [door for door in self.doors() if math.dist((door["x"], door["z"]), (x, z)) < DOOR_REACH]
         if doors:
@@ -362,7 +390,8 @@ class Surface:
             letters = file.read()
         doors = [{key: door[key] for key in ("to", "letter", "called", "name", "x", "z") if key in door} for door in self.doors()]
         return {"world": self.world, "ground": ground, "rover_letters": letters, "tune": self.tune, "riding": self.feet is None,
-                "rover": [r.x, r.z, r.heading], "you": list(self.you()), "ship": ship, "doors": doors, "heard": self.heard}
+                "rover": [r.x, r.z, r.heading], "you": list(self.you()), "ship": ship, "doors": doors, "heard": self.heard,
+                "sites": [site.tell() for site in self.sites]}
 
     def hear(self, message):
         """Something the 3D client said. Returns False if it made no sense, and then nothing has changed."""
@@ -442,6 +471,9 @@ class Surface:
                 spot = place(x + math.cos(heading) * out, z + math.sin(heading) * out)
                 screen.fill((58, 49, 57), (spot[0] - 2, spot[1] - 2, 5, 5))
         self.scenery.draw_ground(screen, place)
+        level, foot = self.game.current_level, self.you()[1]
+        for site in self.sites:
+            site.draw(screen, level, place, SCALE, up_to=foot)
         r = self.driving
         if self.ship:
             box = self.ship_picture.get_rect(center=place(self.ship["x"], self.ship["z"]))
@@ -464,6 +496,8 @@ class Surface:
             screen.blit(shadow, shadow.get_rect(center=(x, z)))
             up = max(0, self.feet.y - self.ground.high(self.feet.x, self.feet.z)) * SCALE
             screen.blit(image, image.get_rect(midbottom=(x, z + 2 - up)))
+        for site in self.sites:
+            site.draw(screen, level, place, SCALE, after=foot)
         self.scenery.draw_over(screen, place, self.you())
 
     def draw_ui(self, screen):
@@ -496,6 +530,8 @@ class Surface:
             pygame.draw.circle(screen, rgb(color), spot, size)
         for door in self.doors():
             dot(door["x"], door["z"], "#4da6ff" if door["to"] == "ship_cabin" else WARM, 3)
+        for site in self.sites:
+            dot(site.left + site.wide / 2, site.top + site.long / 2, WARM, 3)
         dot(self.driving.x, self.driving.z, BRASS, 3)
         dot(*self.you(), "#ffffff", 2)
 
@@ -536,8 +572,8 @@ def turned(picture, turns=72):
 
 class Painter:
     """Paints the ground, a square at a time, just before you get to it."""
-    def __init__(self, ground):
-        self.ground = ground
+    def __init__(self, ground, sites=()):
+        self.ground, self.sites = ground, sites
         self.chunks = {}
         self.colors = {name: [rgb(one) for one in colors] for name, colors in COLORS.items()}
         self.size = round(CHUNK * CELL * SCALE)
@@ -605,6 +641,8 @@ class Painter:
             r = max(2, rock.r * SCALE)
             if -r * 3 < x < self.size + r * 3 and -r * 3 < z < self.size + r * 3:
                 self.rock(picture, x, z, r, rock)
+        for site in self.sites:
+            site.paint(picture, left, top, SCALE, rgb("#73626b"), lit)
         return picture.convert() if pygame.display.get_surface() else picture
 
     def rock(self, picture, x, z, r, rock):
@@ -706,20 +744,7 @@ class Scenery:
         self.airlock("O", 5, WARM)
         self.mast(ox + 6, oz + 2, WARM, .7)
 
-        # The old crash site: a ring of rock with a way in on the east, the ore, and scraps of hull
-        for k in range(26):
-            angle = k / 26 * math.tau
-            if angle < .35 or angle > math.tau - .35:
-                continue
-            x, z = cx + math.cos(angle) * 21, cz + math.sin(angle) * 16
-            self.low.append((x, z, 4.4, 3.8, "#514752" if k % 2 else "#5d4f5a"))
-            ground.add_solid(x, z, 2, 1.6 + (k * 7 % 5) * .5)
-        for x, z, color in ((-9, -6, "#a5684e"), (2, 8, "#a5684e"), (10, -7, "#d68646"), (-6, 7, "#d68646"),
-                            (-13, 1, "#cfcfe6"), (6, -10, "#cfcfe6")):
-            self.low.append((cx + x, cz + z, 1.8, 1.8, color))
-            ground.add_solid(cx + x, cz + z, 1.2, 1.2)
-        for x, z in ((-3, -3), (5, 2), (-8, 3)):
-            self.low.append((cx + x, cz + z, 2.6, 1.6, PALE))
+        # The old crash site is a real place: surface_site.py. Here are only its red lamp and the way in
         self.mast(cx + 22, cz + 9, RED, .7)
         self.doors["C"] = (cx + 18, cz)
 

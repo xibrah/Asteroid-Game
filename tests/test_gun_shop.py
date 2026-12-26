@@ -47,7 +47,7 @@ def test_buying_a_gun():
     go_in()
     g.player.credits = 1000
     rows = {row["id"]: row for row in g.shops.goods(keeper())}
-    check("three guns for sale", set(rows) == {"space_pistol", "mining_laser", "scattergun"})
+    check("four guns for sale", set(rows) == {"space_pistol", "mining_laser", "scattergun", "sighted_rifle"})
     check("at their price", rows["space_pistol"]["price"] == 150)
     check("you have none yet", g.gun_range.arms()["carried"] == [])
     g.shops.buy(keeper(), rows["space_pistol"])

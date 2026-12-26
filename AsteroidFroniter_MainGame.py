@@ -19,6 +19,7 @@ from awakening import Awakening
 from story_scenes import StoryScenes
 from homestead import Homestead
 from quest_log import QuestLog
+from settings_page import SettingsPage
 from residents import Residents
 import factions
 from factions import FactionPoints
@@ -36,6 +37,7 @@ import surface
 from surface import Surface
 import gun_range
 from gun_range import GunRange
+from gun_rules import GunRules
 import art
 
 # Initialize Pygame
@@ -126,6 +128,7 @@ class AsteroidFrontier:
         self.floors = StackedPlaces(self)
         self.surface = Surface(self)
         self.gun_range = GunRange(self)
+        self.gun_rules = GunRules(self)
         self.people_artist = art.PeopleArtist()
         art.dress_player(self.player)
         self.player.credits = 0
@@ -147,17 +150,35 @@ class AsteroidFrontier:
         self.font = pygame.font.Font(None, 24)
         
         # Menu system
-        self.active_tab = 0  # 0: Items, 1: Self, 2: Map, 3: Quests
+        self.active_tab = 0  # 0: Items, 1: Self, 2: Map, 3: Quests, 4: Settings
         self.menu_open = False  # Track if the menu is open
     
         # Game flags
         self.show_inventory = False
         self.show_map = False
         self.show_quest_log = False
+        self.show_settings = False
 
         # Turn on saving/loading (F5/F6/F7/F9); this was written but never called
         self.add_save_system()
-    
+        self.settings = SettingsPage(self)
+
+    def menu_showing(self):
+        """Is the menu behind Q open?"""
+        return self.show_inventory or self.show_map or self.show_quest_log or self.show_settings
+
+    def open_tab(self, tab):
+        self.active_tab = tab
+        self.show_inventory = tab in [0, 1]  # Items or Self
+        self.show_map = tab == 2
+        self.show_quest_log = tab == 3
+        self.show_settings = tab == 4
+        self.settings.close()     # It starts from its first page each time
+
+    def close_menu(self):
+        self.show_inventory = self.show_map = self.show_quest_log = self.show_settings = False
+        self.settings.close()
+
     @property
     def collected_resources(self):
         """The ore you're carrying. There is only one pile, kept by the asteroid field."""
@@ -473,6 +494,7 @@ class AsteroidFrontier:
     def load_location(self, location_id):
         """Load a specific location's map and NPCs"""
         print(f"Loading location: {location_id}")
+        location_id = self.surface.leads_to(location_id)     # The old crash site is part of the surface
     
         try:
             # Special handling for ship cabin
@@ -525,6 +547,7 @@ class AsteroidFrontier:
                 self.surface.arrive()
             if location_id == gun_range.NAME:
                 self.gun_range.arrive()
+            self.gun_rules.arrive()
 
             return True
 
@@ -1461,7 +1484,7 @@ class AsteroidFrontier:
                 self.draw_ui()
         
             # Draw the menu if any menu view is active
-            if self.show_inventory or self.show_map or self.show_quest_log:
+            if self.menu_showing():
                 self.draw_menu_screen()
                 
         # Draw travel menu if in that state
@@ -1477,7 +1500,7 @@ class AsteroidFrontier:
                 self.nav.draw_arrow(screen, self.space_travel.ship_pos, top_speed)
                 self.awakening.draw_battery(screen, SCREEN_WIDTH - 244, 20)
 
-                if self.show_inventory or self.show_map or self.show_quest_log:
+                if self.menu_showing():
                     self.draw_menu_screen()
                 
         elif self.game_state == GameState.MERCHANT:
@@ -1498,7 +1521,7 @@ class AsteroidFrontier:
 
         # Low battery and the current step go on top of everything you play in
         if self.game_state in [GameState.OVERWORLD, GameState.DIALOGUE, GameState.SPACE_TRAVEL, GameState.MERCHANT]:
-            menu_open = self.show_inventory or self.show_map or self.show_quest_log
+            menu_open = self.menu_showing()
             busy = menu_open or self.game_state in [GameState.DIALOGUE, GameState.MERCHANT]
             # In space, leave room for "Press E to dock"
             in_space = self.game_state == GameState.SPACE_TRAVEL and not menu_open
@@ -1671,9 +1694,8 @@ class AsteroidFrontier:
         # Define tabs
         tab_y = panel_rect.y + 10
         tab_height = 40
-        tab_width = panel_rect.width // 4
-    
-        tabs = ["Items", "Self", "Map", "Quests"]
+        tabs = ["Items", "Self", "Map", "Quests", "Settings"]
+        tab_width = panel_rect.width // len(tabs)
     
         # Draw tabs
         for i, tab_name in enumerate(tabs):
@@ -1706,10 +1728,12 @@ class AsteroidFrontier:
             self.draw_map_tab(content_rect)
         elif self.active_tab == 3:
             self.draw_quests_tab(content_rect)
+        elif self.active_tab == 4:
+            self.settings.draw(screen, content_rect)
     
         # Draw navigation instructions
         nav_font = pygame.font.Font(None, 24)
-        nav_text = nav_font.render("Tab/1-4: Switch Tabs | Q: Close Menu", True, (150, 150, 150))
+        nav_text = nav_font.render("Tab/1-5: Switch Tabs | Q: Close Menu", True, (150, 150, 150))
         screen.blit(nav_text, (panel_rect.centerx - nav_text.get_width()//2, panel_rect.bottom - 30))
 
     def draw_items_tab(self, content_rect):
@@ -2075,24 +2099,17 @@ class AsteroidFrontier:
                 continue
 
             # First check if we're in any menu mode
-            menu_open = self.show_inventory or self.show_map or self.show_quest_log
+            menu_open = self.menu_showing()
         
             if menu_open:
                 # Handle menu navigation events
                 if event.type == pygame.KEYDOWN:
                     # Tab key or number keys for switching tabs
                     if event.key == pygame.K_TAB:
-                        self.active_tab = (self.active_tab + 1) % 4
-                        # Update flags based on active tab
-                        self.show_inventory = (self.active_tab in [0, 1])  # Items or Self
-                        self.show_map = (self.active_tab == 2)
-                        self.show_quest_log = (self.active_tab == 3)
+                        self.open_tab((self.active_tab + 1) % 5)
                         return True
-                    elif pygame.K_1 <= event.key <= pygame.K_4:
-                        self.active_tab = event.key - pygame.K_1
-                        self.show_inventory = (self.active_tab in [0, 1])
-                        self.show_map = (self.active_tab == 2)
-                        self.show_quest_log = (self.active_tab == 3)
+                    elif pygame.K_1 <= event.key <= pygame.K_5:
+                        self.open_tab(event.key - pygame.K_1)
                         return True
             
                     # N to pick the next destination on the map
@@ -2104,11 +2121,13 @@ class AsteroidFrontier:
                     elif self.active_tab == 3 and self.quest_log.handle_key(event.key):
                         return True
 
+                    # Save, load and quit
+                    elif self.active_tab == 4 and self.settings.key(event.key):
+                        return True
+
                     # Q to close menu
                     elif event.key == pygame.K_q:
-                        self.show_inventory = False
-                        self.show_map = False
-                        self.show_quest_log = False
+                        self.close_menu()
                         return True
             
                     # Map navigation with arrow keys - only when on map tab
@@ -2361,7 +2380,7 @@ class AsteroidFrontier:
         self.music.update(dt)
 
         # Planets keep moving unless the game is paused by a menu
-        paused = self.show_inventory or self.show_map or self.show_quest_log
+        paused = self.menu_showing()
         if not paused and self.game_state not in [GameState.MAIN_MENU, GameState.SAVE_MENU, GameState.LOAD_MENU]:
             self.nav.update(dt)
 
@@ -2376,7 +2395,7 @@ class AsteroidFrontier:
             keys = pygame.key.get_pressed()
         
             # Check if any UI menu is open before processing movement input
-            menu_open = self.show_inventory or self.show_map or self.show_quest_log
+            menu_open = self.menu_showing()
 
             if self.awakening.story:
                 pass  # Wait while the player reads
@@ -2395,6 +2414,7 @@ class AsteroidFrontier:
                     self.player.update(keys, dt, None)
                 self.awakening.update(dt)
                 self.residents.update(dt)
+                self.gun_rules.update(dt)
                 self.update_hints()
             else:
                 # Handle map navigation if map tab is open and arrow keys are pressed

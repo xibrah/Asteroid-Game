@@ -1,6 +1,6 @@
 {
-  "_about": "How each gun handles in 3D. Its name, damage and range are its item's, in assets/items/items.json: a scattergun's damage is for each of its pellets. 'counter' is what lies on the gun shop's counter to try. per_second is how fast it can fire; reload, heats_in and cools_in are seconds; spread and kick are degrees. model is the .vox in the 3D game, and voxels, grip, muzzle and screen belong to it.",
-  "counter": ["space_pistol", "space_pistol", "mining_laser", "scattergun"],
+  "_about": "How each gun handles in 3D. Its name, damage and range are its item's, in assets/items/items.json: a scattergun's damage is for each of its pellets. 'counter' is what lies on the gun shop's counter to try. per_second is how fast it can fire; reload, heats_in and cools_in are seconds; spread and kick are degrees. long guns hang over your shoulders and the rest at your hips. help is how many degrees off you can be and still hit, if it isn't the usual. fore is where your other hand steadies a long gun, and scope is one you look through: see scope.js. model is the .vox in the 3D game, and voxels, grip, muzzle and screen belong to it.",
+  "counter": ["space_pistol", "space_pistol", "mining_laser", "scattergun", "sighted_rifle"],
   "guns": {
     "space_pistol": {
       "model": "pistol", "voxels": 90, "grip": [3, 18, 6], "muzzle": [3, 0, 14], "screen": [3, 22.2, 13.5], "per_second": 5,
@@ -12,7 +12,12 @@
     },
     "scattergun": {
       "model": "scattergun", "voxels": 90, "grip": [4, 30, 6], "muzzle": [4, 0, 13], "screen": [4, 45.2, 13], "per_second": 1.6,
-      "magazine": 4, "reload": 1.7, "pellets": 8, "spread": 3.2, "kick": 10, "sound": "boom"
+      "magazine": 4, "reload": 1.7, "pellets": 8, "spread": 3.2, "kick": 10, "sound": "boom", "long": true
+    },
+    "sighted_rifle": {
+      "model": "rifle", "voxels": 90, "grip": [4, 51, 6], "muzzle": [4, 0, 14], "screen": [4, 58.2, 12.5], "per_second": 1.1,
+      "magazine": 5, "reload": 2, "pellets": 1, "spread": 0.03, "kick": 6, "sound": "rifle", "long": true, "help": 0.12,
+      "fore": [4, 25, 9], "scope": {"at": [4, 60.3, 20], "radius": 0.032, "sees": 7, "steady": 0.92}
     }
   }
 }

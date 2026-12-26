@@ -1,5 +1,5 @@
 {
-  "how_this_works": "PLACEHOLDER words, for Max to rewrite. Everything you can put in your home. 'size' is in tiles, across and down. 'on' is floor or wall. 'solid' means you can't walk through it. 'does' is what E does: storage or charge. 'shape' and 'color' are only used until there's a picture in assets/art/furniture.",
+  "how_this_works": "PLACEHOLDER words, for the author to rewrite. Everything you can put in your home. 'size' is in tiles, across and down. 'on' is floor or wall. 'solid' means you can't walk through it. 'does' is what E does: storage, charge or bench. 'shape' and 'color' are only used until there's a picture in assets/art/furniture.",
   "pieces": [
     {"id": "locker", "name": "Storage locker", "price": 60, "note": "Keeps ore and items. All your lockers share what's inside", "size": [1, 1], "on": "floor", "solid": true, "does": "storage", "shape": "box", "color": [86, 120, 170]},
     {"id": "charging_dock", "name": "Charging dock", "price": 150, "note": "Charge at home, for next to nothing", "size": [1, 1], "on": "floor", "solid": true, "does": "charge", "shape": "round", "color": [70, 200, 220]},
@@ -13,7 +13,8 @@
     {"id": "bed", "name": "Bed", "price": 120, "note": "For lying down anyway", "size": [1, 2], "on": "floor", "solid": true, "shape": "box", "color": [110, 90, 150]},
     {"id": "velvet_bed", "name": "Velvet bed", "price": 180, "note": "For lying down anyway, in style", "size": [1, 2], "on": "floor", "solid": true, "shape": "box", "color": [150, 40, 80]},
     {"id": "fringe_lamp", "name": "Fringed lamp", "price": 80, "note": "Pink light. It flatters everybody, even you", "size": [1, 1], "on": "floor", "solid": true, "shape": "round", "color": [240, 140, 150]},
-    {"id": "coat_rack", "name": "Coat rack", "price": 60, "note": "You don't own a coat. Visitors might", "size": [1, 1], "on": "floor", "solid": true, "shape": "round", "color": [110, 90, 80]}
+    {"id": "coat_rack", "name": "Coat rack", "price": 60, "note": "You don't own a coat. Visitors might", "size": [1, 1], "on": "floor", "solid": true, "shape": "round", "color": [110, 90, 80]},
+    {"id": "gun_bench", "name": "Gun bench", "price": 140, "note": "Load your own rounds, and fit parts to your guns", "size": [2, 1], "on": "floor", "solid": true, "does": "bench", "shape": "box", "color": [96, 74, 66]}
   ],
   "at_first": [
     {"id": "locker", "x": 13, "y": 9, "flip": false},

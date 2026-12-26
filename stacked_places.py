@@ -15,7 +15,9 @@
 #   "position": {"location": "...", "map_number": 2, "floor": 1}
 # Props: "floor": 1 in the place's _props.json. Without it, they're on floor 0, the lowest.
 # A building whose door is on an upper floor: "entrance_floor": 1, beside its "entrance".
-# Whoever and whatever is behind a false wall isn't there at all until you find it.
+# Whoever and whatever is behind a false wall or a locked door isn't there at all until it opens, and neither is a whole
+# floor you can't get to. A quest opens either with floors.open(place, floor, x, z), counting squares from 0. A solid
+# prop on a door's square goes when it opens.
 
 import math
 import os
@@ -48,7 +50,7 @@ class Floor:
 class StackedPlaces:
     def __init__(self, game):
         self.game = game
-        self.found = {}          # Place id -> the false walls you've found there
+        self.found = {}          # Place id -> the false walls and locked doors that are open there
         self.place = None        # The entry in locations.json, or None if you're somewhere with one floor
         self.stack = None
         self.floors = []
@@ -174,7 +176,7 @@ class StackedPlaces:
         return self.game.current_level
 
     def hidden(self, floor, x, y):
-        """Is this square behind a false wall you haven't found?"""
+        """Is this square something you can't know about yet, or a door that has opened?"""
         if not self.here() or not 0 <= y < len(self.rows[floor]) or not 0 <= x < len(self.rows[floor][y]):
             return False
         return self.rows[floor][y][x] != self.stack.at(floor, x, y)
@@ -283,8 +285,12 @@ class StackedPlaces:
         return bool(near) and self.find(self.on, *min(near)[1:])
 
     def find(self, floor, x, z, by_quest=False):
-        """Open a false wall for good. A quest has its own words, so then found_line isn't said. False if this isn't one, or it's open already."""
-        if not self.here() or self.stack.at(floor, x, z) != "%" or not self.stack.wall(floor, x, z):
+        """Open a false wall for good. A quest has its own words, so then found_line isn't said, and it can open a locked
+        door too. False if this can't be opened, or it's open already."""
+        if not self.here():
+            return False
+        letter = self.stack.at(floor, x, z)
+        if letter != "%" and not (by_quest and self.stack.locked(letter)) or not self.stack.wall(floor, x, z):
             return False
         self.stack.find(floor, x, z)
         self.remember(self.place["id"], floor, x, z)
@@ -301,7 +307,7 @@ class StackedPlaces:
         return True
 
     def open(self, place, floor, x, z):
-        """For a quest: open this false wall, wherever you are. If you're not there now, it's open when you next come."""
+        """For a quest: open this false wall or locked door, wherever you are. If you're not there now, it's open when you next come."""
         if self.here() and self.place["id"] == place:
             return self.find(floor, x, z, by_quest=True)
         self.remember(place, floor, x, z)
@@ -383,11 +389,13 @@ class StackedPlaces:
         """Everything it needs to draw and walk this place, without anything you haven't found. None if there's one floor."""
         if not self.here():
             return None
+        known = [any(row.strip("~") for row in rows) for rows in self.rows]
+        count = max(n for n, some in enumerate(known) if some) + 1       # Nothing about floors above the last you know
         return {
             "place": self.place["id"], "changes": self.changes, "floor": self.on, "feet": round(self.feet, 3),
             "solid": self.stack.solid_letters,
-            "floors": [{"height": floor["height"], "called": floor.get("called", ""), "rows": rows}
-                       for floor, rows in zip(self.place["floors"], self.rows)],
+            "floors": [{"height": floor["height"], "called": floor.get("called", "") if some else "", "rows": rows}
+                       for floor, rows, some in list(zip(self.place["floors"], self.rows, known))[:count]],
             "people": [{"id": getattr(person, "id", None), "floor": getattr(person, "floor", 0),
                         "at": [person.rect.centerx / TILE, person.rect.centery / TILE]} for person in self.everybody()],
         }
@@ -404,6 +412,27 @@ class StackedPlaces:
         """Before the map loads. Older saves have found nothing."""
         self.found = {place: list(keys) for place, keys in (data or {}).get("found", {}).items()}
 
+    def fit(self):
+        """You can stand closer to a wall in the headset than here. This moves you clear of it, by half a square at most.
+        False if there's no room."""
+        player, walls = self.game.player, self.walls()
+        start = player.rect.topleft
+        steps = [(x, y) for x in range(-16, 17) for y in range(-16, 17)]
+        for x, y in sorted(steps, key=lambda step: math.hypot(*step)):
+            player.rect.topleft = start[0] + x, start[1] + y
+            if not pygame.sprite.spritecollideany(player, walls):
+                return True
+        player.rect.topleft = start
+        return False
+
+    def stand_back(self, position):
+        """put_back, for a place with one floor."""
+        player, level = self.game.player.rect, self.game.current_level
+        way_in = player.topleft
+        player.topleft = position["x"], position["y"]
+        if not pygame.Rect(0, 0, level["width"], level["height"]).contains(player) or not self.fit():
+            player.topleft = way_in
+
     def put_back(self, data, position):
         """After the map has loaded: back where you were. A save from before this place had floors, or a spot that's gone
         since, leaves you at the way in."""
@@ -415,7 +444,6 @@ class StackedPlaces:
         floor, high = self.stack.under(*self.square(), data["feet"])
         self.go(floor)
         self.feet = high
-        if abs(high - data["feet"]) > STEP_UP or \
-                pygame.sprite.spritecollideany(self.game.player, self.walls()):
+        if abs(high - data["feet"]) > STEP_UP or not self.fit():
             self.go(on)
             player.topleft, self.feet = way_in, feet
