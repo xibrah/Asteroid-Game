@@ -28,3 +28,11 @@ Rules that hold until the last step:
 ## Spacewalks, now in spacewalk.py
 
 `perform_eva`, `end_eva`, `check_repair_interaction`, `perform_repair`.
+
+## Places and travel, now in places.py
+
+`load_location`, `load_locations`, `load_npcs`, `load_npcs_from_json`, `is_away`, `furnish`, `create_default_level`, `check_exit_collision`,
+`show_travel_options`, `get_available_destinations`, `body_of`, `travel_to_location`, `process_ship_cabin_exit`, `enter_ship_cabin`,
+`update_hints`, `check_ship_interactions`, `process_helm_interaction`.
+
+The main file no longer imports `surface` or `gun_range`, so it's `import surface`, not `main.surface`.
