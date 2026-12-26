@@ -66,6 +66,7 @@ Only in the 3D game. The flat one has nothing to shoot with. `gun_rules.py` deci
 - #27 is the only one who uses force on Psyche, the township and the Shipyard alike (`"law"` in `gun_rules.json`), and there's no forced safety there. The first time, people ask you kindly. Another shot 3 seconds later, or hitting somebody else, brings #27, who warns you once. A shot after that and #27 kills you in about 3 seconds. Putting your gun away ends it at any moment. After 5 minutes without a shot the warning is forgotten.
 - #27 follows you through doors on Psyche, but never leaves the spot the story needs in here: only the 3D game's figure walks. Before your home has power, #27 doesn't come at all.
 - Nothing is saved for 8 seconds after you're hurt, or while #27 is coming, warning you or has you (`save_system.danger()`). Putting your gun away ends that.
+- Two more mods: a long scope for the Longshot, and a small scope for the pistol. A mod's `sets` puts values in `guns.json`'s place, where `times` multiplies them.
 - Tests: `tests/test_gun_rules.py`, `tests/test_sun.py`, `tests/test_gun_bench.py`.
 
 ## 2026-12-25: The surface of Psyche, and a rover to drive on it

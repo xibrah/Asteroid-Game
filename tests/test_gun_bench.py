@@ -27,7 +27,7 @@ def test_the_data():
     bench, guns = g.home.bench, g.gun_range.guns
     check("guns that take rounds exist", all(guns[gun].get("magazine") for gun in bench.takes_rounds))
     for mod in bench.mods.values():
-        check(f"{mod['id']} fits its guns", all(name in guns[gun] for gun in mod["part"] for name in mod["times"]))
+        check(f"{mod['id']} fits its guns", all(name in guns[gun] for gun in mod["part"] for name in mod.get("times", {})))
     check("the store sells the bench", any(row["id"] == "gun_bench" for row in g.home.catalogue()))
 
 
@@ -75,6 +75,13 @@ def test_mods():
     check("more rounds in it", yours["space_pistol"]["magazine"] == 18 and len(yours["space_pistol"]["parts"]) == 1)
     check("a cooler laser", yours["mining_laser"]["heats_in"] > g.gun_range.guns["mining_laser"]["heats_in"])
     check("the shop's guns stay as they were", json.dumps(g.gun_range.guns) == plain)
+    plain_sees = g.gun_range.guns["sighted_rifle"]["scope"]["sees"]
+    pick(bench, "sighted_rifle", "Long scope")
+    scope = bench.spec("sighted_rifle")["scope"]
+    check("a stronger scope, in the same place", scope["sees"] < plain_sees and scope["at"] == g.gun_range.guns["sighted_rifle"]["scope"]["at"])
+    pick(bench, "space_pistol", "Small scope")
+    check("a scope for the pistol", "scope" in bench.spec("space_pistol") and "scope" not in g.gun_range.guns["space_pistol"])
+    pick(bench, "space_pistol", "Small scope")
     left = dict(g.collected_resources)
     pick(bench, "space_pistol", "Big magazine")
     check("off again", bench.spec("space_pistol")["magazine"] == 12 and "parts" not in bench.spec("space_pistol"))

@@ -63,10 +63,12 @@ class GunBench:
         spec = dict(self.game.gun_range.guns[gun])
         fitted = [self.mods[mod] for mod, on in self.fitted.get(gun, {}).items() if on]
         for mod in fitted:
-            for name, times in mod["times"].items():
+            for name, times in mod.get("times", {}).items():
                 spec[name] = round(spec[name] * times) if name == "magazine" else round(spec[name] * times, 3)
+            for name, new in mod.get("sets", {}).items():
+                spec[name] = dict(spec.get(name, {}), **new)
         if fitted:
-            spec["parts"] = [mod["part"][gun] for mod in fitted]
+            spec["parts"] = [box for mod in fitted for box in mod["part"][gun]]
         return spec
 
     def page(self):
