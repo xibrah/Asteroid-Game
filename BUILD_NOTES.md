@@ -45,7 +45,7 @@ Only in the 3D game. The flat one has nothing to shoot with. `gun_rules.py` deci
 
 - Home, both crash sites and Psyche's surface: free. At home there are cans on your shelf and locker, once you own a gun.
 - Your ship: about one shot in three goes through the hull and costs 3% of it. That leaves a red patch to mend on a spacewalk. Shooting never takes the hull below 40%.
-- Towns, shops, the Rocket and the stations: people duck. Shots within ten seconds of each other are one disturbance. Each costs 2 points with whoever runs the place, and hitting somebody costs 5 more. At the third disturbance (a hit counts as two) somebody stops you, and the safety stays on until you leave and come back.
+- Towns, shops, the Rocket and the stations: people duck. Shots within ten seconds of each other are one disturbance. Each costs 2 points with whoever runs the place, and hitting somebody costs 5 more. At the third disturbance (a hit counts as two) somebody stops you, and the safety stays on until you leave and come back. Not on Psyche: see "Dying, and #27".
 - People bring it up for two township days when you talk to them. Nobody can be killed or hurt.
 - The Rocket and the Shipyard places cost no points, because no faction with points runs them.
 
@@ -57,6 +57,16 @@ Only in the 3D game. The flat one has nothing to shoot with. `gun_rules.py` deci
 - Parts change how one of your guns handles, by multiplying what `guns.json` says. The guns on the shop's counter stay as they were.
 - The flat game can buy and make everything, but still has nothing to shoot.
 - Tests: `tests/test_gun_bench.py`.
+
+## 2026-12-25: Dying, and #27
+
+- `dying.py` is the one rule for getting hurt: `game.awakening.dying.hurt(how much, "what did it")`. At zero you read one page, and then `settings.come_back()` puts you in the newest save of this game. `back()` is what happens at zero, so a backup of yourself would go there. Health comes back by itself after 8 quiet seconds.
+- `assets/data/dying.json` has a page for each cause, and `robots`: how many times harder a cause hits a robot, which you are. Nothing uses that yet. It's for explosives.
+- In space only the Sun ends the game. "SUN AHEAD" comes up 5 seconds before you'd be in its heat. Everything else in space still gets you a tow.
+- #27 is the only one who uses force on Psyche, the township and the Shipyard alike (`"law"` in `gun_rules.json`), and there's no forced safety there. The first time, people ask you kindly. Another shot 3 seconds later, or hitting somebody else, brings #27, who warns you once. A shot after that and #27 kills you in about 3 seconds. Putting your gun away ends it at any moment. After 5 minutes without a shot the warning is forgotten.
+- #27 follows you through doors on Psyche, but never leaves the spot the story needs in here: only the 3D game's figure walks. Before your home has power, #27 doesn't come at all.
+- Nothing is saved for 8 seconds after you're hurt, or while #27 is coming, warning you or has you (`save_system.danger()`). Putting your gun away ends that.
+- Tests: `tests/test_gun_rules.py`, `tests/test_sun.py`, `tests/test_gun_bench.py`.
 
 ## 2026-12-25: The surface of Psyche, and a rover to drive on it
 

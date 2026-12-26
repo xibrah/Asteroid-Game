@@ -1,18 +1,18 @@
 {
-  "how_this_works": "The words have had their lore check. Where you can shoot, and what comes of it: gun_rules.py. 'rule' is free, ship or town. 'runs' is who you lose points with: earth, pallas or psyche_township, or leave it out if nobody minds that much. 'guard' is the id in npcs.json of whoever keeps an eye on you there. 'stop' is what happens when they've had enough. A place that isn't here keeps the safety on. 'remember' is what people say first when they've heard you shoot, and 'remember_hit' if you shot them. 'own' is for people with a line of their own, by their id, whichever it was: with 'at', only if you fired in that place. 'robots' is what the ones in 'robot_ids' say. Nobody is ever hurt.",
+  "how_this_works": "The words have had their lore check. Where you can shoot, and what comes of it: gun_rules.py. 'rule' is free, ship or town. 'runs' is who you lose points with: earth, pallas or psyche_township, or leave it out if nobody minds that much. 'guard' is the id in npcs.json of whoever keeps an eye on you there. 'stop' is what happens when they've had enough. A place that isn't here keeps the safety on. 'law' is who uses force there, after 'stop' and then 'warning': #27, on Psyche, and nobody else. There's no safety then. 'remember' is what people say first when they've heard you shoot, and 'remember_hit' if you shot them. 'own' is for people with a line of their own, by their id, whichever it was: with 'at', only if you fired in that place. 'robots' is what the ones in 'robot_ids' say. Nobody but you is ever hurt.",
   "places": {
     "home": {"rule": "free"},
     "crash_site": {"rule": "free"},
     "old_crash_site": {"rule": "free"},
     "psyche_surface": {"rule": "free"},
     "ship_cabin": {"rule": "ship"},
-    "psyche_township": {"rule": "town", "runs": "psyche_township"},
-    "township_store": {"rule": "town", "runs": "psyche_township"},
-    "township_bar": {"rule": "town", "runs": "psyche_township"},
-    "mining_office": {"rule": "town", "runs": "psyche_township"},
-    "shipyard_station": {"rule": "town", "guard": "navy_acceptance_officer", "stop": "Yard security walks over. \"That's enough. Safety on, and it stays on.\""},
-    "high_bay": {"rule": "town", "stop": "Yard security walks over. \"That's enough. Safety on, and it stays on.\""},
-    "flight_deck": {"rule": "town", "guard": "deck_chief", "stop": "Yard security walks over. \"That's enough. Safety on, and it stays on.\""},
+    "psyche_township": {"rule": "town", "runs": "psyche_township", "law": "robot_27"},
+    "township_store": {"rule": "town", "runs": "psyche_township", "law": "robot_27"},
+    "township_bar": {"rule": "town", "runs": "psyche_township", "law": "robot_27"},
+    "mining_office": {"rule": "town", "runs": "psyche_township", "law": "robot_27"},
+    "shipyard_station": {"rule": "town", "guard": "navy_acceptance_officer", "law": "robot_27", "stop": "Yard security walks over. \"That's enough. Put it away.\""},
+    "high_bay": {"rule": "town", "law": "robot_27", "stop": "Yard security walks over. \"That's enough. Put it away.\""},
+    "flight_deck": {"rule": "town", "guard": "deck_chief", "law": "robot_27", "stop": "Yard security walks over. \"That's enough. Put it away.\""},
     "rusty_rocket": {"rule": "town", "guard": "rocket_bouncer", "stop": "The bouncer puts a hand over your gun. \"Can't you read? Check your irons.\""},
     "pallas_wardenhouse": {"rule": "town", "runs": "pallas", "guard": "pallas_robot_guard", "stop": "The robot guard steps in front of you. \"Discharge logged. Weapon safe, or restraint follows.\""},
     "the_core_museum": {"rule": "town", "runs": "pallas", "stop": "Two museum guards step in. \"Haven't these walls had enough? Put it away.\""},
@@ -24,6 +24,10 @@
     "shots": "Everybody ducks. They'll remember that.",
     "hit": "They're all right. They're not happy.",
     "stop": "Two miners walk over. \"That's enough. Put it away.\"",
+    "warning": "#27: \"Unit 27 has logged your discharges. This is your only vocal alert. Holster the weapon, or termination protocols engage.\"",
+    "force": "#27: \"Termination protocols engaged.\"",
+    "let_go": "#27: \"Termination was not required. Unit 27 notes that you made it close.\"",
+    "warned": "Unit 27 remembers your discharges. Cooperation ensures your continued function.",
     "remember": ["You're the one who was shooting.", "Keep that gun on your hip, please.", "My ears are still ringing."],
     "remember_hit": ["You shot me. I'm fine. You still shot me.", "Point that somewhere else this time."],
     "own": {
@@ -35,6 +39,6 @@
       "cv": {"line": "I've photographed one war. I'm not covering another."}
     },
     "robots": "Discharge recorded.",
-    "robot_ids": ["robot_27", "band_piano", "band_bass", "band_drums", "rocket_bouncer", "rocket_dot", "rocket_velvet", "rocket_duchess", "rocket_mop", "pallas_robot_guard"]
+    "robot_ids": ["band_piano", "band_bass", "band_drums", "rocket_bouncer", "rocket_dot", "rocket_velvet", "rocket_duchess", "rocket_mop", "pallas_robot_guard"]
   }
 }

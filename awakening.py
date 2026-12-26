@@ -11,6 +11,7 @@ import pygame
 
 import art
 import factions
+from dying import Dying
 
 # ---- Things to tune ----
 START_BATTERY = 40         # Percent, when you wake.
@@ -66,6 +67,7 @@ class Awakening:
         self.game = game
         with open(os.path.join("assets", "dialogues", "awakening.json"), encoding="utf-8") as file:
             self.words = json.load(file)
+        self.dying = Dying(game)
 
         self.battery = START_BATTERY
         self.fixed = []                      # Which of REPAIRS are done.
@@ -112,6 +114,7 @@ class Awakening:
     def update(self, dt):
         """Called every frame while you are walking around."""
         self.notice_time -= dt
+        self.dying.update(dt)
         for tile in list(self.resting):
             self.resting[tile] -= dt
             if self.resting[tile] <= 0:
@@ -164,16 +167,19 @@ class Awakening:
         self.owe(owed)
 
     def shot_down(self, burned=False):
-        """Your hull is gone, shot away or burned by the Sun. The same tug as running out of power, and the
-        same bill; they patch the hull."""
+        """Your hull is gone. Shot away, it's the same tug as running out of power, and the same bill; they patch the
+        hull. Nobody comes into the Sun for you."""
+        if burned:
+            self.game.enter_ship_cabin()
+            self.dying.die("sun")
+            return
         import space_npcs
-        import sun
         ship = self.game.space_travel.ship
         battery = self.battery
         self.go_dark_flying()
         self.battery = max(battery, TOW_BATTERY)
         ship.hull_strength = ship.max_hull
-        lines = sun.load()["words"]["burned"] if burned else space_npcs.load()["words"]["shot_down"]
+        lines = space_npcs.load()["words"]["shot_down"]
         fee = TOW_FEE * SPACE_RESCUE_MULTIPLIER
         name = self.game.docked_location.replace("_", " ").title()
         self.story = [line.format(fee=fee, place=name) for line in lines] + self.story[len(self.words["dark_flying"]):]
@@ -331,7 +337,10 @@ class Awakening:
         self.notice, self.notice_time = text, 3
 
     def next_page(self):
+        if self.dying.too_soon():
+            return
         self.story.pop(0)
+        self.dying.page_read()
 
     def draw_battery(self, screen, x, y):
         """The meter. Walking around and flying the ship both use it."""

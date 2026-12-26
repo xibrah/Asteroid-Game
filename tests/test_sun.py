@@ -69,16 +69,54 @@ def test_warning():
     check("and the screen warms", screen.get_at((5, 5))[0] > screen.get_at((5, 5))[2])
 
 
-def test_burned_means_a_tow():
+def test_time_to_turn():
+    """Straight at it, as fast as it goes. You're warned while you can still turn away."""
+    def fly(turn_after=None):
+        space, sun = setup()
+        x, y = sun.pos
+        space.ship_pos, space.ship_velocity = [x - sun.heat_radius - 3000, y], [space.max_speed, 0]
+        warned, time = None, 0
+        while time < 60 and not space.fleet.shot_down and not g.awakening.dying.dead:
+            away = turn_after is not None and warned is not None and time - warned > turn_after
+            if away and space.ship_pos[0] < x - sun.heat_radius - 1500:
+                break
+            space.ship_velocity[0] += space.thrust_power * (-1 if away else 1)
+            space.ship_velocity[0] = max(-space.max_speed, min(space.max_speed, space.ship_velocity[0]))
+            g.space_travel.sun.burn(space.ship, space.ship_pos, 1 / 60) and setattr(space.fleet, "shot_down", "sun")
+            space.ship_velocity[0] *= space.friction
+            space.ship_pos[0] += space.ship_velocity[0]
+            time += 1 / 60
+            if sun.warning() and warned is None:
+                warned = time
+        return space.fleet.shot_down, time - (warned or time)
+    burned, left = fly()
+    check("straight in is the end", burned == "sun")
+    check("warned well before", left > 6, left)
+    burned, _ = fly(turn_after=3)
+    check("three seconds late is still in time", not burned)
     space, sun = setup()
+    space.ship_pos = [sun.pos[0] + sun.heat_radius + 100, sun.pos[1]]
+    sun.burn(space.ship, space.ship_pos, 1 / 60)
+    sun.burn(space.ship, space.ship_pos, 1 / 60)
+    check("going past it is nothing to worry about", sun.warning() is None)
+
+
+def test_burned_means_the_end():
+    space, sun = setup()
+    g.player.credits = 777
+    quiet(g.save_system.save_game, "before_the_sun")
+    g.player.credits = 5
     space.ship.shield_strength = 0
     space.ship.hull_strength = 1
     space.ship_pos = [sun.pos[0], sun.pos[1]]
     space.ship_velocity = [0, 0]
     frames(2)
-    check("towed to a dock", g.current_level["name"] == "ship_cabin" and g.docked_location)
-    check("with the hull patched", space.ship.hull_strength == space.ship.max_hull)
-    check("and told why", any("Sun" in line for line in g.awakening.story), g.awakening.story)
+    dying = g.awakening.dying
+    check("nobody tows you out of the Sun", dying.dead and "GAME OVER" in g.awakening.story[0], g.awakening.story)
+    dying.died -= 60
+    quiet(g.awakening.next_page)
+    check("back in your last save", g.player.credits == 777 and not dying.dead)
+    check("with a whole ship", g.space_travel.ship.hull_strength > 1 and g.player.health > 0)
 
 
 def test_asteroids_burn_up():
