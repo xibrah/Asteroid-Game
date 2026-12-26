@@ -24,3 +24,7 @@ Rules that hold until the last step:
 
 `draw`, `draw_world`, `tile_rows`, `draw_main_menu`, `draw_ui`, `draw_menu_screen`, `draw_items_tab`, `draw_self_tab`, `draw_map_tab`,
 `draw_quests_tab`, `draw_travel_menu`. Also the window's size, the tile size and the frame rate, which the main file takes from there.
+
+## Spacewalks, now in spacewalk.py
+
+`perform_eva`, `end_eva`, `check_repair_interaction`, `perform_repair`.
