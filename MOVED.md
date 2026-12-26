@@ -43,3 +43,9 @@ The main file no longer imports `surface` or `gun_range`, so it's `import surfac
 `enter_merchant_mode`, `initialize_merchant_system`, `handle_merchant_events`, `close_shop`.
 
 `TALK_RANGE` and `COUNTER_RANGE` went along. `main.COUNTER_RANGE` still works.
+
+## Flying, now in flight.py
+
+`create_system_map`, `get_faction_color`, `create_space_travel`, `enter_space`, `check_docking_proximity`, `dock_at_location`, `fire_ship_weapon`.
+
+New: `fly(dt)`. It was the space part of `update`, which calls it now. The rest of `update` stays in the main file.
