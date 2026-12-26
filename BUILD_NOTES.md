@@ -143,7 +143,7 @@ levels come later.
 - The Mars bank is still the plaza's charger, under the south arches. High Bay's charger only charges.
 - People, in `npcs.json`, one placeholder line each (Lore okayed them): Asul (3) and a Navy Acceptance Officer (5) on the
   plaza; Chief Engineer Rodrigues (1), Jack (2) and Priya (3) in High Bay. The books don't describe them, so their looks
-  are guesses, except Asul's: the author wants her too perfect, with no other tell (`tools/make_asul.py`). The plaza's 1, 2 and 4 are empty.
+  are guesses. Asul, Vega Industries' operations manager. Look: immaculate cream suit, dark chignon; see the art notes. The plaza's 1, 2 and 4 are empty.
 - Pictures: `tools/make_plaza.py` and `tools/make_high_bay.py`.
 - Tests: `tests/test_shipyard.py`.
 

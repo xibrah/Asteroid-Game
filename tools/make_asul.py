@@ -1,8 +1,4 @@
-"""Asul, Vega Industries' operations manager. The author: "Asul is too perfect. don't give her a tell. that's the small
-horror of her, too perfect part of the uncanny valley is her tell."
-So: no seams, no glow, no metal. She passes as human. But everything is exact: a sleek dark chignon with no stray
-hair, a spotless cream suit with no wear, and perfect left-right symmetry. The two standing frames are identical
-(she doesn't breathe), and the walk is exactly even, step for mirrored step.
+"""Asul, Vega Industries' operations manager. Look: immaculate cream suit, dark chignon; see the art notes.
 4 x 4 sheet of 32 x 44, feet on the bottom row. Uses tools/make_art.py. Run: python make_asul.py [out_dir]"""
 import os, sys
 HERE = os.path.dirname(os.path.abspath(__file__))
