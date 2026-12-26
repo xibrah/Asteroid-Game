@@ -111,4 +111,5 @@ class Shops:
         self.game.close_shop()
         saved = self.game.save_system.save_game(SLEEP_SAVE)
         pages = self.words["sleep"] if saved else self.words["sleep_not_saved"]
+        pages = pages[:-1] + [pages[-1].format(place=self.game.settings.called(SLEEP_SAVE))]
         self.game.awakening.story = company + pages[-1:] if company else list(pages)     # The last is about the save

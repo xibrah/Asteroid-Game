@@ -5,7 +5,7 @@
   ],
   "sleep": [
     "The room has a bed, which you don't need, and a socket, which you do.\nYou lie down anyway.",
-    "Battery full. Your game is saved as \"inn\"."
+    "Battery full. Your game is saved as \"{place}\"."
   ],
   "sleep_not_saved": [
     "The room has a bed, which you don't need, and a socket, which you do.\nYou lie down anyway.",

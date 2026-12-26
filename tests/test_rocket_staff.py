@@ -174,7 +174,7 @@ def test_company_for_the_night():
     g.awakening.battery = 12
     check("the room includes her", room() == 125, g.player.credits)
     pages = list(g.awakening.story)
-    check("her night, then the save", pages[:-1] == words["people"]["rocket_velvet"]["night"] and "inn" in pages[-1], pages)
+    check("her night, then the save", pages[:-1] == words["people"]["rocket_velvet"]["night"] and "The Rusty Rocket" in pages[-1], pages)
     check("a full battery", g.awakening.battery > 99)
     read()
     check("the plans are over", g.company.plans is None)
