@@ -361,6 +361,8 @@ class Fleet:
     def carry_out(self, orders, rules):
         """The factions' orders for their ships (kriegsspiel.py). "spare" in the fleet list says which ones take them."""
         for ship in self.ships:
+            if ship.kind == "pirate":             # They have a captain of their own (pirates.py)
+                continue
             usual, spare = self.rules["fleet"][ship.number]["path"], self.rules["fleet"][ship.number].get("spare")
             path = usual
             if spare == "patrol" and orders["earth"]["patrol"]:

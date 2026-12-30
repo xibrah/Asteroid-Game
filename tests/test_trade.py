@@ -300,3 +300,13 @@ def test_what_the_3d_client_hears():
     g.trade.hold = {"toolbox": 2}
     check("the cargo gauge counts the room crates take", g.space_travel.space_view_state()["you"]["cargo"]["Toolbox"] == g.trade.room())
     g.trade.hold = {}
+
+
+def test_the_factions_orders_leave_the_pirates_alone():
+    settled()
+    fleet, band = g.space_travel.fleet, g.space_travel.fleet.pirates
+    band.carry_out({"do": "ambush", "route": ["psyche", "ceres"], "along": .5})
+    fleet.carry_out({faction: side.orders for faction, side in umpire().sides.items()}, g.trade.rules)
+    check("they still wait where their captain sent them", all(ship.path[0] == "ambush" for ship in band.ships()), [ship.path for ship in band.ships()])
+    band.carry_out({"do": "lie_low"})
+    check("and go home when told", all(ship.path[0] == "hide" for ship in band.ships()))
