@@ -345,7 +345,7 @@
       "human": true,
       "likes": ["drink_martian_ale"],
       "shop_tabs": ["upgrades", "resources", "goods"],
-      "shop_inventory": ["mining_tool_basic", "repair_kit"]
+      "shop_inventory": ["mining_tool_basic", "backpack", "repair_kit"]
     },
     {
       "id": "storekeeper",
@@ -371,7 +371,7 @@
       "likes": ["drink_martian_ale"],
       "shop_name": "Township General Store",
       "shop_tabs": ["goods", "furniture"],
-      "shop_inventory": ["township_ration_pack", "mining_tool_basic", "repair_kit"]
+      "shop_inventory": ["township_ration_pack", "mining_tool_basic", "backpack", "repair_kit"]
     },
     {
       "id": "bartender",

@@ -15,6 +15,23 @@ Your saves are safe: the tests save to a temporary folder, and check at the end 
 - `tests/test_*.py`: one file for each part of the game.
 - `tests/fixtures/`: copies of two old saves, to check that old saves still load.
 
+## 2026-12-30: A backpack with spare batteries
+
+For the long walk to the old crash site: about 520 m from the township, or 90% of a battery, each way. The rover uses none of yours.
+- Leo and the township store sell it for 150 credits, charged. It holds two batteries of 50%, which is enough to walk there, dig a little and walk back.
+- When you're down to 15%, one is swapped in by itself, so the low battery warning only comes up when the backpack is empty.
+- Every charger fills you first and then the backpack, at the same price. So do a rented room and the ship's own charger.
+- `SPARE_BATTERY` and `SPARES` in `awakening.py`. The words are in `awakening.json` and `chapter_four.json`.
+- Tests: `tests/test_backpack.py`.
+
+## 2026-12-30: The Mining Laser digs ore
+
+Only in the 3D game, like all shooting. The beam used to do nothing to a vein.
+- The 3D game says which vein the beam is on, and for how long: `"ore": [[x, y, seconds], ...]` beside `"shots"`, to `gun_rules.hear()`. `awakening.burn()` adds it up. A second on a vein digs it, for the same ore and battery as digging by hand, and it rests just the same.
+- `BURN_SECONDS` and `BURN_REACH` in `awakening.py`. How far the beam goes is the laser's range in `items.json`.
+- A shot now goes over a vein that's dug out. That's in the 3D game (`site.js`): in here, you still walk round it.
+- Tests: `test_the_mining_laser` in `tests/test_old_crash_site.py`.
+
 ## 2026-12-30: Neighbours and shops from the first visit
 
 The township's people are there from chapter one, and its shops, the mining office and the gun shop are open. They used to wait for your home to have power.

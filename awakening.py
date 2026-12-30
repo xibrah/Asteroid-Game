@@ -18,11 +18,15 @@ START_BATTERY = 40         # Percent, when you wake.
 TILES_PER_PERCENT = 6      # How far you can walk on 1% of battery.
 IDLE_SECONDS = 30          # Standing still this long also uses 1%. So does flying.
 LOW_BATTERY = 15           # Percent. The warning stays up from here down.
+SPARE_BATTERY = 50         # Percent in each spare battery the backpack holds. You swap one in before the warning comes up.
+SPARES = 2                 # And how many it holds. There and back to the old crash site takes about 180% on foot.
 
 DIG_BATTERY = 1            # Percent used each time you dig.
 DIG_ORE = 2                # Ore you get each time you dig.
 TOOL_ORE = 1               # And this much more with the Basic Mining Tool.
 VEIN_REST = 20             # Seconds before the same vein can be dug again.
+BURN_SECONDS = 1           # How long the Mining Laser takes to dig a vein, in the 3D game. All its time on it counts.
+BURN_REACH = 16            # Tiles from you to a vein the laser can still be on. How far its beam really goes is in items.json.
 
 TOW_FEE = 25               # Credits you owe if you go dark and have to be carried.
 SPACE_RESCUE_MULTIPLIER = 10    # Going dark while flying costs this many times as much.
@@ -54,6 +58,7 @@ REPAIRS = {
 VEINS = {"i": "iron", "u": "copper", "n": "titanium"}        # I, U, N
 BROKEN = {"j": "hull", "q": "power", "helm": "helm"}         # J, Q, H
 CHARGER = "z"                                                # Z
+BACKPACK = "backpack"                                        # Its id in items.json
 
 TILE = 32
 REACH = TILE * 1.5                           # How close you must be to use something.
@@ -70,6 +75,7 @@ class Awakening:
         self.dying = Dying(game)
 
         self.battery = START_BATTERY
+        self.spare = 0                       # Percent in the batteries in your backpack, all together.
         self.fixed = []                      # Which of REPAIRS are done.
         self.has_nav_core = False
 
@@ -77,6 +83,7 @@ class Awakening:
         self.notice = ""                         # A short line that fades by itself.
         self.notice_time = 0
         self.resting = {}                        # Vein tile -> seconds until it can be dug.
+        self.burned = {}                         # Vein tile -> seconds the Mining Laser has been on it.
         self.last_spot = None                    # Where the player was last frame.
 
     # ---- The state of things ----
@@ -127,9 +134,11 @@ class Awakening:
         if self.place() in SHIP_POWER:
             if self.place() == "ship_cabin" and self.has_charger():
                 self.trickle(dt)
+            self.swap()
             return
 
         self.battery -= walked / TILE / TILES_PER_PERCENT + dt / IDLE_SECONDS
+        self.swap()
         if self.battery <= 0:
             self.go_dark()
 
@@ -137,7 +146,28 @@ class Awakening:
         return self.game.ship_upgrades.get("charger", 0) > 0
 
     def trickle(self, dt):
-        self.battery = min(100, self.battery + dt / CHARGER_SECONDS)
+        self.fill(dt / CHARGER_SECONDS)
+
+    # ---- The backpack, and the spare batteries in it ----
+
+    def spare_room(self):
+        """Percent your spare batteries could still take. 0 without a backpack."""
+        return SPARES * SPARE_BATTERY - self.spare if self.game.player.inventory.has_item(BACKPACK) else 0
+
+    def fill(self, percent):
+        """Charge yourself, and your spare batteries with what's left over."""
+        own = min(percent, 100 - self.battery)
+        self.battery += own
+        self.spare += min(percent - own, self.spare_room())
+
+    def swap(self):
+        """Running low, with a spare battery: in it goes."""
+        if self.battery > LOW_BATTERY or self.spare < 1:
+            return
+        charge = min(SPARE_BATTERY, self.spare)
+        self.battery += charge
+        self.spare -= charge
+        self.say(self.words["swapped" if self.spare >= 1 else "swapped_last"].format(left=f"{math.ceil(self.spare)}%"))
 
     def fly(self, dt):
         """Called every frame while flying. Costs the same as standing still, until you have a charger.
@@ -148,6 +178,7 @@ class Awakening:
             self.trickle(dt)
             return
         self.battery -= dt / IDLE_SECONDS * hot
+        self.swap()
         if self.battery <= 0:
             self.go_dark_flying()
 
@@ -208,7 +239,7 @@ class Awakening:
     def arrive(self):
         """Called whenever a new map has loaded."""
         self.last_spot = None
-        self.resting = {}
+        self.resting, self.burned = {}, {}
         for tile in self.game.floors.objects():
             tile.color = tuple(tile.image.get_at((0, 0)))[:3]
             tile.usual_look = getattr(tile, "look", None)
@@ -270,19 +301,21 @@ class Awakening:
         return CHARGE_PRICE.get(self.place(), 1.0)
 
     def charge(self, price=None):
-        """Fill up, or buy as much as you can afford."""
+        """Fill up, spare batteries last, or buy as much as you can afford."""
         price = price or self.price()
         credits = self.game.player.credits
-        percent = min(100 - self.battery, max(0, credits) / price)
-        if self.battery > 99:
+        room = self.spare_room()
+        percent = min(100 - self.battery + room, max(0, credits) / price)
+        if self.battery > 99 and room < 1:
             self.say("Battery full.")
         elif percent < 1:
             self.say("You can't afford any charge.")
         else:
             cost = min(credits, math.ceil(percent * price))
-            self.battery += percent
+            self.fill(percent)
             self.game.player.credits -= cost
-            self.say(f"Charged to {self.battery:.0f}% for {cost} credits.")
+            spare = self.words["spare"].format(spare=f"{self.spare:.0f}%") if self.spare else ""
+            self.say(f"Charged to {self.battery:.0f}% for {cost} credits.{spare}")
 
     def dig(self, vein):
         if vein in self.resting:
@@ -297,6 +330,21 @@ class Awakening:
         self.resting[vein] = VEIN_REST
         art.paint(self.game.current_level, vein, "vein_empty", RESTING_COLOR)
         self.say(f"+{amount} {kind} ({self.ore()[kind]} carried)")
+
+    def burn(self, spot, seconds):
+        """The Mining Laser has been on the vein on this tile for so many seconds more. Long enough, and it's dug.
+        Returns False if there's no such vein, or it's too far off."""
+        for tile in self.game.current_level["objects"]:
+            if (tile.rect.x // TILE, tile.rect.y // TILE) == spot and getattr(tile, "tile_type", None) in VEINS:
+                if math.dist(tile.rect.center, self.game.player.rect.center) > BURN_REACH * TILE:
+                    return False
+                if tile not in self.resting:
+                    self.burned[tile] = self.burned.get(tile, 0) + seconds
+                    if self.burned[tile] >= BURN_SECONDS - .01:
+                        del self.burned[tile]
+                        self.dig(tile)
+                return True
+        return False
 
     def needs(self, part):
         if REPAIRS[part] is None:
@@ -386,12 +434,13 @@ class Awakening:
     # ---- Saving ----
 
     def save(self):
-        return {"battery": self.battery, "fixed": self.fixed, "has_nav_core": self.has_nav_core}
+        return {"battery": self.battery, "spare": self.spare, "fixed": self.fixed, "has_nav_core": self.has_nav_core}
 
     def load(self, data):
         """Saves from before this chapter existed have no data: their ship already flies."""
         data = data or {"battery": 100, "fixed": list(REPAIRS), "has_nav_core": True}
         self.battery = data["battery"]
+        self.spare = data.get("spare", 0)
         self.fixed = list(data["fixed"])
         self.has_nav_core = data["has_nav_core"]
         self.story = []
