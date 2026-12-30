@@ -92,6 +92,14 @@ class Sun:
             field.asteroids.remove(rock)
         return [(rock.x, rock.y) for rock in burned]
 
+    def clear(self, pos):
+        """pos, or if that's in the heat, the nearest place that's well out of it."""
+        keep, d = (self.heat_radius + self.rules["avoid_margin"]) * 1.1, self.distance(pos)
+        if d >= keep:
+            return pos
+        (cx, cy), d = self.pos, d or 1
+        return (cx + (pos[0] - cx) / d * keep, cy + (pos[1] - cy) / d * keep)
+
     def avoid(self, pos, goal):
         """Somewhere to steer for instead of goal, so as to go round the heat. goal itself if the way is clear."""
         keep = self.heat_radius + self.rules["avoid_margin"]

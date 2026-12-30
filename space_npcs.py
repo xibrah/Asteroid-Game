@@ -123,10 +123,15 @@ class FactionShip:
         return (leader.pos[0] + right * math.cos(a) - back * math.sin(a),
                 leader.pos[1] + right * math.sin(a) + back * math.cos(a))
 
+    def out_of_the_sun(self, pos):
+        """Nobody waits in the Sun's heat, wherever they were sent."""
+        sun = getattr(self.fleet.space, "sun", None)
+        return sun.clear(pos) if sun else pos
+
     def home(self, nav):
         """Where it comes back after being shot down."""
         self.placed = False
-        self.pos = self.post(0, nav)
+        self.pos = self.out_of_the_sun(self.post(0, nav))
         self.placed = True
 
     # ---- Fighting ----
@@ -264,7 +269,7 @@ class FactionShip:
                 self.reset()
                 self.home(nav)
             return
-        post = self.post(dt, nav)
+        post = self.out_of_the_sun(self.post(dt, nav))
         if not self.placed:
             self.pos, self.placed = post, True
         self.target = self.choose(player, rules)
