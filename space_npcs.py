@@ -437,7 +437,7 @@ class Fleet:
         if target is self.player:
             self.hit_player(stats["damage"])
             if self.shot_down and shooter.kind == "pirate":
-                self.shot_down = "pirates" if self.pirates.beat_you(shooter) else True
+                self.shot_down = self.pirates.beat_you(shooter)
         else:
             down = target.take_hit(stats["damage"] * self.rules["fights"]["npc_damage"], shooter)
             if shooter.kind == "pirate":

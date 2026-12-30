@@ -226,8 +226,21 @@ class Band:
         return taken
 
     def beat_you(self, by):
-        """Your hull is gone, and a pirate did it."""
+        """Your hull is gone, and a pirate did it. In the 3D game they come aboard for the hold: boarding.py. Otherwise
+        they just take it, before the tug comes. Returns what the main game should do about it."""
         self.go("done")
+        game = getattr(self.fleet.space, "game", None)
+        if game and game.boarding.client:
+            self.boarder = by
+            return "boarded"
+        return "pirates" if self.rob_beaten(by) else True
+
+    def beaten_off(self):
+        """A party that went aboard came back with nothing. Their captain hears about it, and they lie low."""
+        self.umpire.pirates.tell("lost", route_near(self.fleet.nav, self.rules["routes"], self.fleet.player.pos, math.inf) or [], self.fleet.nav.clock)
+        self.carry_out({"do": "lie_low"})
+
+    def rob_beaten(self, by):
         return self.rob(self.rules["share"]["beaten"], by)
 
     def shot_at(self, ship, destroyed):
@@ -253,6 +266,8 @@ class Band:
         ship.hold = {}
         if not self.flying():
             self.backer = None                 # The next crew has a backer of its own
+            if getattr(self.fleet.space, "game", None):
+                self.fleet.space.game.boarding.crew = []
 
     # ---- What they see and hear ----
 
@@ -279,11 +294,13 @@ class Band:
 
     def launched(self, port, nav):
         """You've left port. Traffic control warns you if there's been a raid."""
-        self.go("")
-        self.asked_twice, self.now = False, nav.clock
+        self.now = nav.clock
+        if port:                                # Otherwise you only left the helm for a while
+            self.go("")
+            self.asked_twice = False
         for ship in self.ships():
             ship.attacker, ship.fleeing = None, False
-        route = self.umpire.warning(nav.clock)
+        route = self.umpire.warning(nav.clock) if port else None
         if route and self.hunting():
             self.fleet.tell_you(self.words["traffic"].format(a=route[0].title(), b=route[1].title()))
 

@@ -38,6 +38,22 @@ reports, and an umpire that knows the truth carries them out. The wider system, 
 - What the pirates know and hold is saved under `pirates`. Older saves start without it.
 - Tests: `tests/test_pirates.py`.
 
+### They come aboard
+
+When pirates shoot your hull away, the 3D game doesn't call the tug. They lock on, and three or four of them come into your cabin.
+- `boarding.py` decides what they want and how it ends, and `boarding_leader()` in `kriegsspiel.py` what they do next, going by what
+  somebody standing there could see. Numbers and words: `assets/data/boarding.json`.
+- Your gun away, or no gun: they empty the hold in 14 seconds and go. A gun in your hand, or a shot, and it's a fight. Put it away
+  at any time and they stop. When you're down to 35% health they ask once more.
+- Nobody bleeds. One who has had enough gives up and runs for the airlock. When 60% have, the rest go too: you keep your ore, and
+  each one who gave up drops 30 credits. Fight until your health is gone and that's a game over, as for anything else (`dying.py`).
+- You can't fly, leave or save while they're aboard. Your hull is left at 10%, with the patches to mend outside.
+- Each crew is seven people, the same ones until both their ships are lost. The ones who stayed behind come next time.
+- For the 3D client: set `game.boarding.client = True`, or none of this happens. `boarding.tell()` is who's aboard and how far it has
+  gone, or None. `boarding.hear({"boarding": "event", ...})` takes who you hit, who hit you, and who is back out.
+- Their pictures are `pirate_0.png` to `pirate_11.png`.
+- Tests: `tests/test_boarding.py`.
+
 ## 2026-12-30: Neighbours and shops from the first visit
 
 The township's people are there from chapter one, and its shops, the mining office and the gun shop are open. They used to wait for your home to have power.

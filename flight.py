@@ -201,6 +201,9 @@ class Flight:
         if self.space_travel.fleet.shot_down:
             by = self.space_travel.fleet.shot_down
             self.space_travel.fleet.shot_down = False
+            if by == "boarded":
+                self.boarding.begin(self.space_travel.fleet.pirates.boarder)
+                return
             self.awakening.shot_down(by == "sun")
             if by == "pirates":
                 self.awakening.story.append(self.space_travel.fleet.pirates.words["tug"])

@@ -7,7 +7,7 @@
 # the ships really fly and fight (space_npcs.py, pirates.py). The time you spent on foot is settled with dice when you
 # next launch.
 #
-# Only the pirates are commanded so far. For another side, write a commander like pirate_captain(): it takes reports and
+# Only the pirates are commanded so far: their captain in space, and whoever leads a party that comes aboard your ship. For another side, write a commander like pirate_captain(): it takes reports and
 # choices, and returns orders as plain data. It must never be handed the game itself, or it would know too much. That
 # also means anybody who can read a report and write an order could sit in its place.
 #
@@ -68,6 +68,29 @@ def pirate_captain(reports, routes, now, rules, pick):
         if report["what"] == "prey" and len(report["where"]) == 1 and report["where"][0] in route:
             along = rules["outside_port"] if route[0] == report["where"][0] else 1 - rules["outside_port"]
     return {"do": "ambush", "route": list(route), "along": round(along, 2)}
+
+
+def boarding_leader(report, rules):
+    """What a boarding party does next, going by what whoever leads it can see: see report() in boarding.py. Returns talk,
+    load, fight, offer or leave."""
+    doing, long = report["doing"], report["for"]
+    if report["given_up"] >= report["crew"] * rules["gives_up"]:
+        return "leave"
+    if doing == "load":
+        return "fight" if report["shot_at"] else "leave" if long > rules["load_seconds"] else "load"
+    if doing == "talk":
+        if report["shot_at"] or long > rules["answer_seconds"]:
+            return "fight" if report["shot_at"] or report["gun_out"] else "load"
+        return "talk"
+    if doing == "offer":
+        if report["shot_at"]:
+            return "fight"
+        if not report["gun_out"] and long > rules["calm_seconds"]:
+            return "load"
+        return "fight" if long > rules["offer_seconds"] else "offer"
+    if report["staggering"]:
+        return "offer"
+    return "load" if not report["gun_out"] and long > rules["calm_seconds"] and report["quiet"] > rules["calm_seconds"] else "fight"
 
 
 def route_near(nav, routes, pos, within):

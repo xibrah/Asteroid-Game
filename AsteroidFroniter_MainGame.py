@@ -30,6 +30,7 @@ from stacked_places import StackedPlaces
 from surface import Surface
 from gun_range import GunRange
 from gun_rules import GunRules
+from boarding import Boarding
 import art
 from screens import Screens, FPS, SCREEN_HEIGHT, SCREEN_WIDTH, TILE_SIZE
 from spacewalk import Spacewalk
@@ -110,6 +111,7 @@ class AsteroidFrontier(Screens, Spacewalk, Places, Controls, Flight):
         self.surface = Surface(self)
         self.gun_range = GunRange(self)
         self.gun_rules = GunRules(self)
+        self.boarding = Boarding(self)
         self.people_artist = art.PeopleArtist()
         art.dress_player(self.player)
         self.player.credits = 0
@@ -242,6 +244,7 @@ class AsteroidFrontier(Screens, Spacewalk, Places, Controls, Flight):
                 self.awakening.update(dt)
                 self.residents.update(dt)
                 self.gun_rules.update(dt)
+                self.boarding.update(dt)
                 self.update_hints()
             else:
                 # Handle map navigation if map tab is open and arrow keys are pressed
