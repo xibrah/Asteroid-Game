@@ -137,6 +137,10 @@ class Trade:
 
     # ---- Cargo you've picked up ----
 
+    def crates(self):
+        """What's in the crates you have, and how much of your hold each kind takes up. For the 3D client's cargo gauge."""
+        return {self.pieces[piece]["name"]: self.rules["room"] * count for piece, count in self.hold.items()}
+
     def room(self):
         """How much of your hold it takes up."""
         return self.rules["room"] * sum(self.hold.values())

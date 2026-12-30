@@ -39,7 +39,7 @@ def _you(space):
         "max_hull": getattr(ship, "max_hull", ship.hull_strength),
         "shield": ship.shield_strength,
         "max_shield": getattr(ship, "max_shield_strength", ship.shield_strength),
-        "cargo": dict(space.asteroid_field.get_collected_resources()),
+        "cargo": {**space.asteroid_field.get_collected_resources(), **(game.trade.crates() if game else {})},
         "cargo_room": ship.cargo_capacity,
         "battery": round(game.awakening.battery, 1) if game else None,
         "near": space.near_location,
@@ -80,7 +80,7 @@ def _rocks(field, here):
 
 def _ore(field, here):
     return [{"id": bit.id, "pos": _xy((bit.x, bit.y)), "resource": bit.resource_name, "color": _rgb(bit.color),
-             "amount": bit.amount}
+             "amount": bit.amount, "crate": getattr(bit, "piece", None)}
             for bit in field.resource_particles if not bit.collected and math.dist((bit.x, bit.y), here) <= NEAR]
 
 

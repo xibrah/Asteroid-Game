@@ -279,3 +279,15 @@ def test_saving():
     quiet(g.save_system.load_game, "trade.json")
     check("shelves, hauls and crates come back", json.loads(json.dumps(g.trade.save())) == kept)
     check("and what everybody knows", json.loads(json.dumps(umpire().save())) == sides)
+
+
+def test_what_the_3d_client_hears():
+    settled()
+    g.trade.hold = {}
+    quiet(g.trade.spill, g.space_travel.ship_pos, {"toolbox": 1})
+    seen = g.space_travel.space_view_state()
+    check("a crate says what's in it", "toolbox" in [bit["crate"] for bit in seen["ore"]])
+    check("and loose ore isn't a crate", all(bit["crate"] is None for bit in seen["ore"] if bit["resource"] != "Toolbox"))
+    g.trade.hold = {"toolbox": 2}
+    check("the cargo gauge counts the room crates take", g.space_travel.space_view_state()["you"]["cargo"]["Toolbox"] == g.trade.room())
+    g.trade.hold = {}

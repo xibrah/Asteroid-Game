@@ -34,7 +34,7 @@ The four factions now play the war game too, and what they mostly fight over is 
 - Shops: goods shipped in cost 1.3 times the price where they're made, and the last one 1.2 times that. An empty shelf says
   why. What Pallas took is for sale at the Core Museum, cheaper. Everything not listed in `trade.json` never runs out.
 - Neighbours mention a raid, once each, for a day.
-- For the 3D client: crates come in `space_view_state()["ore"]`, with the piece's name as the resource. Rows of
+- For the 3D client: crates come in `space_view_state()["ore"]`, with the piece's name as the resource and its id as "crate". Rows of
   `home.catalogue()` can have `sold_out`, and `pays` on a row that hands something over (its price is 0).
 - Saved under `trade`, and the factions' reports under `pirates`. Older saves start with full shelves.
 - Tests: `tests/test_trade.py`.
