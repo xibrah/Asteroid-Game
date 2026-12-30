@@ -8,7 +8,6 @@ import os
 import math
 import json
 import surface
-import gun_range
 import art
 
 from game_structure import GameState
@@ -174,7 +173,7 @@ class Places:
             self.home.arrive()
             if location_id == surface.NAME:
                 self.surface.arrive()
-            if location_id == gun_range.NAME:
+            if location_id in self.gun_range.counters:
                 self.gun_range.arrive()
             self.gun_rules.arrive()
             self.boarding.arrive()

@@ -83,8 +83,10 @@ def test_across_the_bar():
 
 
 def test_the_store_has_its_furniture():
-    working_ship("rusty_rocket")
+    working_ship("township_store")
     price = {row["id"]: row["price"] for row in g.home.catalogue()}
+    quiet(g.load_location, "rusty_rocket")
+    price.update({row["id"]: row["price"] for row in g.home.catalogue()})
     check("fancy costs more than plain", price["velvet_bed"] > price["bed"] and price["fringe_lamp"] > price["lamp"], price)
     check("the coat rack is for sale", "coat_rack" in price)
 

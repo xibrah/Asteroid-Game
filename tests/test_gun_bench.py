@@ -2,6 +2,7 @@
 import json
 
 from driver import *
+from home import STORE
 from test_home import at_home, stand
 
 
@@ -28,7 +29,7 @@ def test_the_data():
     check("guns that take rounds exist", all(guns[gun].get("magazine") for gun in bench.takes_rounds))
     for mod in bench.mods.values():
         check(f"{mod['id']} fits its guns", all(name in guns[gun] for gun in mod["part"] for name in mod.get("times", {})))
-    check("the store sells the bench", any(row["id"] == "gun_bench" for row in g.home.catalogue()))
+    check("the store sells the bench", g.home.pieces["gun_bench"].get("sold_at", STORE) == STORE)
 
 
 def test_the_screen():

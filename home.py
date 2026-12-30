@@ -2,7 +2,11 @@
 # Home: the inside of the place you carved out. Put furniture where you like, and keep things in the locker.
 #
 # homestead.py is how you get it. Once it has power, the plot becomes a door (buildings.py) to this map:
-# assets/maps/home.csv. The furniture is in assets/data/furniture.json.
+# assets/maps/home.csv. The furniture is in assets/data/furniture.json, which also says where each piece is sold.
+#
+# A piece that's been put down is {"id", "x", "y", "flip", "facing"}: x and y are its top left tile. "facing" is which way
+# its front looks: 0 is towards you, 90 right, 180 away and 270 left, as in the 3D game. Without it, it's 0.
+# Whatever hangs on a wall always looks into the room.
 
 import json
 import math
@@ -22,10 +26,17 @@ TILE = 32
 BARE_PATCH = (20, 8)       # The bare wall by the door, from the end of chapter three. Nothing can hang here yet.
 BARE_PATCH_COLOR = (124, 118, 112)
 DECORATE_KEY = pygame.K_b
+STORE = "township_store"   # Sells every piece that doesn't say where it's "sold_at".
+TURNS = (0, 270, 180, 90)  # R goes round these: clockwise, seen from above.
 MOVES = {
     pygame.K_LEFT: (-1, 0), pygame.K_RIGHT: (1, 0), pygame.K_UP: (0, -1), pygame.K_DOWN: (0, 1),
     pygame.K_a: (-1, 0), pygame.K_d: (1, 0), pygame.K_w: (0, -1), pygame.K_s: (0, 1),
 }
+
+
+def turned(size, facing):
+    """A piece's size in tiles, [across, down], once it's turned."""
+    return [size[1], size[0]] if facing % 180 else list(size)
 
 
 class Home:
@@ -68,8 +79,12 @@ class Home:
 
     def footprint(self, placed):
         """The tiles a piece stands on."""
-        width, height = self.pieces[placed["id"]]["size"]
+        width, height = self.size(placed)
         return [(placed["x"] + x, placed["y"] + y) for y in range(height) for x in range(width)]
+
+    def size(self, placed):
+        """How many tiles across and down it is, the way it's turned."""
+        return turned(self.pieces[placed["id"]]["size"], placed.get("facing", 0))
 
     def to_draw(self):
         """Furniture for art.py: how far down it stands, where it goes, and its picture."""
@@ -79,8 +94,8 @@ class Home:
 
     def drawn(self, placed):
         piece = self.pieces[placed["id"]]
-        image = art.furniture(piece, placed["flip"])
-        bottom = (placed["y"] + piece["size"][1]) * TILE
+        image = art.furniture(piece, placed["flip"], placed.get("facing", 0))
+        bottom = (placed["y"] + self.size(placed)[1]) * TILE
         place = image.get_rect(bottomleft=(placed["x"] * TILE, bottom))
         return (0 if piece.get("flat") or piece["on"] == "wall" else bottom, place, image)
 
@@ -135,10 +150,11 @@ class Home:
     # ---- Buying furniture ----
 
     def catalogue(self):
-        """What the store sells, ready for the shop screen."""
-        return [{"id": piece["id"], "name": piece["name"], "note": piece["note"], "price": piece["price"],
+        """The furniture that's sold where you are, and who made it, ready for the shop screen."""
+        here = self.game.current_level["name"]
+        return [{"id": piece["id"], "name": piece["name"], "note": f"{piece['note']}. {self.words['made'][piece['made']]}", "price": piece["price"],
                  "can_afford": self.game.player.credits >= piece["price"], "owned": False}
-                for piece in self.pieces.values()]
+                for piece in self.pieces.values() if piece.get("sold_at", STORE) == here and not piece.get("salvage")]
 
     def buy(self, keeper, row):
         """Returns what to tell the player."""
@@ -159,7 +175,7 @@ class Home:
         self.mode = "decorate"
         x, y = self.game.player.rect.center
         self.cursor = [x // TILE, y // TILE]
-        self.flip = False
+        self.flip, self.facing = False, 0
         self.choose()
         return True
 
@@ -174,7 +190,10 @@ class Home:
             self.piece = waiting[(waiting.index(self.piece) + step) % len(waiting)]
 
     def ghost(self):
-        return {"id": self.piece, "x": self.cursor[0], "y": self.cursor[1], "flip": self.flip} if self.piece else None
+        if not self.piece:
+            return None
+        return {"id": self.piece, "x": self.cursor[0], "y": self.cursor[1], "flip": self.flip,
+                "facing": 0 if self.pieces[self.piece]["on"] == "wall" else self.facing}
 
     def letter(self, x, y):
         rows = self.game.current_level["layout"]
@@ -258,7 +277,7 @@ class Home:
             return
         self.placed.remove(placed)
         self.owned[placed["id"]] = self.owned.get(placed["id"], 0) + 1
-        self.piece, self.flip = placed["id"], placed["flip"]
+        self.piece, self.flip, self.facing = placed["id"], placed["flip"], placed.get("facing", 0)
         self.cursor = [placed["x"], placed["y"]]
         self.build_walls()
 
@@ -330,6 +349,8 @@ class Home:
             elif key == pygame.K_TAB:
                 self.choose(1)
             elif key == pygame.K_r:
+                self.facing = TURNS[(TURNS.index(self.facing) + 1) % len(TURNS)]
+            elif key == pygame.K_f:
                 self.flip = not self.flip
             elif key in (pygame.K_e, pygame.K_RETURN):
                 self.put_down()
@@ -384,7 +405,7 @@ class Home:
         pygame.draw.rect(screen, (110, 170, 200), box, 2)
         name = f"{self.pieces[self.piece]['name']} ({self.owned[self.piece]} waiting)" if self.piece else "Nothing waiting"
         lines = ((name, (255, 220, 130)),
-                 ("Arrows: Move | E: Put down | X: Pick up | R: Flip | Tab: Next piece | B: Done", (220, 235, 240)))
+                 ("Arrows: Move | E: Put down | X: Pick up | R: Turn | F: Flip | Tab: Next | B: Done", (220, 235, 240)))
         for i, (text, color) in enumerate(lines):
             label = font.render(text, True, color)
             screen.blit(label, label.get_rect(center=(width // 2, box.y + 22 + i * 30)))
@@ -426,7 +447,10 @@ class Home:
         data = data or {"placed": self.at_first}
         self.owned = {piece: count for piece, count in data.get("owned", {}).items() if piece in self.pieces}
         self.placed = [dict(placed) for placed in data.get("placed", []) if placed["id"] in self.pieces]
+        for placed in self.placed:
+            if placed.get("facing", 0) not in TURNS:
+                placed["facing"] = 0
         self.ore = dict(data.get("ore", {}))
         self.items = {item: count for item, count in data.get("items", {}).items() if item in self.game.shops.items}
         self.bench.load(data.get("bench"))
-        self.mode, self.piece = None, None
+        self.mode, self.piece, self.flip, self.facing = None, None, False, 0

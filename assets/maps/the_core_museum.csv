@@ -31,7 +31,7 @@ W                                  W
 W                                  W
 W             3                    W
 W                                  W
-W                                  W
+W                            4     W
 W                                  W
 W                                  W
 W                                  W
@@ -42,4 +42,4 @@ WWWWWWWWWWWWWWWEEWWWWWWWWWWWWWWWWWWW
 # 1 = Museum Curator
 # 2 = Security Guard
 # 3 = Museum visitor
-# 4 = Visitor
+# 4 = Museum shopkeeper, behind a table: copies to take home

@@ -18,6 +18,7 @@
     {"id": "cargo_hauler_a", "x": 4, "y": 14, "footprint": ["....", "####", "####"]},
     {"id": "cargo_hauler_b", "x": 30, "y": 15, "flip": true, "footprint": ["....", "####", "####"]},
     {"id": "customs_sign", "x": 11, "y": 25, "flat": true, "footprint": ["...."]},
-    {"id": "customs_sign", "x": 25, "y": 25, "flat": true, "footprint": ["...."]}
+    {"id": "customs_sign", "x": 25, "y": 25, "flat": true, "footprint": ["...."]},
+    {"furniture": "telescope", "x": 38, "y": 19}
   ]
 }

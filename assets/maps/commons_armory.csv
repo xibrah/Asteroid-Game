@@ -1,0 +1,39 @@
+# The Commons Armory on Pallas: a short, wide range where a lot happens close by. The commons runs it, so whoever's on shift sells.
+# The shop is at the bottom, and its shooting range runs north from the long counter. One letter is a metre in 3D.
+# Legend:
+# W = Rock
+# T = Counter
+# G = Counter with a gun to try on it (which gun: "counters" in assets/data/guns.json, left to right)
+# S = Crates
+# X = Lamp
+# E = Exit (to the Pallas Wardenhouse)
+# @ = Player starting position
+# 1 = Oda, who runs it
+# The small letters are the range. Only the 3D game uses them, and the flat one shows floor:
+# s = shelf with three cans   p = hanging plate   u = pop-up, behind a low box   r = a target that slides along its row
+# o = throws lumps of ore   t = the START sign   d = the MARK sign, for the aiming dot   n = the score board
+
+WWWWWWWWWWWWWWWWWWWWW
+WWWW      n      WWWW
+WW                 WW
+W  p   p     p   p  W
+W                   W
+W o    r          o W
+W                   W
+W   u    u    u     W
+W                   W
+W o               o W
+WW                 WW
+W    ss       ss    W
+W  t      u      d  W
+W                   W
+WX                 XW
+W                   W
+W                   W
+WTTTGTTTGTTTGTTTGTTTW
+W                   W
+E @              T  W
+E                T1 W
+W   SS           T  W
+WX  SS    X      TSXW
+WWWWWWWWWWWWWWWWWWWWW

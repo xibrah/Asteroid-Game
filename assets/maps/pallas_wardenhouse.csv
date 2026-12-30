@@ -8,6 +8,7 @@
 # C = Chair
 # The guard posts, cells, store racks, monitors and banners are in pallas_wardenhouse_props.json
 # E = Exit (to another area)
+# A = Way into the Commons Armory, the gun shop
 # @ = Player starting position
 # 1-9 = NPC positions (see bottom for references)
 
@@ -26,8 +27,8 @@ W        D     Z   @         D     W
 W        D                   D     W
 W        W                   W     W
 WWWWWWWWWW        3          WWWDDWW
-W                                  W
-W                                  W
+W                                  A
+W                                  A
 W             TT    TT             W
 W            1CC    CC  2          W
 W             WWWDDWWWWW           W

@@ -35,6 +35,10 @@
     {"id": "robot_exhibit_b", "x": 33, "y": 3, "footprint": ["##", "##"]},
     {"id": "memorial_wall", "x": 1, "y": 19, "footprint": ["#", "#", "#"]},
     {"id": "memorial_wall", "x": 1, "y": 22, "footprint": ["#", "#", "#"]},
-    {"id": "memorial_wall", "x": 1, "y": 25, "footprint": ["#", "#", "#"]}
+    {"id": "memorial_wall", "x": 1, "y": 25, "footprint": ["#", "#", "#"]},
+    {"furniture": "table", "x": 28, "y": 23},
+    {"furniture": "union_lantern", "x": 31, "y": 23},
+    {"furniture": "remembrance_print", "x": 27, "y": 15},
+    {"furniture": "remembrance_print", "x": 30, "y": 15}
   ]
 }
