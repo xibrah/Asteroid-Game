@@ -26,6 +26,9 @@
   "ship_flies": [
     "She'll fly.\nPress E at the helm to launch. In space, Q opens the map and N picks a destination."
   ],
+  "swapped": "Swapped in a spare battery. {left} left in the backpack.",
+  "swapped_last": "Swapped in your last spare battery.",
+  "spare": " Spare batteries: {spare}.",
   "dark_township": [
     "...",
     "POWER restored.\nYou are beside the township charger. Another miner carried you here.\nThey left a bill: {fee} credits."

@@ -14,6 +14,7 @@
   "goods": {
     "township_ration_pack": "Food. No use to you, but people like to be given things",
     "mining_tool_basic": "Digging on foot gives you 1 more ore each time",
+    "backpack": "Holds two spare batteries, charged. You swap them in when you run low.",
     "repair_kit": "Good tools, but nothing to use them on yet",
     "room_standard": "Sleep here: a full battery, and your game is saved",
     "drink_whiskey": "No use to you, but somebody might like it",
