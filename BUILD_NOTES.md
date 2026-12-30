@@ -25,6 +25,8 @@ Furniture at home turns: R turns the ghost a quarter, F flips it.
 
 Most props from around the worlds are furniture you can own: if it exists and fits in a home, somebody sells it. Buildings, ships, people's own things and parts of the story aren't for sale. They have the same id as the prop, use the same picture, and block the same tiles.
 - `"sold_at"` in `assets/data/furniture.json` is the one place that sells a piece. Without it, that's the township store.
+- Everything comes from somewhere: `"made"` is who made it, and the shop says so. `"trade"` marks goods worth shipping between
+  factions, for the faction trade to use. `"salvage"` pieces are in no shop, and nothing gives them out yet.
 - Ceres Port has a stall, the Core Museum a table of copies, Luna the duty-free counter, and at the Rusty Rocket you ask Ruby.
 
 Two more gun shops, each with its own stock, range and best score.

@@ -150,11 +150,11 @@ class Home:
     # ---- Buying furniture ----
 
     def catalogue(self):
-        """The furniture that's sold where you are, ready for the shop screen."""
+        """The furniture that's sold where you are, and who made it, ready for the shop screen."""
         here = self.game.current_level["name"]
-        return [{"id": piece["id"], "name": piece["name"], "note": piece["note"], "price": piece["price"],
+        return [{"id": piece["id"], "name": piece["name"], "note": f"{piece['note']}. {self.words['made'][piece['made']]}", "price": piece["price"],
                  "can_afford": self.game.player.credits >= piece["price"], "owned": False}
-                for piece in self.pieces.values() if piece.get("sold_at", STORE) == here]
+                for piece in self.pieces.values() if piece.get("sold_at", STORE) == here and not piece.get("salvage")]
 
     def buy(self, keeper, row):
         """Returns what to tell the player."""

@@ -31,7 +31,26 @@ def test_each_place_sells_its_own():
             check(f"{row['id']} is sold in one place", row["id"] not in seen, seen.get(row["id"]))
             seen[row["id"]] = place
         check(f"{place} has something of its own", list(seen.values()).count(place) >= 2)
-    check("everything is sold somewhere", set(seen) == set(g.home.pieces), set(g.home.pieces) - set(seen))
+    kept_back = {name for name, piece in g.home.pieces.items() if piece.get("salvage")}
+    check("everything is sold somewhere, or has to turn up", set(seen) == set(g.home.pieces) - kept_back, set(g.home.pieces) - set(seen))
+
+
+def test_everything_comes_from_somewhere():
+    chapter_four.settled()
+    makers = g.home.words["made"]
+    for piece in g.home.pieces.values():
+        check(f"{piece['id']} was made by somebody", piece["made"] in makers, piece["made"])
+        check(f"{piece['id']}: goods worth trading aren't salvage", not (piece.get("trade") and piece.get("salvage")))
+    check("each of the four has something to trade",
+          {"psyche", "luna", "earth", "mars"} <= {piece["made"] for piece in g.home.pieces.values() if piece.get("trade")})
+    quiet(g.load_location, "luna_spaceport")
+    notes = {row["id"]: row["note"] for row in g.home.catalogue()}
+    check("the shop says who made it", notes["telescope"].endswith("Made on Luna"), notes)
+    quiet(g.initialize_merchant_system)
+    font, room = g.merchant_system.font_small, 0
+    for piece in g.home.pieces.values():
+        room = max(room, font.size(f"{piece['note']}. {makers[piece['made']]}")[0])
+    check("and it fits beside the price", room <= 640, room)
 
 
 def test_buying_far_from_home():
