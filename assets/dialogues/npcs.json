@@ -464,6 +464,22 @@
       "shop_inventory": []
     },
     {
+      "id": "luna_junkkeeper",
+      "marker": "goggles",
+      "name": "Junkyard Keeper",
+      "faction": "earth",
+      "position": {"location": "luna_junkyard", "x": 128, "y": 384, "map_number": 1},
+      "color": [150, 130, 100],
+      "layers": ["body_4", "clothes_driller", "hair_shaved"],
+      "description": "New, not from the books. Looks after the junkyard by the spaceport on Luna. Knows Luna and its rubbish, and nothing about the Belt.",
+      "dialogue": {
+        "default": ["Dig all you want. If you can lift it, it's yours. If you can't, the freighter can."]
+      },
+      "human": true,
+      "quests": [],
+      "shop_inventory": []
+    },
+    {
       "id": "luna_customs",
       "marker": "cap",
       "name": "Customs Officer",

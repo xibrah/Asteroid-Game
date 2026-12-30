@@ -23,7 +23,7 @@ TILE_NAMES = {
     "t": "table", "c": "chair", "b": "counter", "y": "bed", "s": "storage", "m": "machinery", "g": "glass",
     "p": "cell", "v": "window", "helm": "helm", "x": "exhibit", "r": "worker_robot",
     "i": "vein_iron", "u": "vein_copper", "n": "vein_titanium", "j": "hull_breach", "q": "power_coupling",
-    "k": "claim_rock", "l": "claim_rock", "o": "power_meter",
+    "k": "claim_rock", "l": "claim_rock", "o": "power_meter", "heap": "scrap_heap",
     "crawlway": "floor", "passage": "floor",
 }
 # The same letter means something else in these places.

@@ -1,0 +1,29 @@
+# Shackleton Junkyard: what Luna is finished with, on the open ground between the spaceport and the dome.
+# Outdoors, under the same black sky as the apron. Old containers, dead machines, and heaps to dig through.
+# Legend:
+# ~ = Open sky (solid)
+# W = Fence and rock   Z = Charging station   S = Crates
+# & = A heap of scrap (salvage.py)
+# E = Exit (to the spaceport's apron)
+# @ = Player starting position
+# 1 = The keeper
+~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+W                              W
+W                              W
+W    &&           &&      &    W
+W    &             &           W
+W                              W
+E  @                       &&  W
+E                              W
+W   1       &&          &      W
+W           &                  W
+W Z                       SS   W
+W                              W
+W      &            &&         W
+W      &&            &   &     W
+W                              W
+WWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWW
