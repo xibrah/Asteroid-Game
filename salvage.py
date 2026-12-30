@@ -2,8 +2,8 @@
 # Salvage: heaps you can dig through in the junkyard on Luna, and what you find in them.
 #
 # A heap is the letter & on a map, in any place. Most of the time there's scrap metal in it, which you carry like ore.
-# Now and then it's a piece of furniture that no shop sells: "salvage" in assets/data/furniture.json. That goes to your home,
-# like anything you buy. A heap you've been through has nothing new until the next day.
+# Now and then it's a piece of furniture that no shop sells: "salvage" in assets/data/furniture.json. That goes aboard your
+# ship, like anything you buy away from home: home.py. A heap you've been through has nothing new until the next day.
 # awakening.py calls prompt() and dig(), beside the veins. The words are in assets/data/salvage.json.
 
 import json
@@ -61,7 +61,10 @@ class Salvage:
         piece = self.piece(luck)
         kind, amount = luck.choice(SCRAP)
         ore = self.game.collected_resources
-        if not piece and sum(ore.values()) + amount > self.game.cargo_limit:
+        if piece and not self.game.home.fits():
+            self.say("no_room", name=piece["name"])
+            return
+        if not piece and self.game.cargo_used + amount > self.game.cargo_limit:
             self.say("full")
             return
         self.digs += 1
@@ -70,8 +73,7 @@ class Salvage:
         self.arrive()
         if piece:
             self.dry = 0
-            owned = self.game.home.owned
-            owned[piece["id"]] = owned.get(piece["id"], 0) + 1
+            self.game.home.load_aboard(piece["id"])
             self.say("found", name=piece["name"])
         else:
             self.dry += 1
@@ -84,7 +86,7 @@ class Salvage:
             return None
         home = self.game.home
         pieces = [piece for piece in home.pieces.values() if piece.get("salvage")]
-        yours = set(home.owned) | {placed["id"] for placed in home.placed}
+        yours = set(home.owned) | set(home.aboard) | {placed["id"] for placed in home.placed}
         return luck.choice([piece for piece in pieces if piece["id"] not in yours] or pieces)
 
     def say(self, words, **details):

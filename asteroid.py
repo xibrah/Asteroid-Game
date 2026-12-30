@@ -379,6 +379,7 @@ class AsteroidField:
         
         # Track collected resources
         self.collected_resources = {}
+        self.other_cargo = lambda: 0          # Room taken up by what isn't ore: home.py
         
         # Initialize asteroid field
         self.spawn_initial_asteroids()
@@ -523,7 +524,7 @@ class AsteroidField:
         collected = []
 
         # Get current cargo usage
-        current_cargo_usage = sum(self.collected_resources.values())
+        current_cargo_usage = sum(self.collected_resources.values()) + self.other_cargo()
     
         # Calculate available space
         available_space = max(0, cargo_capacity - current_cargo_usage)

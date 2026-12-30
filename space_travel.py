@@ -450,7 +450,7 @@ class SpaceTravel:
          # Draw cargo usage if we have an asteroid field
         if hasattr(self, 'asteroid_field'):
             # Calculate current usage
-            cargo_usage = sum(self.asteroid_field.collected_resources.values())
+            cargo_usage = sum(self.asteroid_field.collected_resources.values()) + self.asteroid_field.other_cargo()
             cargo_capacity = getattr(self.ship, 'cargo_capacity', 100)
         
             # Determine color based on fullness

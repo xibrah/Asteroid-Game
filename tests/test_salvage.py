@@ -15,6 +15,7 @@ def go_there():
     chapter_four.settled()
     quiet(g.load_location, YARD)
     top_up()
+    g.docked_location = "luna_spaceport"
     g.collected_resources.clear()
 
 
@@ -55,11 +56,11 @@ def test_digging():
     battery = g.awakening.battery
     key(pygame.K_e)
     check("it takes some battery", battery - 4 < g.awakening.battery <= battery - salvage.DIG_BATTERY, g.awakening.battery)
-    check("you got something", g.collected_resources or set(g.home.owned) & junk(), g.awakening.notice)
+    check("you got something", g.collected_resources or set(g.home.aboard) & junk(), g.awakening.notice)
     check("it looks gone through", heap.look == "scrap_heap_picked" and "nothing new" in g.awakening.prompt())
-    had = (dict(g.collected_resources), dict(g.home.owned), g.salvage.digs)
+    had = (dict(g.collected_resources), dict(g.home.aboard), g.salvage.digs)
     key(pygame.K_e)
-    check("and there's no more today", had == (dict(g.collected_resources), dict(g.home.owned), g.salvage.digs))
+    check("and there's no more today", had == (dict(g.collected_resources), dict(g.home.aboard), g.salvage.digs))
     g.nav.clock += salvage.REST + 1
     quiet(g.load_location, YARD)
     check("tomorrow there is", not g.salvage.picked(heaps()[0]) and heaps()[0].look == "scrap_heap")
@@ -70,11 +71,13 @@ def test_everything_turns_up():
     found, digs = [], 0
     while len(set(found)) < len(junk()) and digs < 200:
         for heap in heaps():
-            before = dict(g.home.owned)
             quiet(g.salvage.dig, heap)
             digs += 1
             g.collected_resources.clear()
-            found += [name for name in g.home.owned if g.home.owned[name] > before.get(name, 0)]
+            found += list(g.home.aboard)
+            for name in g.home.aboard:           # Home it goes, and there's room for more
+                g.home.owned[name] = g.home.owned.get(name, 0) + 1
+            g.home.aboard.clear()
         g.nav.clock += salvage.REST + 1
         top_up()
     check("every odd piece turns up", set(found) == junk(), junk() - set(found))
@@ -95,6 +98,20 @@ def test_a_full_hold():
     check("some heap had scrap in it", False)
 
 
+def test_no_room_for_a_find():
+    go_there()
+    g.salvage.dry = salvage.DRY_SPELL            # So the next heap has a piece for certain
+    g.collected_resources["iron"] = g.cargo_limit - 4
+    heap = heaps()[0]
+    quiet(g.salvage.dig, heap)
+    check("it goes back on the heap", "No room aboard" in g.awakening.notice and not g.home.aboard and not g.salvage.picked(heap), g.awakening.notice)
+    there = g.awakening.notice.split(".")[0]
+    g.collected_resources["iron"] -= 1
+    quiet(g.salvage.dig, heap)
+    check("and it's still there when you have room", g.awakening.notice.startswith(there) and sum(g.home.aboard.values()) == 1, g.awakening.notice)
+    check("which fills the hold", g.cargo_used == g.cargo_limit)
+
+
 def test_before_you_have_a_home():
     working_ship()
     quiet(g.load_location, YARD)
@@ -103,7 +120,7 @@ def test_before_you_have_a_home():
     for heap in heaps()[:15]:
         quiet(g.salvage.dig, heap)
         g.collected_resources.clear()
-    check("only scrap, with nowhere to send anything", not set(g.home.owned) & junk() and g.salvage.digs == 15)
+    check("only scrap, with nowhere to send anything", not (set(g.home.owned) | set(g.home.aboard)) & junk() and g.salvage.digs == 15)
 
 
 def test_saving():

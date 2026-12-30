@@ -18,6 +18,7 @@ from gun_bench import GunBench
 from map_system import Tile
 
 # ---- Things to tune ----
+PIECE_ROOM = 5             # How much of your ship's hold a piece of furniture takes up, beside your ore.
 LOCKER_ORE = 1000          # How much ore fits in storage. There is no limit on items.
 REACH = 48
 
@@ -48,6 +49,7 @@ class Home:
         self.at_first, self.words = data["at_first"], data["words"]
         self.solid = []            # Walls that stand where furniture is.
         self.bench = GunBench(game)
+        game.space_travel.asteroid_field.other_cargo = self.room
         self.load(None)
 
     def here(self):
@@ -67,6 +69,8 @@ class Home:
                 if (tile.rect.x // TILE, tile.rect.y // TILE) == BARE_PATCH:
                     art.paint(self.game.current_level, tile, "wall_bare_patch", BARE_PATCH_COLOR)
             self.build_walls()
+            if self.aboard and self.ship_here():
+                self.say("unload")
 
     def build_walls(self):
         """Make solid furniture solid."""
@@ -157,15 +161,41 @@ class Home:
                 for piece in self.pieces.values() if piece.get("sold_at", STORE) == here and not piece.get("salvage")]
 
     def buy(self, keeper, row):
-        """Returns what to tell the player."""
+        """Returns what to tell the player. From the town you live in, it's carried round. From anywhere else, it's up to you and your ship."""
         if not self.game.homestead.powered:
             return self.words["no_home"]
+        near_home = self.game.body_of(self.game.current_level["name"]) == self.game.body_of(HOME)
+        if not near_home and not self.ship_here():
+            return self.words["no_ship"]
+        if not near_home and not self.fits():
+            return self.words["no_room"]
         if not row["can_afford"]:
             return f"That costs {row['price']} credits."
         self.game.player.credits -= row["price"]
-        self.owned[row["id"]] = self.owned.get(row["id"], 0) + 1
         self.game.factions.award(f"buy:{keeper.id}")
+        if not near_home:
+            self.load_aboard(row["id"])
+            return self.words["aboard"].format(name=row["name"])
+        self.owned[row["id"]] = self.owned.get(row["id"], 0) + 1
         return self.words["delivered"].format(name=row["name"])
+
+    # ---- Bringing it home: it's in your ship's hold until you take it out at the locker ----
+
+    def ship_here(self):
+        """Is your ship docked on the world you're on?"""
+        game = self.game
+        return game.awakening.ship_flies() and bool(game.docked_location) and \
+            game.body_of(game.docked_location) == game.body_of(game.current_level["name"])
+
+    def room(self):
+        """How much of the hold your furniture takes up."""
+        return PIECE_ROOM * sum(self.aboard.values())
+
+    def fits(self):
+        return self.game.cargo_used + PIECE_ROOM <= self.game.cargo_limit
+
+    def load_aboard(self, piece):
+        self.aboard[piece] = self.aboard.get(piece, 0) + 1
 
     # ---- Decorating: B, then move the ghost around ----
 
@@ -253,7 +283,7 @@ class Home:
     def put_down(self):
         new = self.ghost()
         if not new:
-            self.say("nothing_to_place")
+            self.say("unload" if self.aboard and self.ship_here() else "nothing_to_place")
             return
         problem = self.problem(new)
         if problem:
@@ -292,7 +322,9 @@ class Home:
                     items[item.id] = items.get(item.id, 0) + item.quantity
         else:
             ore, items = self.ore, self.items
-        return [("ore", ore_id, ore_id.title(), count) for ore_id, count in ore.items() if count > 0] + \
+        pieces = self.aboard if side == "carried" and self.ship_here() else {}       # Taken out here, they're ready to put down
+        return [("piece", piece, self.pieces[piece]["name"], count) for piece, count in pieces.items()] + \
+               [("ore", ore_id, ore_id.title(), count) for ore_id, count in ore.items() if count > 0] + \
                [("item", item_id, self.game.shops.items[item_id]["name"], count) for item_id, count in items.items()]
 
     def move(self, everything):
@@ -307,13 +339,20 @@ class Home:
             source, target = self.game.collected_resources, self.ore
             limit = LOCKER_ORE
             if not storing:
-                source, target, limit = target, source, self.game.cargo_limit
+                source, target, limit = target, source, self.game.cargo_limit - self.room()
             moved = max(0, min(wanted, limit - sum(target.values())))
             if moved:
                 target[thing] = target.get(thing, 0) + moved
                 source[thing] -= moved
                 if not source[thing]:
                     del source[thing]
+        elif kind == "piece":
+            moved = wanted
+            self.owned[thing] = self.owned.get(thing, 0) + moved
+            self.aboard[thing] -= moved
+            if not self.aboard[thing]:
+                del self.aboard[thing]
+            self.say("unloaded", name=name)
         else:
             moved = 0
             while moved < wanted:
@@ -416,7 +455,7 @@ class Home:
         pygame.draw.rect(screen, (10, 14, 24), box)
         pygame.draw.rect(screen, (110, 170, 200), box, 2)
         half = box.width // 2
-        titles = {"carried": f"You're carrying (ore {sum(self.game.collected_resources.values())}/{self.game.cargo_limit})",
+        titles = {"carried": f"You're carrying (hold {self.game.cargo_used}/{self.game.cargo_limit})",
                   "stored": f"In the locker (ore {sum(self.ore.values())}/{LOCKER_ORE})"}
         fits = (box.height - 110) // 26
         for column, side in enumerate(("carried", "stored")):
@@ -440,12 +479,13 @@ class Home:
     # ---- Saving ----
 
     def save(self):
-        return {"owned": self.owned, "placed": self.placed, "ore": self.ore, "items": self.items, "bench": self.bench.save()}
+        return {"owned": self.owned, "aboard": self.aboard, "placed": self.placed, "ore": self.ore, "items": self.items, "bench": self.bench.save()}
 
     def load(self, data):
         """Older saves have no furniture: they start with a locker and a charging dock, like everybody."""
         data = data or {"placed": self.at_first}
         self.owned = {piece: count for piece, count in data.get("owned", {}).items() if piece in self.pieces}
+        self.aboard = {piece: count for piece, count in data.get("aboard", {}).items() if piece in self.pieces}
         self.placed = [dict(placed) for placed in data.get("placed", []) if placed["id"] in self.pieces]
         for placed in self.placed:
             if placed.get("facing", 0) not in TURNS:

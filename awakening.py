@@ -327,7 +327,7 @@ class Awakening:
         if vein in self.resting:
             return
         amount = DIG_ORE + (TOOL_ORE if self.game.player.inventory.has_item("mining_tool_basic") else 0)
-        if sum(self.ore().values()) + amount > self.game.cargo_limit:
+        if self.game.cargo_used + amount > self.game.cargo_limit:
             self.say("You can't carry any more.")
             return
         kind = VEINS[vein.tile_type]
