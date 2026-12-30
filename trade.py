@@ -10,7 +10,7 @@
 #
 # Goods that spill can be picked up with your ship. They're in self.hold, and take up room beside your ore. Hand them over
 # at a shop that wants them, or put them in your locker at home and they're yours. What you've bought or found is apart from
-# them, in home.aboard: it's yours already, nobody waits for it, and pirates leave it alone.
+# them, in home.aboard: it's yours already, and nobody waits for it. Pirates take both.
 
 import json
 import math
@@ -157,6 +157,10 @@ class Trade:
                 self.game.space_travel.asteroid_field.resource_particles.append(crate)
 
     def pick_up(self, piece):
+        if not any(piece in port["wants"] for port in self.ports.values()):       # No freighter carries these: it was yours
+            self.game.home.load_aboard(piece)
+            self.game.space_travel.fleet.tell_you(self.game.home.words["aboard"].format(name=self.pieces[piece]["name"]))
+            return
         self.hold[piece] = self.hold.get(piece, 0) + 1
         self.game.space_travel.fleet.tell_you(self.words["crate"].format(name=self.pieces[piece]["name"]))
 

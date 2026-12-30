@@ -221,7 +221,7 @@ class Band:
             self.go("fight", "refused", near)
 
     def rob(self, share, by):
-        """They take this share of each ore. Returns how much it came to."""
+        """They take this share of each ore, and if it's all of it, everything else in the hold. Returns how much it came to."""
         cargo, taken = self.fleet.space.asteroid_field.collected_resources, 0
         for ore in list(cargo):
             amount = math.ceil(cargo[ore] * share)
@@ -231,11 +231,12 @@ class Band:
             if cargo[ore] <= 0:
                 del cargo[ore]
         trade = self.fleet.trade
-        if trade and share >= 1:               # The crates you'd picked up too
-            for piece, count in trade.hold.items():
-                by.goods[piece] = by.goods.get(piece, 0) + count
-                taken += count
-            trade.hold = {}
+        if trade and share >= 1:               # The crates you'd picked up too, and your furniture: it all sells
+            for pile in (trade.hold, trade.game.home.aboard):
+                for piece, count in pile.items():
+                    by.goods[piece] = by.goods.get(piece, 0) + count
+                    taken += count
+                pile.clear()
         if taken:
             self.umpire.pirates.tell("loot", [], self.now)
             self.carry_out({"do": "lie_low"})      # Off to sell it. The captain agrees at the next turn
@@ -336,7 +337,7 @@ class Band:
 
     def docked(self, place, nav):
         """You've come into port. If your hold is full, somebody on the dock tells the pirates: you'll have to leave again."""
-        cargo = sum(self.fleet.space.asteroid_field.collected_resources.values()) + (self.fleet.trade.room() if self.fleet.trade else 0)
+        cargo = sum(self.fleet.space.asteroid_field.collected_resources.values()) + self.fleet.space.asteroid_field.other_cargo()
         if cargo >= self.rules["loaded"] and self.hunting():
             self.umpire.pirates.tell("prey", [place], nav.clock, self.rules["news_travels"])
 

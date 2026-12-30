@@ -20,8 +20,9 @@ Your saves are safe: the tests save to a temporary folder, and check at the end 
 - Furniture bought or found away from home goes into your ship's hold: `home.aboard`, 5 of the hold a piece (`PIECE_ROOM`). At home, with your
   ship docked on Psyche, take it out at the locker. Then it's ready to put down. From the township store it's still carried round to your home.
 - No room, or your ship isn't docked on the world you're on: you're told, and it isn't sold. A find with no room for it stays in its heap.
-- `game.cargo_used` is ore, furniture and freighters' crates (`trade.hold`) together. The tug brings all of it in. Pirates take the ore
-  and the crates, but leave the furniture: it's yours already. For the same reason, no shop offers to take it off you.
+- `game.cargo_used` is ore, furniture and freighters' crates (`trade.hold`) together. The tug brings all of it in. Pirates who
+  take the whole hold take all three. Half your ore is still only ore. Shoot them down and it spills, to be picked up. Shops only
+  offer to take the crates off you, never your own furniture.
 - What an older save has waiting at home stays there.
 - Tests: `tests/test_bringing_home.py`.
 

@@ -253,11 +253,16 @@ def test_beaten_you_lose_the_crates_too():
     band.now = g.nav.clock
     g.trade.hold, g.home.aboard = {"toolbox": 2}, {"telescope": 1}
     band.rob(band.rules["share"]["asked"], band.ships()[0])
-    check("half your ore is only ore", g.trade.hold == {"toolbox": 2})
+    check("half your ore is only ore", g.trade.hold == {"toolbox": 2} and g.home.aboard == {"telescope": 1})
     band.rob(band.rules["share"]["beaten"], band.ships()[0])
-    check("everything is everything", not g.trade.hold and band.ships()[0].goods == {"toolbox": 2})
-    check("but not what you bought yourself", g.home.aboard == {"telescope": 1})
-    g.home.aboard = {}
+    robber = band.ships()[0]
+    check("everything is everything, your furniture too", not g.trade.hold and not g.home.aboard and robber.goods == {"toolbox": 2, "telescope": 1}, robber.goods)
+    band.lost(robber, yours=True)
+    for bit in crates():
+        bit.x, bit.y = space.ship_pos
+    space.asteroid_field.collect_resources(*space.ship_pos, 80, None, 1000)
+    check("shoot them down and you can have it back", g.home.aboard == {"telescope": 1} and g.trade.hold == {"toolbox": 2}, (g.home.aboard, g.trade.hold))
+    g.home.aboard, g.trade.hold = {}, {}
 
 
 def test_shooting_a_freighter_down():
