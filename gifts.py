@@ -40,6 +40,8 @@ class Gifts:
         carried = self.carried()
         if not getattr(npc, "human", False) or not carried:
             return
+        if hasattr(npc, "resident") and self.game.residents.strangers():
+            return
         tree.get_node("start").responses.insert(-1, (self.words["offer"], "gifts"))
         if self.last_day.get(who(npc)) == self.today():
             tree.add_node("gifts", self.words["enough_today"], [(self.words["goodbye"], None)])

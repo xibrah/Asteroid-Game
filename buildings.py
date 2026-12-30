@@ -7,7 +7,7 @@
 # To add a building: draw its map, add it there, and mark its entrance, at least two tiles wide.
 #
 # A building can also have these, if the usual way isn't right. The lift to High Bay Three uses them all:
-#   "always_open": true          It doesn't wait for chapter four.
+#   "opens_after": "has_home"    It stays shut until this has happened. Without it, it's open from the start.
 #   "way_in", "way_out": "..."   What the hint says after "Press E to", going in and coming back out.
 #   "step_out": [32, 7]          Where you stand when you come out, instead of beside the entrance.
 #   "step_in": [5, 22]           Where you stand when you go in, instead of at the map's @.
@@ -17,7 +17,6 @@
 import math
 
 REACH = 48                 # How close you must be to a way in or out.
-OPENS_AFTER = "has_home"   # They open once this has happened: the start of chapter four.
 
 
 class Buildings:
@@ -50,7 +49,8 @@ class Buildings:
         return entrance
 
     def is_open(self, building):
-        return self.buildings[building].get("always_open", False) or self.game.scenes.happened(OPENS_AFTER)
+        waits_for = self.buildings[building].get("opens_after")
+        return not waits_for or self.game.scenes.happened(waits_for)
 
     def going_out(self, place):
         """Is this the way out of the building you're in, rather than into another?"""

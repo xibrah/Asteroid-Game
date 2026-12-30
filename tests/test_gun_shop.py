@@ -37,9 +37,14 @@ def test_the_way_in_and_out():
     check("back in the depths", g.current_level["name"] == "psyche_township" and g.player.rect.y // TILE in (76, 77))
 
 
-def test_it_waits_for_chapter_four():
+def test_open_from_the_start():
     new_game()
-    check("shut until you have a home", not g.buildings.is_open("gun_shop"))
+    read()
+    top_up()
+    go_in()
+    g.player.credits = 150
+    g.shops.buy(keeper(), {row["id"]: row for row in g.shops.goods(keeper())}["space_pistol"])
+    check("a gun before you have a ship", g.gun_range.arms()["carried"] == ["space_pistol"] and not g.awakening.ship_flies())
 
 
 def test_buying_a_gun():
