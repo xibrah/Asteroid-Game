@@ -88,7 +88,7 @@
     "no_room": "There's no room for it aboard your ship.",
     "no_ship": "Your ship isn't here to load it.",
     "unload": "There's furniture aboard your ship. Unload it at the locker.",
-    "unloaded": "{name}: unloaded. Press B to put it down.",
+    "unloaded": "{name}: unloaded, and ready to put down.",
     "nothing_to_place": "Nothing to put down. Stores sell furniture, and what they sell depends on where you are.",
     "not_here": "It won't fit there.",
     "blocks": "You couldn't get past it there.",
