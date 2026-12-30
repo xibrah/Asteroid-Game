@@ -29,6 +29,7 @@ from music import Music
 from stacked_places import StackedPlaces
 from surface import Surface
 from gun_range import GunRange
+from salvage import Salvage
 from gun_rules import GunRules
 import art
 from screens import Screens, FPS, SCREEN_HEIGHT, SCREEN_WIDTH, TILE_SIZE
@@ -105,6 +106,7 @@ class AsteroidFrontier(Screens, Spacewalk, Places, Controls, Flight):
         self.closed_ways = ClosedWays(self)
         self.home = Home(self)
         self.props = Props(self)
+        self.salvage = Salvage(self)
         self.music = Music(self)
         self.floors = StackedPlaces(self)
         self.surface = Surface(self)

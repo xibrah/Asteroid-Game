@@ -1,0 +1,24 @@
+{
+  "backdrop": {"speed": 0.1},
+  "props": [
+    {"id": "earth", "x": 7, "y": 3, "flat": true, "footprint": ["...", "...", "..."]},
+    {"id": "lunar_ridge_a", "x": 0, "y": 4, "flat": true, "footprint": ["......", "......"]},
+    {"id": "lunar_ridge_b", "x": 6, "y": 4, "flat": true, "footprint": ["......", "......"]},
+    {"id": "lunar_ridge_a", "x": 12, "y": 4, "flat": true, "flip": true, "footprint": ["......", "......"]},
+    {"id": "lunar_ridge_b", "x": 17, "y": 4, "flat": true, "footprint": ["......", "......"]},
+    {"id": "lunar_ridge_a", "x": 26, "y": 4, "flat": true, "footprint": ["......", "......"]},
+    {"id": "shackleton_dome", "x": 22, "y": 4, "flat": true, "footprint": [".......", ".......", "......."]},
+    {"id": "container_fort", "x": 10, "y": 8, "footprint": ["####", "####"]},
+    {"id": "cargo_stack", "x": 22, "y": 8, "footprint": ["##", "##"]},
+    {"id": "cargo_hauler_b", "x": 14, "y": 14, "footprint": ["....", "####", "####"]},
+    {"id": "cargo_stack", "x": 28, "y": 7, "footprint": ["##", "##"]},
+    {"id": "fuel_tank", "x": 23, "y": 18, "footprint": ["..", "##", "##"]},
+    {"id": "floodlight", "x": 3, "y": 8, "footprint": [".", ".", ".", "#"]},
+    {"id": "floodlight", "x": 21, "y": 12, "footprint": [".", ".", ".", "#"]},
+    {"id": "dish", "x": 11, "y": 18, "footprint": ["..", "##"]},
+    {"id": "hull_scrap_a", "x": 16, "y": 17, "footprint": ["#"]},
+    {"id": "hull_scrap_b", "x": 17, "y": 17, "footprint": ["#"]},
+    {"id": "hull_scrap_b", "x": 9, "y": 14, "footprint": ["#"]},
+    {"id": "cargo_stack", "x": 3, "y": 18, "footprint": ["##", "##"]}
+  ]
+}

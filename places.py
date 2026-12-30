@@ -171,6 +171,7 @@ class Places:
             self.awakening.arrive()
             self.residents.arrive()
             self.home.arrive()
+            self.salvage.arrive()
             if location_id == surface.NAME:
                 self.surface.arrive()
             if location_id in self.gun_range.counters:

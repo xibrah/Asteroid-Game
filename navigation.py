@@ -33,6 +33,7 @@ PART_OF = {
     "pallas_wardenhouse": "pallas",
     "the_core_museum": "pallas",
     "luna_spaceport": "luna",
+    "luna_junkyard": "luna",
 }
 
 # Where you step out when you dock at a dot on the map.

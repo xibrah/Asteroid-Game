@@ -662,6 +662,41 @@ def ov_vein(ore, seed):
     return outline(img)
 
 
+def ov_heap(seed, picked=False):
+    """A heap of scrap: plates, pipes and dead electronics. picked: it's been gone through today, and lies flat."""
+    rng = random.Random(seed)
+    img = new()
+    colors = [shade(STEEL, .5), shade(STEEL, .8), shade(STEEL, 1.1), shade(ROCK, .8), (150, 70, 60), (60, 90, 150), (190, 150, 60)]
+    top = 19 if picked else 4
+    for y in range(29, top, -1):
+        half = 14 * min(1, ((y - top) / (29 - top)) ** .55)
+        for _ in range(3):
+            x = int(16 + rng.uniform(-half, half))
+            wide, tall = rng.choice(((4, 2), (2, 5), (3, 3), (6, 1), (1, 6)))
+            color = rng.choice(colors)
+            rect(img, max(2, x - wide // 2), max(top, y - tall), min(29, x + wide // 2), y - 1, color)
+            hline(img, max(2, x - wide // 2), min(29, x + wide // 2), max(top, y - tall), shade(color, 1.25))
+    if not picked:                                      # A dead screen, and a wire
+        x, y = rng.randint(9, 17), rng.randint(15, 20)
+        rect(img, x, y, x + 6, y + 5, shade(STEEL, .45))
+        rect(img, x + 1, y + 1, x + 5, y + 4, (40, 90, 90))
+        vline(img, rng.randint(12, 20), 8, 14, (220, 90, 60))
+    shadow(img, 16, 29, 13)
+    return outline(img)
+
+
+def ov_regolith(seed):
+    """Luna's ground, away from the fused apron: grey dust and small stones."""
+    rng = random.Random(seed)
+    img = new()
+    rect(img, 0, 0, 31, 31, (92, 92, 102))
+    speckle(img, rng, 0, 0, 31, 31, [(84, 84, 94), (100, 100, 110), (88, 88, 98)], 90)
+    for _ in range(3):
+        x, y = rng.randint(3, 27), rng.randint(3, 27)
+        rect(img, x, y, x + 1, y, (116, 116, 126)); hline(img, x, x + 1, y + 1, (70, 70, 80))
+    return img
+
+
 def ov_helm(lit):
     img = new()
     shaded_box(img, 4, 8, 27, 27, shade(STEEL, 0.85))
@@ -1810,6 +1845,9 @@ def all_art():
         "tiles/vein_copper": strip([lambda s=s: ov_vein("copper", s) for s in range(3)]),
         "tiles/vein_titanium": strip([lambda s=s: ov_vein("titanium", s) for s in range(3)]),
         "tiles/vein_empty": ov_vein(None, 1),
+        "tiles/scrap_heap": strip([lambda s=s: ov_heap(s) for s in range(4)]),
+        "tiles/scrap_heap_picked": strip([lambda s=s: ov_heap(s, True) for s in range(4)]),
+        "tiles/luna_junkyard/floor": strip([lambda s=s: ov_regolith(s) for s in range(4)]),
         "tiles/helm": ov_helm(False),
         "tiles/helm_fixed": ov_helm(True),
         "tiles/hull_breach": ov_hull(False),

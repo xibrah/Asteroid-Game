@@ -119,6 +119,9 @@ class SaveSystem:
             # Your best score at the gun shop's range
             "gun_range": self.game.gun_range.save(),
 
+            # The heaps you've been through, and when
+            "salvage": self.game.salvage.save(),
+
             # Who remembers you shooting
             "gun_rules": self.game.gun_rules.save(),
 
@@ -212,6 +215,7 @@ class SaveSystem:
         self.game.surface.load(save_data.get("surface"))
         self.game.floors.load_found(save_data.get("floors"))
         self.game.gun_range.load(save_data.get("gun_range"))
+        self.game.salvage.load(save_data.get("salvage"))
         self.game.gun_rules.load(save_data.get("gun_rules"))
         self.game.dialogue_manager.game_flags = dict(save_data.get("story_flags", {}))
 

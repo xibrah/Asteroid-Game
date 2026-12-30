@@ -12,6 +12,7 @@ import pygame
 import art
 import factions
 from dying import Dying
+from salvage import HEAP
 
 # ---- Things to tune ----
 START_BATTERY = 40         # Percent, when you wake.
@@ -41,6 +42,7 @@ CHARGE_PRICE = {
     "shipyard_station": 1.5,
     "high_bay": 1.5,
     "flight_deck": 1.5,
+    "luna_junkyard": 1.0,
     "ceres_port": 2.0,
     "rusty_rocket": 0.5,
     "pallas_wardenhouse": 0.25,
@@ -253,7 +255,7 @@ class Awakening:
         """The closest thing within reach that this file looks after, or None."""
         if self.game.surface.here() and not self.game.surface.feet:
             return None                      # Get out of the rover first
-        kinds = [CHARGER] + list(VEINS)
+        kinds = [CHARGER, HEAP] + list(VEINS)
         if self.place() == "crash_site":
             kinds += list(BROKEN)
         best, best_distance = None, REACH
@@ -273,6 +275,8 @@ class Awakening:
         if tile.tile_type == CHARGER:
             bank = self.game.factions.bank_prompt()
             return f"Press E to charge ({self.price():g} cr per 1%)" + (f". {bank}" if bank else "")
+        if tile.tile_type == HEAP:
+            return self.game.salvage.prompt(tile)
         if tile.tile_type in VEINS:
             return "" if tile in self.resting else f"Press E to dig {VEINS[tile.tile_type]}"
         part = BROKEN[tile.tile_type]
@@ -289,9 +293,11 @@ class Awakening:
         return True
 
     def touch(self, tile):
-        """Use this charger, vein or part of the wreck. In VR your hand says which one."""
+        """Use this charger, vein, heap or part of the wreck. In VR your hand says which one."""
         if tile.tile_type == CHARGER:
             self.charge()
+        elif tile.tile_type == HEAP:
+            self.game.salvage.dig(tile)
         elif tile.tile_type in VEINS:
             self.dig(tile)
         else:
