@@ -1,11 +1,14 @@
 {
-  "how_this_works": "What earns faction points. 'faction' is earth, mars, pallas or psyche_township. 'once_a_day' means it counts once each township day (DAY_SECONDS in residents.py), so selling ore one piece at a time doesn't help. 'buy:...' and 'sell:...' end with the person's id in npcs.json. Gifts are limited already: one a day for each person. Earth, Mars and Pallas get nothing yet. 'shots_fired:...' and 'shot_somebody:...' end with who runs the place, and are what shooting there costs: gun_rules.py.",
+  "how_this_works": "What earns faction points. 'faction' is earth, mars, pallas or psyche_township. 'once_a_day' means it counts once each township day (DAY_SECONDS in residents.py), so selling ore one piece at a time doesn't help. 'buy:...' and 'sell:...' end with the person's id in npcs.json. 'hand_over:...' is for bringing a port cargo it was waiting for (trade.py). Gifts are limited already: one a day for each person. Earth, Mars and Pallas get nothing yet. 'shots_fired:...' and 'shot_somebody:...' end with who runs the place, and are what shooting there costs: gun_rules.py.",
   "actions": {
     "sell:leo": {"faction": "psyche_township", "points": 1, "once_a_day": true},
     "buy:storekeeper": {"faction": "psyche_township", "points": 1, "once_a_day": true},
     "buy:bartender": {"faction": "psyche_township", "points": 1, "once_a_day": true},
     "buy:ruby": {"faction": "psyche_township", "points": 0},
     "finish_job": {"faction": "psyche_township", "points": 3},
+    "hand_over:psyche_township": {"faction": "psyche_township", "points": 2},
+    "hand_over:earth": {"faction": "earth", "points": 2},
+    "hand_over:pallas": {"faction": "pallas", "points": 2},
     "meet_neighbour": {"faction": "psyche_township", "points": 2},
     "gift": {"faction": "psyche_township", "points": 1},
     "gift_liked": {"faction": "psyche_township", "points": 2},

@@ -16,6 +16,7 @@ import pygame
 import art
 from gun_bench import GunBench
 from map_system import Tile
+from trade import HAND_OVER
 
 # ---- Things to tune ----
 LOCKER_ORE = 1000          # How much ore fits in storage. There is no limit on items.
@@ -151,19 +152,32 @@ class Home:
 
     def catalogue(self):
         """The furniture that's sold where you are, and who made it, ready for the shop screen."""
-        here = self.game.current_level["name"]
-        return [{"id": piece["id"], "name": piece["name"], "note": f"{piece['note']}. {self.words['made'][piece['made']]}", "price": piece["price"],
-                 "can_afford": self.game.player.credits >= piece["price"], "owned": False}
-                for piece in self.pieces.values() if piece.get("sold_at", STORE) == here and not piece.get("salvage")]
+        here, trade = self.game.current_level["name"], self.game.trade
+
+        def row(piece):
+            return {"id": piece["id"], "name": piece["name"], "note": f"{piece['note']}. {self.words['made'][piece['made']]}", "price": piece["price"],
+                    "owned": False, "home": True}
+        hand_over, shipped = trade.rows(row)
+        rows = [trade.on_shelf(row(piece)) for piece in self.pieces.values() if self.sold_at(piece["id"]) == here and not piece.get("salvage")]
+        rows += [one if one.get("reparations") else trade.on_shelf(one) for one in shipped]
+        return hand_over + [dict(one, can_afford=not one.get("sold_out") and self.game.player.credits >= one["price"]) for one in rows]
+
+    def sold_at(self, piece):
+        return self.pieces[piece].get("sold_at", STORE)
 
     def buy(self, keeper, row):
         """Returns what to tell the player."""
+        if row["id"].startswith(HAND_OVER):
+            return self.game.trade.hand_over(row["id"][len(HAND_OVER):])
+        if row.get("sold_out"):
+            return self.game.trade.words["none_left"]
         if not self.game.homestead.powered:
             return self.words["no_home"]
         if not row["can_afford"]:
             return f"That costs {row['price']} credits."
         self.game.player.credits -= row["price"]
         self.owned[row["id"]] = self.owned.get(row["id"], 0) + 1
+        self.game.trade.sold(row)
         self.game.factions.award(f"buy:{keeper.id}")
         return self.words["delivered"].format(name=row["name"])
 
@@ -292,7 +306,9 @@ class Home:
                     items[item.id] = items.get(item.id, 0) + item.quantity
         else:
             ore, items = self.ore, self.items
-        return [("ore", ore_id, ore_id.title(), count) for ore_id, count in ore.items() if count > 0] + \
+        goods = self.game.trade.hold if side == "carried" else {}       # Crates you picked up. Put away, they're furniture
+        return [("goods", piece, self.pieces[piece]["name"], count) for piece, count in goods.items()] + \
+               [("ore", ore_id, ore_id.title(), count) for ore_id, count in ore.items() if count > 0] + \
                [("item", item_id, self.game.shops.items[item_id]["name"], count) for item_id, count in items.items()]
 
     def move(self, everything):
@@ -307,13 +323,18 @@ class Home:
             source, target = self.game.collected_resources, self.ore
             limit = LOCKER_ORE
             if not storing:
-                source, target, limit = target, source, self.game.cargo_limit
+                source, target, limit = target, source, self.game.cargo_limit - self.game.trade.room()
             moved = max(0, min(wanted, limit - sum(target.values())))
             if moved:
                 target[thing] = target.get(thing, 0) + moved
                 source[thing] -= moved
                 if not source[thing]:
                     del source[thing]
+        elif kind == "goods":
+            moved = wanted
+            for _ in range(wanted):
+                self.game.trade.take_out(thing)
+            self.owned[thing] = self.owned.get(thing, 0) + wanted
         else:
             moved = 0
             while moved < wanted:
@@ -416,7 +437,7 @@ class Home:
         pygame.draw.rect(screen, (10, 14, 24), box)
         pygame.draw.rect(screen, (110, 170, 200), box, 2)
         half = box.width // 2
-        titles = {"carried": f"You're carrying (ore {sum(self.game.collected_resources.values())}/{self.game.cargo_limit})",
+        titles = {"carried": f"You're carrying (ore {sum(self.game.collected_resources.values()) + self.game.trade.room()}/{self.game.cargo_limit})",
                   "stored": f"In the locker (ore {sum(self.ore.values())}/{LOCKER_ORE})"}
         fits = (box.height - 110) // 26
         for column, side in enumerate(("carried", "stored")):

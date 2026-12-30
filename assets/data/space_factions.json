@@ -38,27 +38,31 @@
                  "_about": "What they do is in pirates.py, and the rest of their numbers in pirates.json."}
   },
 
-  "_fleet_about": "Every ship in space. A path is [\"circle\", place, how far out, speed] (negative speed goes the other way), [\"between\", place, place, speed], [\"escort\", which ship in this list, how far right, how far back] or [\"mine\", place, how far out, where round it in degrees]. Pirates go where their captain says. Ships that are shot down come back home after respawn_seconds.",
+  "_fleet_about": "Every ship in space. \"faction\", \"name\" and \"style\" are for a ship that isn't flown by its kind's usual side. A path is [\"circle\", place, how far out, speed] (negative speed goes the other way), [\"between\", place, place, speed], [\"escort\", which ship in this list, how far right, how far back] or [\"mine\", place, how far out, where round it in degrees]. Pirates go where their captain says. The factions' commanders (kriegsspiel.py) can send a ship elsewhere: freighters fly their path between hauls, miners stay closer in when there's trouble, and a ship with \"spare\" patrols or raids where it's told. Ships that are shot down come back home after respawn_seconds.",
   "fleet": [
     {"kind": "yacht",     "path": ["circle", "earth", 420, 60]},
-    {"kind": "yacht",     "path": ["circle", "luna", 260, 45]},
+    {"kind": "yacht",     "path": ["circle", "luna", 260, 45], "spare": "patrol"},
     {"kind": "yacht",     "path": ["circle", "ceres", 380, 55]},
     {"kind": "cutter",    "path": ["circle", "mars", 450, 70]},
     {"kind": "freighter", "path": ["between", "mars", "ceres", 40]},
     {"kind": "cutter",    "path": ["escort", 4, -150, 90]},
     {"kind": "cutter",    "path": ["escort", 4, 150, 90]},
     {"kind": "privateer", "path": ["circle", "pallas", 380, 65]},
-    {"kind": "privateer", "path": ["between", "pallas", "ceres", 70]},
+    {"kind": "privateer", "path": ["between", "pallas", "ceres", 70], "spare": "raid"},
     {"kind": "miner",     "path": ["mine", "psyche", 260, 30]},
     {"kind": "miner",     "path": ["mine", "psyche", 320, 150]},
     {"kind": "miner",     "path": ["mine", "psyche", 220, 260]},
     {"kind": "pirate",    "path": ["hide", 4900, 120]},
-    {"kind": "pirate",    "path": ["hide", 4900, 120]}
+    {"kind": "pirate",    "path": ["hide", 4900, 120]},
+    {"kind": "freighter", "path": ["between", "luna", "psyche", 40], "faction": "earth", "name": "Earth freighter", "style": "earth"},
+    {"kind": "freighter", "path": ["between", "luna", "ceres", 40], "faction": "earth", "name": "Earth freighter", "style": "earth"}
   ],
 
   "fights": {
     "_about": "Who fights whom without you. They shoot at npc_damage of their usual damage, and break off at break_off_at of their hull, except one fight in fight_to_the_end, which goes on until a ship is shot down. Miners call call_for_help ships within help_within when they're shot.",
     "enemies": {"privateer": ["yacht", "freighter"], "yacht": ["privateer", "pirate"], "cutter": ["pirate"], "pirate": ["freighter"]},
+    "_spares": "Whose ships a kind leaves alone all the same.",
+    "spares": {"privateer": ["mars"]},
     "npc_damage": 0.5,
     "break_off_at": 0.5,
     "fight_to_the_end": 0.15,

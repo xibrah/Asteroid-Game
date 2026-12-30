@@ -28,6 +28,8 @@ def test_each_place_sells_its_own():
         if seller != "storekeeper":          # Somebody on shift stands in for Lars
             check(f"{seller} sells furniture at {place}", "furniture" in person(seller).shop_tabs)
         for row in g.home.catalogue():
+            if not row["home"]:
+                continue                     # Shipped in from somewhere else: see test_trade.py
             check(f"{row['id']} is sold in one place", row["id"] not in seen, seen.get(row["id"]))
             seen[row["id"]] = place
         check(f"{place} has something of its own", list(seen.values()).count(place) >= 2)

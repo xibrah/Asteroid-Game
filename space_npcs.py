@@ -1,5 +1,5 @@
 # Asteroid Frontier RPG
-# Faction ships in space. Earth patrols, Martian cutters guarding Rodgers freighters, Pallas privateers who
+# Faction ships in space. Earth patrols, merchant ships, Martian cutters guarding a Rodgers freighter, Pallas privateers who
 # skirmish with Earth, and township miners from Psyche. Shooting a faction's ships costs points with it, and
 # a faction you've angered enough comes after you.
 #
@@ -13,7 +13,7 @@
 #   escorts      (Martian cutters with the freighter) go after whoever shoots the freighter.
 #   provoked     ships you've shot, and their friends nearby, fire back until you're out of reach.
 #   hostile      factions attack you on sight. Wary ones shadow you and hail you.
-#   enemies      (privateers and Earth yachts, privateers and freighters) fight each other, usually breaking off
+#   enemies      (privateers and Earth's ships, pirates and everybody) fight each other, usually breaking off
 #                at half hull. Damaged ships go home, and mend as they fly their paths.
 
 import json
@@ -58,11 +58,12 @@ class FactionShip:
         self.fleet, self.number = fleet, number
         self.kind = entry["kind"]
         self.stats = rules["kinds"][self.kind]
-        self.faction = self.stats["faction"]
-        self.name = self.stats["name"]
+        self.faction = entry.get("faction", self.stats["faction"])
+        self.name = entry.get("name", self.stats["name"])
         self.ship = Ship(self.stats["layout"])
-        if self.stats.get("style") and self.stats["style"] != self.ship.style:
-            self.ship.style = self.stats["style"]
+        style = entry.get("style", self.stats.get("style"))
+        if style and style != self.ship.style:
+            self.ship.style = style
             self.ship.create_ship_surface()
         self.size = max(self.ship.width, self.ship.height) * self.ship.tile_size * .45   # How close a shot must pass
         self.path = entry["path"]
@@ -103,6 +104,11 @@ class FactionShip:
             x, y = nav.space_position(place)
             return (x + radius * math.cos(angle), y + radius * math.sin(angle))
         if kind == "between":
+            haul = self.fleet.trade.haul_of(self.number) if self.kind == "freighter" and self.fleet.trade else None
+            if haul:                      # Between hauls, it flies its own path
+                (x1, y1), (x2, y2) = nav.space_position(haul["from"]), nav.space_position(haul["to"])
+                along = self.fleet.trade.along(haul)
+                return (x1 + (x2 - x1) * along, y1 + (y2 - y1) * along)
             (x1, y1), (x2, y2) = nav.space_position(self.path[1]), nav.space_position(self.path[2])
             length = max(1, math.hypot(x2 - x1, y2 - y1))
             self.progress += self.going * self.path[3] / length * dt
@@ -152,10 +158,14 @@ class FactionShip:
     def can_mine(self):
         return "mine_rate" in self.stats
 
+    def fights_with(self, other):
+        """Whether they fight on sight, without you."""
+        fights = self.fleet.rules["fights"]
+        return other.kind in fights["enemies"].get(self.kind, []) and other.faction not in fights["spares"].get(self.kind, [])
+
     def enemy_near(self, player):
         """An enemy ship, or you if this faction is hostile, within its sensors."""
-        enemies = self.fleet.rules["fights"]["enemies"].get(self.kind, [])
-        if any(other.alive and other.kind in enemies and self.range_to(other) < self.stats["sensor"] for other in self.fleet.ships):
+        if any(other.alive and self.fights_with(other) and self.range_to(other) < self.stats["sensor"] for other in self.fleet.ships):
             return True
         return self.fleet.attitude(self.faction) == "hostile" and self.range_to(player) < self.stats["sensor"]
 
@@ -240,7 +250,7 @@ class FactionShip:
         if self.fleeing:
             return None
         for other in self.fleet.ships:
-            if other.alive and other.kind in fights["enemies"].get(self.kind, []) and self.range_to(other) < sensor:
+            if other.alive and self.fights_with(other) and self.range_to(other) < sensor:
                 if other.hull > other.stats["hull"] * fights["break_off_at"] or other.to_the_end:
                     self.to_the_end = self.pick.random() < fights["fight_to_the_end"]
                     other.to_the_end = other.to_the_end or self.to_the_end
@@ -344,6 +354,41 @@ class Fleet:
 
     # ---- Points and attitude ----
 
+    @property
+    def trade(self):
+        return getattr(getattr(self.space, "game", None), "trade", None)
+
+    def carry_out(self, orders, rules):
+        """The factions' orders for their ships (kriegsspiel.py). "spare" in the fleet list says which ones take them."""
+        for ship in self.ships:
+            usual, spare = self.rules["fleet"][ship.number]["path"], self.rules["fleet"][ship.number].get("spare")
+            path = usual
+            if spare == "patrol" and orders["earth"]["patrol"]:
+                path = ["between"] + orders["earth"]["patrol"] + [rules["patrol_speed"]]
+            elif spare == "raid" and orders["pallas"]["raid"]:
+                path = ["between"] + orders["pallas"]["raid"] + [rules["raid_speed"]]
+            elif usual[0] == "mine" and orders["psyche_township"]["stay_in"]:
+                path = usual[:2] + [usual[2] / 2] + usual[3:]
+            ship.path = path
+
+    def robbed(self, freighter, robber):
+        """A freighter lets its cargo go: robber is a ship, or None if you shot it down."""
+        haul, taker = self.trade.haul_of(freighter.number), robber.faction if robber else "you"
+        goods = self.trade.rob(haul, taker, self.nav.clock) if haul and self.nav else {}
+        if haul and not freighter.alive and haul in self.trade.hauls:
+            self.trade.hauls.remove(haul)             # It's gone, with whatever they left aboard
+            self.trade.spill(freighter.pos, haul["goods"])
+        if not goods:
+            return
+        if robber is None:
+            self.trade.spill(freighter.pos, goods)
+        elif robber.kind == "pirate":
+            self.pirates.got_cargo(robber, goods)
+        else:
+            self.pirates.raiding(freighter)
+        if robber and freighter.range_to(self.player) < freighter.stats["sensor"] * 3:
+            self.tell_you(self.trade.words["radio"].get(taker, ""), freighter)
+
     def reputation(self):
         game = getattr(self.space, "game", None)
         return game.player.reputation if game else {}
@@ -383,6 +428,8 @@ class Fleet:
         if ship.kind == "pirate":
             self.pirates.shot_at(ship, destroyed)
             return
+        if destroyed and ship.kind == "freighter" and self.trade:
+            self.robbed(ship, None)
         # It shoots back, and so do its friends nearby
         ship.provoked = True
         for friend in self.ships:
@@ -442,6 +489,9 @@ class Fleet:
             down = target.take_hit(stats["damage"] * self.rules["fights"]["npc_damage"], shooter)
             if shooter.kind == "pirate":
                 self.pirates.raiding(target)
+            if self.trade and target.kind == "freighter" and shooter.faction in self.trade.words["radio"] \
+                    and self.trade.haul_of(target.number) and target.hull < target.stats["hull"] * self.trade.rules["gives_up_at"]:
+                self.robbed(target, shooter)
             if down and target.kind == "pirate":
                 self.pirates.lost(target)
 

@@ -32,6 +32,7 @@ class Pirate(FactionShip):
     def reset(self):
         super().reset()
         self.hold = {}         # Ore it has taken and not sold yet
+        self.goods = {}        # And a freighter's cargo: see trade.py
 
     def post(self, dt, nav):
         kind = self.path[0]
@@ -70,11 +71,16 @@ class Pirate(FactionShip):
             return self.attacker
         if band.after_you():
             return player
-        if self.hold or band.state == "done":
+        if self.hold or self.goods or band.state == "done":
             return None                       # Going home with it
         if self.target is player:
             self.target = None
-        return super().choose(player, rules)
+        target = super().choose(player, rules)
+        trade = self.fleet.trade
+        if trade and getattr(target, "kind", "") == "freighter" and not trade.haul_of(target.number):
+            self.target = None                # Nothing aboard worth the trouble
+            return None
+        return target
 
     def may_fire(self):
         return self.target is not self.fleet.player or self.fleet.pirates.state == "fight"
@@ -130,18 +136,22 @@ class Band:
             ship.path = path
 
     def time_passed(self, seconds):
-        """While you were on foot: they've had time to get where they're going, loot is sold, and lost ships are replaced."""
+        """While you were on foot: they've had time to get where they're going, loot is sold, and lost ships are replaced,
+        everybody's."""
+        for ship in self.fleet.ships:
+            if not ship.alive:
+                ship.down_for += seconds
+                if ship.down_for >= ship.stats.get("respawn_seconds", self.fleet.rules["fights"]["respawn_seconds"]):
+                    ship.reset()
         for ship in self.ships():
             ship.placed = False
             if ship.alive:
-                ship.hold = {}
-            else:
-                ship.down_for += seconds
+                ship.hold, ship.goods = {}, {}
 
     def lose_one(self):
         """Lost to a patrol, out of your sight."""
         ship = self.flying()[0]
-        ship.alive, ship.down_for, ship.hold = False, 0, {}
+        ship.alive, ship.down_for, ship.hold, ship.goods = False, 0, {}, {}
 
     # ---- Who they let by ----
 
@@ -172,7 +182,7 @@ class Band:
         away = near.range_to(self.fleet.player) if near else math.inf
         if self.state == "":
             if away < self.rules["ask_within"] and near.placed and self.hunting() and not near.fleeing \
-                    and not near.hold and not self.by_a_port(nav):
+                    and not near.hold and not near.goods and not self.by_a_port(nav):
                 if self.backer_likes_you():
                     self.go("done", "friend", near)
                 else:
@@ -220,6 +230,12 @@ class Band:
             taken += amount
             if cargo[ore] <= 0:
                 del cargo[ore]
+        trade = self.fleet.trade
+        if trade and share >= 1:               # The crates you'd picked up too
+            for piece, count in trade.hold.items():
+                by.goods[piece] = by.goods.get(piece, 0) + count
+                taken += count
+            trade.hold = {}
         if taken:
             self.umpire.pirates.tell("loot", [], self.now)
             self.carry_out({"do": "lie_low"})      # Off to sell it. The captain agrees at the next turn
@@ -263,7 +279,9 @@ class Band:
             if ship.hold:
                 self.say("spilled", ship)
         self.fleet.spill(ship.pos, spill)
-        ship.hold = {}
+        if self.fleet.trade:
+            self.fleet.trade.spill(ship.pos, ship.goods)
+        ship.hold, ship.goods = {}, {}
         if not self.flying():
             self.backer = None                 # The next crew has a backer of its own
             if getattr(self.fleet.space, "game", None):
@@ -283,14 +301,26 @@ class Band:
                 route = route_near(nav, self.rules["routes"], pos, self.rules["route_width"])
                 if route:
                     self.umpire.pirates.tell(what, route, nav.clock)
-            if ship.hold and math.dist(ship.pos, ship.post(0, nav)) < 200 and ship.path[0] == "hide":
-                ship.hold = {}                 # Sold
+            if (ship.hold or ship.goods) and math.dist(ship.pos, ship.post(0, nav)) < 200 and ship.path[0] == "hide":
+                ship.hold, ship.goods = {}, {}         # Sold
+        for ship in self.flying():
+            if any(other.alive and other.placed and other.stats["damage"] > 0 and not isinstance(other, Pirate) and other.range_to(ship) < other.stats["sensor"]
+                   for other in self.fleet.ships):
+                route = route_near(nav, self.rules["routes"], ship.pos, self.rules["route_width"])
+                if route:                      # A patrol has seen it, and says so
+                    self.umpire.tell_factions("pirates", route, nav.clock)
 
     def raiding(self, victim):
         """They've hit another ship: traffic control hears of it."""
         route = route_near(self.fleet.nav, self.rules["routes"], victim.pos, math.inf) if self.fleet.nav else None
         if route:
             self.umpire.raided(route, self.now)
+
+    def got_cargo(self, ship, goods):
+        """A freighter gave up its cargo to one of them. They're off to sell it."""
+        ship.goods = dict(goods)
+        self.umpire.pirates.tell("loot", [], self.now)
+        self.carry_out({"do": "lie_low"})
 
     def launched(self, port, nav):
         """You've left port. Traffic control warns you if there's been a raid."""
@@ -306,7 +336,7 @@ class Band:
 
     def docked(self, place, nav):
         """You've come into port. If your hold is full, somebody on the dock tells the pirates: you'll have to leave again."""
-        cargo = sum(self.fleet.space.asteroid_field.collected_resources.values())
+        cargo = sum(self.fleet.space.asteroid_field.collected_resources.values()) + (self.fleet.trade.room() if self.fleet.trade else 0)
         if cargo >= self.rules["loaded"] and self.hunting():
             self.umpire.pirates.tell("prey", [place], nav.clock, self.rules["news_travels"])
 
@@ -314,7 +344,7 @@ class Band:
 
     def save(self):
         return {"umpire": self.umpire.save(), "backer": self.backer,
-                "ships": [{"alive": ship.alive, "down_for": ship.down_for, "hold": ship.hold} for ship in self.ships()]}
+                "ships": [{"alive": ship.alive, "down_for": ship.down_for, "hold": ship.hold, "goods": ship.goods} for ship in self.ships()]}
 
     def load(self, data):
         data = data or {}
@@ -327,4 +357,5 @@ class Band:
             ship.path = self.hideout()
         for ship, saved in zip(self.ships(), data.get("ships", [])):
             ship.alive, ship.down_for, ship.hold = saved["alive"], saved["down_for"], dict(saved["hold"])
+            ship.goods = dict(saved.get("goods", {}))
         self.umpire.load(data.get("umpire"))

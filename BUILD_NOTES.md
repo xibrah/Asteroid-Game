@@ -15,15 +15,39 @@ Your saves are safe: the tests save to a temporary folder, and check at the end 
 - `tests/test_*.py`: one file for each part of the game.
 - `tests/fixtures/`: copies of two old saves, to check that old saves still load.
 
+## 2026-12-30: Factions on orders, and goods that come from somewhere
+
+The four factions now play the war game too, and what they mostly fight over is freight.
+- `kriegsspiel.py`: a commander each for Earth, Mars, Pallas and Psyche. They get reports and choices, never the game. Earth
+  and Mars send freighters, and hold them back from a route after a raid, for up to a day. Earth's yacht from Luna patrols
+  the worst route. Pallas sends a privateer after Earth's goods when somebody on the dock talks. Psyche's miners stay close
+  to home while there's trouble nearby. News takes 45 seconds to reach them.
+- The umpire's turns (90 seconds) now go by while you walk about too, not only when you launch. Not while your ship is adrift.
+- `trade.py`: each port wants some of what the others make (`assets/data/trade.json`). When it runs low it orders more, a
+  freighter brings it, and it's on the shelf when it lands. A haul's place in space comes from the clock.
+- Two Earth freighters are new. Earth flies any trip to or from its own ports (Ceres and Luna), and the Rodgers freighter, with
+  its cutters, the rest. Pirates rob anybody. Pallas only takes what Earth made, off Earth's ships, and leaves Mars's alone.
+- Robbed while you watch: a freighter under half its hull lets the cargo go. Shoot the pirate down and the crates spill. Fly
+  over them to pick them up; each takes 5 of your hold. Shooting the freighter down yourself works too, and costs you.
+- Crates: hand them over at a shop whose port wants them (half the price, and 2 points), or put them in your locker at home
+  and they're yours. Pirates who beat you take them, as they take everything.
+- Shops: goods shipped in cost 1.3 times the price where they're made, and the last one 1.2 times that. An empty shelf says
+  why. What Pallas took is for sale at the Core Museum, cheaper. Everything not listed in `trade.json` never runs out.
+- Neighbours mention a raid, once each, for a day.
+- For the 3D client: crates come in `space_view_state()["ore"]`, with the piece's name as the resource. Rows of
+  `home.catalogue()` can have `sold_out`, and `pays` on a row that hands something over (its price is 0).
+- Saved under `trade`, and the factions' reports under `pirates`. Older saves start with full shelves.
+- Tests: `tests/test_trade.py`.
+
 ## 2026-12-29: Pirates, and the war game behind them
 
 Pirates in space, commanded the way the old Kriegsspiel was played: a captain gives orders knowing only what's in the
-reports, and an umpire that knows the truth carries them out. The wider system, for the four factions, isn't built.
+reports, and an umpire that knows the truth carries them out. The four factions came after: see the section above.
 - `kriegsspiel.py`: the umpire, a side's reports and orders, and `pirate_captain()`. A turn is 90 seconds of `nav.clock`. The
   captain picks a route to ambush: sightings of prey draw them, patrols put them off, and both fade as they get older. After
   losing a ship, or getting loot to sell, they lie low. Commanders are only ever given reports and choices, never the game.
 - Come into port with 10 ore or more aboard, and 45 seconds later the pirates know which port. They wait just outside it.
-- Turns that go by while you're on foot are played when you launch, with dice for raids and losses. Traffic control warns you
+- Turns that go by while you're on foot are settled as they come, with dice for raids and losses. Traffic control warns you
   of the last raid it heard of, for a day.
 - `pirates.py`: two ships. Within 700 steps they ask for half your ore. Stop your engines and they take it without firing.
   Keep going or shoot, and they circle you and fire. Below 35% hull they ask once more: stop, and they take everything but

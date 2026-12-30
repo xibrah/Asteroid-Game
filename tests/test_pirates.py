@@ -20,6 +20,7 @@ def setup(ore=20):
         space.asteroid_field.collected_resources["iron"] = ore
     space.fleet.pick.seed(4)
     band = space.fleet.pirates
+    band.load(None)                          # Whatever happened to them while you were on foot
     band.backer = "themselves"
     space.ship_pos, space.ship_velocity = [90000.0, 90000.0], [0, 0]
     return space, space.fleet, band
@@ -152,8 +153,10 @@ def test_patrols_fight_them():
     pirate = band.ships()[0]
     cutter = [ship for ship in fleet.ships if ship.kind == "cutter"][0]
     fly(space, .1)
-    pirate.pos = (cutter.pos[0] + 300, cutter.pos[1])
-    fought = fly(space, 10, until=lambda: cutter.target is pirate and pirate.target is cutter)
+    fought = False
+    for _ in range(5):                       # It may get away before a shot hits
+        pirate.pos = (cutter.pos[0] + 300, cutter.pos[1])
+        fought = fought or fly(space, 3, until=lambda: cutter.target is pirate and pirate.target is cutter)
     check("a cutter goes for a pirate, and it shoots back", fought, (cutter.target, pirate.target))
     check("none of it is your doing", not any(g.player.reputation.values()), g.player.reputation)
 

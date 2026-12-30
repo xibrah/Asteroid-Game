@@ -125,6 +125,9 @@ class SaveSystem:
             # What the pirates know, and what they're up to
             "pirates": self.game.space_travel.fleet.pirates.save(),
 
+            # What's on the shelves, on its way, and in crates aboard your ship
+            "trade": self.game.trade.save(),
+
             # Who's in the crew that boards you
             "boarding": self.game.boarding.save(),
 
@@ -219,6 +222,7 @@ class SaveSystem:
         self.game.floors.load_found(save_data.get("floors"))
         self.game.gun_range.load(save_data.get("gun_range"))
         self.game.gun_rules.load(save_data.get("gun_rules"))
+        self.game.trade.load(save_data.get("trade"))
         self.game.space_travel.fleet.pirates.load(save_data.get("pirates"))
         self.game.boarding.load(save_data.get("boarding"))
         self.game.dialogue_manager.game_flags = dict(save_data.get("story_flags", {}))

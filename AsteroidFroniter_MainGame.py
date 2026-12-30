@@ -31,6 +31,7 @@ from surface import Surface
 from gun_range import GunRange
 from gun_rules import GunRules
 from boarding import Boarding
+from trade import Trade
 import art
 from screens import Screens, FPS, SCREEN_HEIGHT, SCREEN_WIDTH, TILE_SIZE
 from spacewalk import Spacewalk
@@ -112,6 +113,7 @@ class AsteroidFrontier(Screens, Spacewalk, Places, Controls, Flight):
         self.gun_range = GunRange(self)
         self.gun_rules = GunRules(self)
         self.boarding = Boarding(self)
+        self.trade = Trade(self)
         self.people_artist = art.PeopleArtist()
         art.dress_player(self.player)
         self.player.credits = 0
@@ -212,6 +214,8 @@ class AsteroidFrontier(Screens, Spacewalk, Places, Controls, Flight):
         paused = self.menu_showing()
         if not paused and self.game_state not in [GameState.MAIN_MENU, GameState.SAVE_MENU, GameState.LOAD_MENU]:
             self.nav.update(dt)
+            if self.game_state != GameState.SPACE_TRAVEL and self.docked_location:
+                self.space_travel.fleet.pirates.umpire.update(self.nav, on_foot=True)     # The war game goes on without you
 
         # The quest banner's time runs while you play, but not in menus or while reading
         playing = self.game_state == GameState.SPACE_TRAVEL or (
