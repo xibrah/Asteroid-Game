@@ -196,7 +196,7 @@ class AsteroidFrontier(Screens, Spacewalk, Places, Controls, Flight):
 
 
     def begin_chapter_four(self):
-        """Your home has power. The buildings in town are open now, and the neighbours turn up."""
+        """Your home has power. The strangers in town are your neighbours now."""
         self.shops.remember("chapter_four")
         self.awakening.story += self.shops.words["opening"]
         self.residents.arrive()

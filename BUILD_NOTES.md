@@ -38,6 +38,18 @@ reports, and an umpire that knows the truth carries them out. The wider system, 
 - What the pirates know and hold is saved under `pirates`. Older saves start without it.
 - Tests: `tests/test_pirates.py`.
 
+## 2026-12-30: Neighbours and shops from the first visit
+
+The township's people are there from chapter one, and its shops, the mining office and the gun shop are open. They used to wait for your home to have power.
+- Until then everybody is a stranger (`residents.strangers()`): the label says "Stranger", or their job if they work a counter. They say one of their nature's "stranger" lines in `residents.json`, give no name, take no gifts, and don't count as met.
+- When your home gets power, the same people become your neighbours, and everything about them works as before.
+- They're made up the first time you come to town. A new game picks them by when it began, so in the 3D game each game has its own people. Older saves with a carved plot get the ones they always would have.
+- Nobody walks across your plot, carved or not.
+- Buildings are open unless `locations.json` gives them an "opens_after". Only your home has one. "always_open" is no longer read.
+- Guns are for sale from the start, so #27 enforces the peace from the start too (`gun_rules.law`). Dying with no save to go back to, you get up again where you were.
+- Things you did early (a job, a room, the store) are already ticked in chapter four's list.
+- Tests: `tests/test_strangers.py`.
+
 ## 2026-12-25: The settings page
 
 The last tab behind Q: Save, Load and Quit. VR shows the same page on its own panel.
@@ -126,7 +138,7 @@ Open ground between the township, the Shipyard's lift and the old crash site. It
 
 ## 2026-12-25: The gun shop
 
-In the machine depths at the bottom of Psyche Township, through the east wall by the gear wheels. It opens in chapter four, like the other shops.
+In the machine depths at the bottom of Psyche Township, through the east wall by the gear wheels. It has been open from the start since 2026-12-30.
 It sells the Space Pistol, the Mining Laser and a new gun, Ruckus (`scattergun` in the files). The shop is The Loud End, and Tully runs it.
 - The range runs north from the long counter. Only the 3D game can shoot there. The flat one shows its floor, and nobody can walk onto it.
 - `gun_range.py`: which guns there are and which are yours, for the 3D game anywhere; the range's map; and your best score, which is saved.
@@ -441,7 +453,7 @@ All the words and names are placeholders for the author to rewrite. Names in [sq
 - The insurance man isn't here yet. He comes when you're known (chapter five).
 
 ### Buildings
-You walk into these from the street with E. They say "not open yet" until chapter four.
+You walk into these from the street with E. (Open from the start since 2026-12-30.)
 - Township General Store and Township Bar and Rooms: east side of the big hall with Gus.
 - Mining Office: west wall of the room above your home.
 - To add one: draw its map, add it to `locations.json` with "inside" and "entrance", mark the entrance A on the

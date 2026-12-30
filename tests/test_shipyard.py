@@ -44,8 +44,7 @@ def test_open_in_every_chapter():
     go_to(PLAZA)
     check("before the ship flies", ride_down())
     go_to("psyche_township")
-    check("the township's buildings still wait for chapter four",
-          not any(g.buildings.is_open(name) for name in ("township_store", "township_bar", "mining_office", "home")))
+    check("the township's shops too", all(g.buildings.is_open(name) for name in ("township_store", "township_bar", "mining_office")))
 
 
 def test_every_way_out_of_the_plaza():

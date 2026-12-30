@@ -1,5 +1,5 @@
 {
-  "how_this_works": "PLACEHOLDERS, for Max to rewrite. Each neighbour gets a name, a job, a nature and a favourite gift ('likes', ids from items.json) from these lists, once, and is then saved. 'thanks' is for gifts that aren't their favourite. They say a greeting from their nature, then one line from their job or nature. {name} and {job} are filled in. 'bodies' and 'hair' are picture names (see ART_GUIDE.md), and 'marker' is what's on their head until there are pictures. 'places' are map tiles (across, down, counting from 0) on psyche_township.csv, where they spend each third of the day: keep them off walls, doors, exits and the charger, with at least as many in 'park' and 'home' as there are people, counter workers included (10 now).",
+  "how_this_works": "PLACEHOLDERS, for Max to rewrite. Each neighbour gets a name, a job, a nature and a favourite gift ('likes', ids from items.json) from these lists, once, and is then saved. 'thanks' is for gifts that aren't their favourite. Until your home has power they're strangers, and only say one of their nature's 'stranger' lines. After that they say a greeting from their nature, then one line from their job or nature. {name} and {job} are filled in. 'bodies' and 'hair' are picture names (see ART_GUIDE.md), and 'marker' is what's on their head until there are pictures. 'places' are map tiles (across, down, counting from 0) on psyche_township.csv, where they spend each third of the day: keep them off walls, doors, exits and the charger, with at least as many in 'park' and 'home' as there are people, counter workers included (10 now).",
   "names": ["Anneke", "Bo", "Cass", "Dov", "Esme", "Farid", "Greta", "Hollis", "Imre", "Juno", "Kofi", "Lise"],
   "jobs": {
     "driller": {
@@ -30,6 +30,7 @@
   },
   "natures": {
     "chatty": {
+      "stranger": ["You're new! I'd stop and talk, but I'm late. I'm always late.", "Passing through? Everybody is, until they aren't."],
       "first": "Oh, a new neighbour! I'm {name}. I'm a {job}, for my sins.",
       "again": "There you are again!",
       "known": "Neighbour! I was hoping you'd walk past.",
@@ -38,6 +39,7 @@
       "thanks": "For me? You can't even have any, and you thought of me. Sit down. Well, stand down."
     },
     "gruff": {
+      "stranger": ["Don't know you.", "Ask at the mining office. Not my business."],
       "first": "{name}. I'm a {job}. You're the robot from up the west wall.",
       "again": "You again.",
       "known": "Hm. Morning, or whatever it is.",
@@ -46,6 +48,7 @@
       "thanks": "Hm. I don't take charity. I'll take this, though."
     },
     "shy": {
+      "stranger": ["Oh. Excuse me.", "Sorry. Was I in your way?"],
       "first": "Oh. Hello. I'm {name}. I'm a {job}.",
       "again": "Hello again.",
       "known": "Oh, good, it's only you.",
@@ -54,6 +57,7 @@
       "thanks": "You didn't have to do that. Thank you. Really."
     },
     "cheerful": {
+      "stranger": ["Hello there, whoever you are!", "New in town? Mind the edge. It's a long way down."],
       "first": "Welcome to the neighbourhood! {name}, {job}.",
       "again": "Good to see you!",
       "known": "Look who it is! How's the house?",
@@ -62,6 +66,7 @@
       "thanks": "{item}! I'm going to share it, you know. That's how it starts."
     },
     "worrier": {
+      "stranger": ["You're not here about the lights, are you? Nobody said anything about the lights.", "Did you hear that? No? Good. That's good."],
       "first": "You startled me. I'm {name}. I'm a {job}.",
       "again": "Oh, it's you. That's all right, then.",
       "known": "Is your door holding up? I think about doors a lot.",
