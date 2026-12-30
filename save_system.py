@@ -122,6 +122,9 @@ class SaveSystem:
             # Who remembers you shooting
             "gun_rules": self.game.gun_rules.save(),
 
+            # What the pirates know, and what they're up to
+            "pirates": self.game.space_travel.fleet.pirates.save(),
+
             # What has happened in the story, such as who you've met
             "story_flags": self.game.dialogue_manager.game_flags,
 
@@ -213,6 +216,7 @@ class SaveSystem:
         self.game.floors.load_found(save_data.get("floors"))
         self.game.gun_range.load(save_data.get("gun_range"))
         self.game.gun_rules.load(save_data.get("gun_rules"))
+        self.game.space_travel.fleet.pirates.load(save_data.get("pirates"))
         self.game.dialogue_manager.game_flags = dict(save_data.get("story_flags", {}))
 
         # Restore player data

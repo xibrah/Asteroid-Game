@@ -15,6 +15,29 @@ Your saves are safe: the tests save to a temporary folder, and check at the end 
 - `tests/test_*.py`: one file for each part of the game.
 - `tests/fixtures/`: copies of two old saves, to check that old saves still load.
 
+## 2026-12-29: Pirates, and the war game behind them
+
+Pirates in space, commanded the way the old Kriegsspiel was played: a captain gives orders knowing only what's in the
+reports, and an umpire that knows the truth carries them out. The wider system, for the four factions, isn't built.
+- `kriegsspiel.py`: the umpire, a side's reports and orders, and `pirate_captain()`. A turn is 90 seconds of `nav.clock`. The
+  captain picks a route to ambush: sightings of prey draw them, patrols put them off, and both fade as they get older. After
+  losing a ship, or getting loot to sell, they lie low. Commanders are only ever given reports and choices, never the game.
+- Come into port with 10 ore or more aboard, and 45 seconds later the pirates know which port. They wait just outside it.
+- Turns that go by while you're on foot are played when you launch, with dice for raids and losses. Traffic control warns you
+  of the last raid it heard of, for a day.
+- `pirates.py`: two ships. Within 700 steps they ask for half your ore. Stop your engines and they take it without firing.
+  Keep going or shoot, and they circle you and fire. Below 35% hull they ask once more: stop, and they take everything but
+  leave you flying. Fight to the end and it's the usual tug, with your hold empty.
+- They leave you alone near ports, until your home has power, and if you have 25 points with whoever backs them. Each crew
+  has its own backer, mostly themselves. Nothing in the game says who.
+- Shoot one down and its hold spills, with what it took from you if it hasn't sold it. It earns 4 points with Mars, 3 with
+  Earth and 3 with Psyche. Martian cutters and Earth yachts shoot at pirates too. A new crew comes after 720 seconds.
+- Numbers and words: `assets/data/pirates.json`. The ship is `pirate` in `space_factions.json`; it flies the privateer's hull
+  for now.
+- `space_view_state()` has no new keys. Pirates are ships of kind `pirate`, and what you're told comes in `words`.
+- What the pirates know and hold is saved under `pirates`. Older saves start without it.
+- Tests: `tests/test_pirates.py`.
+
 ## 2026-12-25: The settings page
 
 The last tab behind Q: Save, Load and Quit. VR shows the same page on its own panel.

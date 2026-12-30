@@ -128,6 +128,7 @@ class Flight:
             # Start beside the place we were docked at, or where we left the ship
             self.space_travel.ship_pos = self.nav.launch_position(self.docked_location)
             self.space_travel.ship_velocity = [0, 0]
+            self.space_travel.fleet.pirates.launched(self.docked_location, self.nav)
             self.docked_location = None
 
             # Set game state
@@ -154,6 +155,8 @@ class Flight:
         """Dock at a location from space mode"""
         print(f"Docking at {location_id}")
     
+        self.space_travel.fleet.pirates.docked(location_id, self.nav)
+
         # First enter the ship cabin
         success = self.enter_ship_cabin()
     
@@ -196,9 +199,11 @@ class Flight:
         self.space_travel.update(keys, dt)
         self.nav.ship_pos = list(self.space_travel.ship_pos)
         if self.space_travel.fleet.shot_down:
-            burned = self.space_travel.fleet.shot_down == "sun"
+            by = self.space_travel.fleet.shot_down
             self.space_travel.fleet.shot_down = False
-            self.awakening.shot_down(burned)
+            self.awakening.shot_down(by == "sun")
+            if by == "pirates":
+                self.awakening.story.append(self.space_travel.fleet.pirates.words["tug"])
             return  # Hull gone: towed to a dock
         self.awakening.fly(dt)
         if self.game_state != GameState.SPACE_TRAVEL:
