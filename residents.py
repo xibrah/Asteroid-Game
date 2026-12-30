@@ -362,7 +362,8 @@ class Residents:
         greeting = nature["first" if talks == 0 else "friend" if warmth >= FRIEND else
                           "known" if warmth >= KNOWS_YOU else "again"]
         lines = job["lines"] + nature["lines"]
-        text = greeting.format(name=person["name"], job=job["title"]) + " " + lines[talks % len(lines)]
+        heard = self.game.trade.gossip(person) if talks else None
+        text = greeting.format(name=person["name"], job=job["title"]) + " " + (heard or lines[talks % len(lines)])
         if walker is self.counter and getattr(walker, "shop_tabs", None):
             text += " " + self.shifts["trade_hint"]
         person["talks"] += 1

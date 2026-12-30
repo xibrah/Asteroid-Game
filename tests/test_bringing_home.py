@@ -77,3 +77,19 @@ def test_the_tug_and_saving():
     g.game_state = S.INVENTORY
     quiet(g.draw)
     g.game_state = S.OVERWORLD
+
+
+def test_beside_the_crates():
+    """What you pick up in space shares the hold and the locker, but it isn't the same pile."""
+    chapter_four.settled()
+    g.docked_location = "shipyard_station"
+    g.home.aboard, g.trade.hold = {"toolbox": 1}, {"toolbox": 1, "charging_dock": 2}
+    g.collected_resources.clear()
+    g.collected_resources["iron"] = 10
+    check("they all take up room", g.cargo_used == 10 + 4 * home.PIECE_ROOM and g.space_travel.asteroid_field.other_cargo() == 20, g.cargo_used)
+    quiet(g.load_location, "home")
+    g.home.side, g.home.index = "carried", 0
+    for _ in range(3):
+        g.home.move(everything=True)
+    check("the locker unloads both", g.home.owned == {"toolbox": 2, "charging_dock": 2} and not g.home.aboard and not g.trade.hold, g.home.owned)
+    check("and leaves the ore", g.home.rows("carried")[0][0] == "ore" and g.cargo_used == 10)

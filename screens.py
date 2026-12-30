@@ -404,8 +404,8 @@ class Screens:
             
                 y_offset += 25
 
-        # Furniture on its way home: beside the ore
-        for i, (piece, count) in enumerate(list(self.home.aboard.items())[:8]):
+        # Furniture on its way home, and crates: beside the ore
+        for i, (piece, count) in enumerate([*self.home.aboard.items(), *self.trade.hold.items()][:8]):
             name = self.home.pieces[piece]["name"] + (f" x{count}" if count > 1 else "")
             self.screen.blit(item_font.render(name, True, (255, 220, 130)), (content_rect.x + 450, divider_y + 50 + i * 25))
         if not current_cargo:

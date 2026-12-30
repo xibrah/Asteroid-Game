@@ -1,17 +1,19 @@
 # Asteroid Frontier RPG
-# Faction ships in space. Earth patrols, Martian cutters guarding Rodgers freighters, Pallas privateers who
+# Faction ships in space. Earth patrols, merchant ships, Martian cutters guarding a Rodgers freighter, Pallas privateers who
 # skirmish with Earth, and township miners from Psyche. Shooting a faction's ships costs points with it, and
 # a faction you've angered enough comes after you.
 #
 # Every number is in assets/data/space_factions.json. Points are kept in player.reputation, as for everything else.
 # The ships themselves aren't saved: they're back on their paths when the game loads.
 #
+# Pirates are here too, but they answer to a captain: see pirates.py and kriegsspiel.py.
+#
 # How a ship decides what to do, each moment:
 #   miners       never start a fight. Shot, they run from you and call for help.
 #   escorts      (Martian cutters with the freighter) go after whoever shoots the freighter.
 #   provoked     ships you've shot, and their friends nearby, fire back until you're out of reach.
 #   hostile      factions attack you on sight. Wary ones shadow you and hail you.
-#   enemies      (privateers and Earth yachts, privateers and freighters) fight each other, usually breaking off
+#   enemies      (privateers and Earth's ships, pirates and everybody) fight each other, usually breaking off
 #                at half hull. Damaged ships go home, and mend as they fly their paths.
 
 import json
@@ -22,9 +24,12 @@ import random
 import pygame
 
 DATA = os.path.join("assets", "data", "space_factions.json")
-SHORT_NAMES = {"earth": "Earth", "mars": "Mars", "pallas": "Pallas", "psyche_township": "Psyche"}
+SHORT_NAMES = {"earth": "Earth", "mars": "Mars", "pallas": "Pallas", "psyche_township": "Psyche", "pirates": "Pirate"}
 BEAM_SECONDS = .15         # How long a shot stays on the screen
 FLOAT_SECONDS = 2.5        # How long "Earth -2" floats up
+NOTICE_SECONDS = 6         # How long what somebody tells you stays up
+SPILL_SIZE = 5             # A lost ship's ore drifts in pieces of at most this much
+SPILL_SECONDS = 40         # and for this long
 HAIL_SECONDS = 20          # A wary ship hails you at most this often
 
 
@@ -47,16 +52,18 @@ class Player:
 
 
 class FactionShip:
+    sprints_after = True       # Hurries when what it's after is far off
     def __init__(self, fleet, number, entry, rules, pick):
         from ship import Ship
         self.fleet, self.number = fleet, number
         self.kind = entry["kind"]
         self.stats = rules["kinds"][self.kind]
-        self.faction = self.stats["faction"]
-        self.name = self.stats["name"]
+        self.faction = entry.get("faction", self.stats["faction"])
+        self.name = entry.get("name", self.stats["name"])
         self.ship = Ship(self.stats["layout"])
-        if self.stats.get("style") and self.stats["style"] != self.ship.style:
-            self.ship.style = self.stats["style"]
+        style = entry.get("style", self.stats.get("style"))
+        if style and style != self.ship.style:
+            self.ship.style = style
             self.ship.create_ship_surface()
         self.size = max(self.ship.width, self.ship.height) * self.ship.tile_size * .45   # How close a shot must pass
         self.path = entry["path"]
@@ -97,6 +104,11 @@ class FactionShip:
             x, y = nav.space_position(place)
             return (x + radius * math.cos(angle), y + radius * math.sin(angle))
         if kind == "between":
+            haul = self.fleet.trade.haul_of(self.number) if self.kind == "freighter" and self.fleet.trade else None
+            if haul:                      # Between hauls, it flies its own path
+                (x1, y1), (x2, y2) = nav.space_position(haul["from"]), nav.space_position(haul["to"])
+                along = self.fleet.trade.along(haul)
+                return (x1 + (x2 - x1) * along, y1 + (y2 - y1) * along)
             (x1, y1), (x2, y2) = nav.space_position(self.path[1]), nav.space_position(self.path[2])
             length = max(1, math.hypot(x2 - x1, y2 - y1))
             self.progress += self.going * self.path[3] / length * dt
@@ -146,10 +158,14 @@ class FactionShip:
     def can_mine(self):
         return "mine_rate" in self.stats
 
+    def fights_with(self, other):
+        """Whether they fight on sight, without you."""
+        fights = self.fleet.rules["fights"]
+        return other.kind in fights["enemies"].get(self.kind, []) and other.faction not in fights["spares"].get(self.kind, [])
+
     def enemy_near(self, player):
         """An enemy ship, or you if this faction is hostile, within its sensors."""
-        enemies = self.fleet.rules["fights"]["enemies"].get(self.kind, [])
-        if any(other.alive and other.kind in enemies and self.range_to(other) < self.stats["sensor"] for other in self.fleet.ships):
+        if any(other.alive and self.fights_with(other) and self.range_to(other) < self.stats["sensor"] for other in self.fleet.ships):
             return True
         return self.fleet.attitude(self.faction) == "hostile" and self.range_to(player) < self.stats["sensor"]
 
@@ -184,6 +200,16 @@ class FactionShip:
             self.drop_rock()                      # Gone: look for the next one
         self.mine_goal = (goal, here)
         return goal, here
+
+    # ---- What pirates do differently (pirates.py) ----
+
+    def may_fire(self):
+        return True
+
+    def stand(self, target, distance):
+        """Where to shoot from: a little inside its range."""
+        keep = self.stats["range"] * .7
+        return (target[0] + (self.pos[0] - target[0]) / distance * keep, target[1] + (self.pos[1] - target[1]) / distance * keep)
 
     def mend(self, dt):
         self.hull = min(self.stats["hull"], self.hull + self.fleet.rules["fights"]["repair_per_second"] * dt)
@@ -224,7 +250,7 @@ class FactionShip:
         if self.fleeing:
             return None
         for other in self.fleet.ships:
-            if other.alive and other.kind in fights["enemies"].get(self.kind, []) and self.range_to(other) < sensor:
+            if other.alive and self.fights_with(other) and self.range_to(other) < sensor:
                 if other.hull > other.stats["hull"] * fights["break_off_at"] or other.to_the_end:
                     self.to_the_end = self.pick.random() < fights["fight_to_the_end"]
                     other.to_the_end = other.to_the_end or self.to_the_end
@@ -234,7 +260,7 @@ class FactionShip:
     def update(self, dt, nav, player, rules):
         if not self.alive:
             self.down_for += dt
-            if self.down_for >= rules["fights"]["respawn_seconds"]:
+            if self.down_for >= self.stats.get("respawn_seconds", rules["fights"]["respawn_seconds"]):
                 self.reset()
                 self.home(nav)
             return
@@ -249,11 +275,10 @@ class FactionShip:
             # Close to a little inside its range, facing whatever it shoots at
             tx, ty = self.target.pos
             distance = max(1, math.dist(self.pos, (tx, ty)))
-            keep = self.stats["range"] * .7
-            goal = (tx + (self.pos[0] - tx) / distance * keep, ty + (self.pos[1] - ty) / distance * keep)
+            goal = self.stand((tx, ty), distance)
             facing = (tx, ty)
             self.cooldown -= dt
-            if distance <= self.stats["range"] and self.cooldown <= 0:
+            if distance <= self.stats["range"] and self.cooldown <= 0 and self.may_fire():
                 self.cooldown = self.stats["cooldown"]
                 self.fleet.fire(self, self.target)
         elif self.fleeing:
@@ -296,7 +321,7 @@ class FactionShip:
         # Move toward the goal
         dx, dy = goal[0] - self.pos[0], goal[1] - self.pos[1]
         distance = math.hypot(dx, dy)
-        step = min(distance, speed * dt * (1 if distance < 600 else 3))     # Hurries back if it's far behind
+        step = min(distance, speed * dt * (1 if distance < 600 or (self.target and not self.sprints_after) else 3))     # Hurries back if it's far behind
         if distance > 0:
             self.pos = (self.pos[0] + dx / distance * step, self.pos[1] + dy / distance * step)
         if facing:
@@ -313,16 +338,56 @@ class Fleet:
         self.rules = rules or load()
         self.pick = random.Random(seed)
         self.player = Player(space)
-        self.ships = [FactionShip(self, n, entry, self.rules, self.pick) for n, entry in enumerate(self.rules["fleet"])]
+        from pirates import Band, Pirate
+        self.nav = None            # Known from the first moment you fly
+        self.notice = None         # (what somebody tells you, the ship that said it or None, when it goes)
         self.clock = 0
+        self.ships = [(Pirate if entry["kind"] == "pirate" else FactionShip)(self, n, entry, self.rules, self.pick)
+                      for n, entry in enumerate(self.rules["fleet"])]
+        self.pirates = Band(self)
         self.beams = []            # (from, to, colour, when it goes)
         self.floating = []         # (text, colour, where, when it goes)
         self.last_hit_points = {}  # faction: when you last lost points for a hit
         self.shot_down = False     # Your hull is gone: the main game tows you
-        self.font = None
+        self.font = self.notice_font = None
         self.words = {}            # Labels already drawn once: (text, colour): picture
 
     # ---- Points and attitude ----
+
+    @property
+    def trade(self):
+        return getattr(getattr(self.space, "game", None), "trade", None)
+
+    def carry_out(self, orders, rules):
+        """The factions' orders for their ships (kriegsspiel.py). "spare" in the fleet list says which ones take them."""
+        for ship in self.ships:
+            usual, spare = self.rules["fleet"][ship.number]["path"], self.rules["fleet"][ship.number].get("spare")
+            path = usual
+            if spare == "patrol" and orders["earth"]["patrol"]:
+                path = ["between"] + orders["earth"]["patrol"] + [rules["patrol_speed"]]
+            elif spare == "raid" and orders["pallas"]["raid"]:
+                path = ["between"] + orders["pallas"]["raid"] + [rules["raid_speed"]]
+            elif usual[0] == "mine" and orders["psyche_township"]["stay_in"]:
+                path = usual[:2] + [usual[2] / 2] + usual[3:]
+            ship.path = path
+
+    def robbed(self, freighter, robber):
+        """A freighter lets its cargo go: robber is a ship, or None if you shot it down."""
+        haul, taker = self.trade.haul_of(freighter.number), robber.faction if robber else "you"
+        goods = self.trade.rob(haul, taker, self.nav.clock) if haul and self.nav else {}
+        if haul and not freighter.alive and haul in self.trade.hauls:
+            self.trade.hauls.remove(haul)             # It's gone, with whatever they left aboard
+            self.trade.spill(freighter.pos, haul["goods"])
+        if not goods:
+            return
+        if robber is None:
+            self.trade.spill(freighter.pos, goods)
+        elif robber.kind == "pirate":
+            self.pirates.got_cargo(robber, goods)
+        else:
+            self.pirates.raiding(freighter)
+        if robber and freighter.range_to(self.player) < freighter.stats["sensor"] * 3:
+            self.tell_you(self.trade.words["radio"].get(taker, ""), freighter)
 
     def reputation(self):
         game = getattr(self.space, "game", None)
@@ -351,13 +416,20 @@ class Fleet:
         elif self.clock - self.last_hit_points.get(ship.faction, -10 ** 6) >= points["hit_every_seconds"]:
             self.last_hit_points[ship.faction] = self.clock
             self.change_points(ship.faction, points["hit"], ship.pos)
+        below = 0
         for pleased, bonus in points["enemy_bonus"].items():
             if pleased.startswith("_"):
                 continue
             gain = bonus.get(ship.faction, {}).get("destroy" if destroyed else "hit", 0)
             if gain and (destroyed or self.clock - self.last_hit_points.get(("bonus", pleased), -10 ** 6) >= points["hit_every_seconds"]):
                 self.last_hit_points[("bonus", pleased)] = self.clock
-                self.change_points(pleased, gain, (ship.pos[0], ship.pos[1] + 18))
+                below += 18
+                self.change_points(pleased, gain, (ship.pos[0], ship.pos[1] + below))
+        if ship.kind == "pirate":
+            self.pirates.shot_at(ship, destroyed)
+            return
+        if destroyed and ship.kind == "freighter" and self.trade:
+            self.robbed(ship, None)
         # It shoots back, and so do its friends nearby
         ship.provoked = True
         for friend in self.ships:
@@ -382,6 +454,23 @@ class Fleet:
         if words:
             self.floating.append((words, self.color(ship.faction), (ship.pos[0], ship.pos[1] - 40), self.clock + 4))
 
+    def tell_you(self, words, by=None):
+        """Something said to you over the radio, by a ship or by nobody you can see."""
+        self.notice = (words, by, self.clock + NOTICE_SECONDS)
+
+    def spill(self, where, ore):
+        """Ore from a ship that's gone, drifting where you can pick it up."""
+        from asteroid import ResourceParticle
+        field = self.field()
+        for kind, amount in ore.items():
+            resource = field.resource_registry.get_resource(kind) if field else None
+            while resource and amount > 0:
+                bit = ResourceParticle(where[0], where[1], self.pick.uniform(-1, 1), self.pick.uniform(-1, 1), kind,
+                                       resource.color, min(amount, SPILL_SIZE))
+                bit.lifespan = SPILL_SECONDS * 60
+                field.resource_particles.append(bit)
+                amount -= bit.amount
+
     # ---- Shooting ----
 
     def fire(self, shooter, target):
@@ -394,8 +483,17 @@ class Fleet:
             return
         if target is self.player:
             self.hit_player(stats["damage"])
+            if self.shot_down and shooter.kind == "pirate":
+                self.shot_down = self.pirates.beat_you(shooter)
         else:
-            target.take_hit(stats["damage"] * self.rules["fights"]["npc_damage"], shooter)
+            down = target.take_hit(stats["damage"] * self.rules["fights"]["npc_damage"], shooter)
+            if shooter.kind == "pirate":
+                self.pirates.raiding(target)
+            if self.trade and target.kind == "freighter" and shooter.faction in self.trade.words["radio"] \
+                    and self.trade.haul_of(target.number) and target.hull < target.stats["hull"] * self.trade.rules["gives_up_at"]:
+                self.robbed(target, shooter)
+            if down and target.kind == "pirate":
+                self.pirates.lost(target)
 
     def hit_player(self, damage):
         ship = self.space.ship
@@ -423,10 +521,14 @@ class Fleet:
 
     def update(self, dt, nav):
         self.clock += dt
+        self.nav = nav
+        self.pirates.update(dt, nav)
         for ship in self.ships:
             ship.update(dt, nav, self.player, self.rules)
         self.beams = [beam for beam in self.beams if beam[3] > self.clock]
         self.floating = [text for text in self.floating if text[3] > self.clock]
+        if self.notice and self.notice[2] < self.clock:
+            self.notice = None
 
     def color(self, faction):
         return tuple(self.rules["colors"].get(faction, (220, 220, 220)))
@@ -472,6 +574,21 @@ class Fleet:
             picture = words(text, color)
             x, y = on_screen(where)
             screen.blit(picture, (x - picture.get_width() // 2, y - 30 - rise))
+        if self.notice:
+            self.draw_notice(screen)
+
+    def draw_notice(self, screen):
+        """What you're told, across the top, under the quest banner. While pirates wait for an answer, a bar under it runs out."""
+        import art
+        if not self.notice_font:
+            self.notice_font = pygame.font.Font(None, 28)
+        words = self.notice_font.render(self.notice[0], True, (255, 235, 200))
+        x, y = (screen.get_width() - words.get_width()) // 2, 126
+        art.text_on_strip(screen, words, (x, y))
+        left = self.pirates.seconds_left()
+        if left is not None:
+            pygame.draw.rect(screen, self.rules["colors"]["hostile"],
+                             (x, y + 26, int(words.get_width() * left / self.pirates.rules["answer_seconds"]), 4))
 
     def draw_mining(self, screen, start, end):
         """The mining beam: art/space/mining_beam.png laid along it, mining_hit.png where it meets the rock.

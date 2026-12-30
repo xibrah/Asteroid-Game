@@ -5,6 +5,7 @@
   "causes": {
     "unit_27": {"page": "Terminated by Unit 27.\nOrder is restored in the township."},
     "unit_27_yard": {"page": "Terminated by Unit 27.\nOrder is restored."},
+    "pirates": {"page": "You fought to the last.\nThe pirates took the hold anyway."},
     "sun": {"page": "Too close to the Sun.\nEverything goes white."}
   },
   "anything": "Your systems stop. Everything goes quiet."

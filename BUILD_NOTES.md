@@ -20,9 +20,73 @@ Your saves are safe: the tests save to a temporary folder, and check at the end 
 - Furniture bought or found away from home goes into your ship's hold: `home.aboard`, 5 of the hold a piece (`PIECE_ROOM`). At home, with your
   ship docked on Psyche, take it out at the locker. Then it's ready to put down. From the township store it's still carried round to your home.
 - No room, or your ship isn't docked on the world you're on: you're told, and it isn't sold. A find with no room for it stays in its heap.
-- `game.cargo_used` is ore and furniture together. The tug brings both in. Pirates only take ore.
+- `game.cargo_used` is ore, furniture and freighters' crates (`trade.hold`) together. The tug brings all of it in. Pirates take the ore
+  and the crates, but leave the furniture: it's yours already. For the same reason, no shop offers to take it off you.
 - What an older save has waiting at home stays there.
 - Tests: `tests/test_bringing_home.py`.
+
+## 2026-12-30: Factions on orders, and goods that come from somewhere
+
+The four factions now play the war game too, and what they mostly fight over is freight.
+- `kriegsspiel.py`: a commander each for Earth, Mars, Pallas and Psyche. They get reports and choices, never the game. Earth
+  and Mars send freighters, and hold them back from a route after a raid, for up to a day. Earth's yacht from Luna patrols
+  the worst route. Pallas sends a privateer after Earth's goods when somebody on the dock talks. Psyche's miners stay close
+  to home while there's trouble nearby. News takes 45 seconds to reach them.
+- The umpire's turns (90 seconds) now go by while you walk about too, not only when you launch. Not while your ship is adrift.
+- `trade.py`: each port wants some of what the others make (`assets/data/trade.json`). When it runs low it orders more, a
+  freighter brings it, and it's on the shelf when it lands. A haul's place in space comes from the clock.
+- Two Earth freighters are new. Earth flies any trip to or from its own ports (Ceres and Luna), and the Rodgers freighter, with
+  its cutters, the rest. Pirates rob anybody. Pallas only takes what Earth made, off Earth's ships, and leaves Mars's alone.
+- Robbed while you watch: a freighter under half its hull lets the cargo go. Shoot the pirate down and the crates spill. Fly
+  over them to pick them up; each takes 5 of your hold. Shooting the freighter down yourself works too, and costs you.
+- Crates: hand them over at a shop whose port wants them (half the price, and 2 points), or put them in your locker at home
+  and they're yours. Pirates who beat you take them, as they take everything.
+- Shops: goods shipped in cost 1.3 times the price where they're made, and the last one 1.2 times that. An empty shelf says
+  why. What Pallas took is for sale at the Core Museum, cheaper. Everything not listed in `trade.json` never runs out.
+- Neighbours mention a raid, once each, for a day.
+- For the 3D client: crates come in `space_view_state()["ore"]`, with the piece's name as the resource. Rows of
+  `home.catalogue()` can have `sold_out`, and `pays` on a row that hands something over (its price is 0).
+- Saved under `trade`, and the factions' reports under `pirates`. Older saves start with full shelves.
+- Tests: `tests/test_trade.py`.
+
+## 2026-12-29: Pirates, and the war game behind them
+
+Pirates in space, commanded the way the old Kriegsspiel was played: a captain gives orders knowing only what's in the
+reports, and an umpire that knows the truth carries them out. The four factions came after: see the section above.
+- `kriegsspiel.py`: the umpire, a side's reports and orders, and `pirate_captain()`. A turn is 90 seconds of `nav.clock`. The
+  captain picks a route to ambush: sightings of prey draw them, patrols put them off, and both fade as they get older. After
+  losing a ship, or getting loot to sell, they lie low. Commanders are only ever given reports and choices, never the game.
+- Come into port with 10 ore or more aboard, and 45 seconds later the pirates know which port. They wait just outside it.
+- Turns that go by while you're on foot are settled as they come, with dice for raids and losses. Traffic control warns you
+  of the last raid it heard of, for a day.
+- `pirates.py`: two ships. Within 700 steps they ask for half your ore. Stop your engines and they take it without firing.
+  Keep going or shoot, and they circle you and fire. Below 35% hull they ask once more: stop, and they take everything but
+  leave you flying. Fight to the end and it's the usual tug, with your hold empty.
+- They leave you alone near ports, until your home has power, and if you have 25 points with whoever backs them. Each crew
+  has its own backer, mostly themselves. Nothing in the game says who.
+- Shoot one down and its hold spills, with what it took from you if it hasn't sold it. It earns 4 points with Mars, 3 with
+  Earth and 3 with Psyche. Martian cutters and Earth yachts shoot at pirates too. A new crew comes after 720 seconds.
+- Numbers and words: `assets/data/pirates.json`. The ship is `pirate` in `space_factions.json`; it flies the privateer's hull
+  for now.
+- `space_view_state()` has no new keys. Pirates are ships of kind `pirate`, and what you're told comes in `words`.
+- What the pirates know and hold is saved under `pirates`. Older saves start without it.
+- Tests: `tests/test_pirates.py`.
+
+### They come aboard
+
+When pirates shoot your hull away, the 3D game doesn't call the tug. They lock on, and three or four of them come into your cabin.
+- `boarding.py` decides what they want and how it ends, and `boarding_leader()` in `kriegsspiel.py` what they do next, going by what
+  somebody standing there could see. Numbers and words: `assets/data/boarding.json`.
+- Your gun away, or no gun: they empty the hold in 14 seconds and go. A gun in your hand, or a shot, and it's a fight. Put it away
+  at any time and they stop. When you're down to 35% health they ask once more.
+- Nobody bleeds. One who has had enough gives up and runs for the airlock. When 60% have, the rest go too: you keep your ore, and
+  each one who gave up drops 30 credits. Fight until your health is gone and that's a game over, as for anything else (`dying.py`).
+- You can't fly, leave or save while they're aboard. Your hull is left at 10%, with the patches to mend outside.
+- Each crew is seven people, the same ones until both their ships are lost. The ones who stayed behind come next time.
+- For the 3D client: set `game.boarding.client = True`, or none of this happens. `boarding.tell()` is who's aboard and how far it has
+  gone, or None. `boarding.hear({"boarding": "event", ...})` takes who you hit, who hit you, and who is back out.
+- Their pictures are `pirate_0.png` to `pirate_11.png`.
+- Tests: `tests/test_boarding.py`.
 
 ## 2026-12-30: The junkyard on Luna
 

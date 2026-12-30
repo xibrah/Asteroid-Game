@@ -379,7 +379,8 @@ class AsteroidField:
         
         # Track collected resources
         self.collected_resources = {}
-        self.other_cargo = lambda: 0          # Room taken up by what isn't ore: home.py
+        self.other_cargo = lambda: 0          # Room taken up by what isn't ore, and who takes a crate: trade.py
+        self.take_crate = None
         
         # Initialize asteroid field
         self.spawn_initial_asteroids()
@@ -559,7 +560,9 @@ class AsteroidField:
                         particle.collected = True
                     
                         # Add to collected resources
-                        if particle.resource_name in self.collected_resources:
+                        if getattr(particle, "piece", None):
+                            self.take_crate(particle.piece)
+                        elif particle.resource_name in self.collected_resources:
                             self.collected_resources[particle.resource_name] += particle.amount
                         else:
                             self.collected_resources[particle.resource_name] = particle.amount
@@ -635,6 +638,10 @@ class AsteroidField:
             if (0 <= screen_x <= screen.get_width() and
                 0 <= screen_y <= screen.get_height()):
             
+                if getattr(particle, "piece", None):       # A crate from a freighter: trade.py
+                    pygame.draw.rect(screen, particle.color, (screen_x - 7, screen_y - 7, 14, 14))
+                    pygame.draw.rect(screen, (90, 60, 30), (screen_x - 7, screen_y - 7, 14, 14), 2)
+                    continue
                 # Draw as a bright circle
                 pygame.draw.circle(screen, (0, 255, 0), (screen_x, screen_y), 5)
     

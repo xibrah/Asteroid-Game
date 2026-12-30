@@ -31,6 +31,8 @@ from surface import Surface
 from gun_range import GunRange
 from salvage import Salvage
 from gun_rules import GunRules
+from boarding import Boarding
+from trade import Trade
 import art
 from screens import Screens, FPS, SCREEN_HEIGHT, SCREEN_WIDTH, TILE_SIZE
 from spacewalk import Spacewalk
@@ -112,6 +114,8 @@ class AsteroidFrontier(Screens, Spacewalk, Places, Controls, Flight):
         self.surface = Surface(self)
         self.gun_range = GunRange(self)
         self.gun_rules = GunRules(self)
+        self.boarding = Boarding(self)
+        self.trade = Trade(self)
         self.people_artist = art.PeopleArtist()
         art.dress_player(self.player)
         self.player.credits = 0
@@ -161,8 +165,8 @@ class AsteroidFrontier(Screens, Spacewalk, Places, Controls, Flight):
 
     @property
     def cargo_used(self):
-        """How much of that is taken: by ore, and by furniture you're bringing home."""
-        return sum(self.collected_resources.values()) + self.home.room()
+        """How much of that is taken: by ore, by furniture you're bringing home, and by crates."""
+        return sum(self.collected_resources.values()) + self.home.room() + self.trade.room()
 
     def load_items(self):
         """Load item data from JSON file"""
@@ -217,6 +221,8 @@ class AsteroidFrontier(Screens, Spacewalk, Places, Controls, Flight):
         paused = self.menu_showing()
         if not paused and self.game_state not in [GameState.MAIN_MENU, GameState.SAVE_MENU, GameState.LOAD_MENU]:
             self.nav.update(dt)
+            if self.game_state != GameState.SPACE_TRAVEL and self.docked_location:
+                self.space_travel.fleet.pirates.umpire.update(self.nav, on_foot=True)     # The war game goes on without you
 
         # The quest banner's time runs while you play, but not in menus or while reading
         playing = self.game_state == GameState.SPACE_TRAVEL or (
@@ -249,6 +255,7 @@ class AsteroidFrontier(Screens, Spacewalk, Places, Controls, Flight):
                 self.awakening.update(dt)
                 self.residents.update(dt)
                 self.gun_rules.update(dt)
+                self.boarding.update(dt)
                 self.update_hints()
             else:
                 # Handle map navigation if map tab is open and arrow keys are pressed

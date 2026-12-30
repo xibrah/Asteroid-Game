@@ -84,6 +84,19 @@ def _ore(field, here):
             for bit in field.resource_particles if not bit.collected and math.dist((bit.x, bit.y), here) <= NEAR]
 
 
+def _words(space, here):
+    """What floats beside ships, and what you're being told: that stays beside whoever says it, or ahead of you."""
+    fleet = space.fleet
+    words = [[text, _rgb(color), _xy(where)] for text, color, where, until in fleet.floating
+             if until > fleet.clock and math.dist(where, here) <= NEAR]
+    if fleet.notice and fleet.notice[2] > fleet.clock:
+        text, by, _ = fleet.notice
+        a = math.radians(space.ship_angle)
+        where = (by.pos[0], by.pos[1] - 40) if by else (here[0] + 250 * math.sin(a), here[1] - 250 * math.cos(a))
+        words.append([text, [255, 235, 200], _xy(where)])
+    return words
+
+
 def _near(a, b, here):
     return math.dist(a, here) <= NEAR or math.dist(b, here) <= NEAR
 
@@ -101,8 +114,7 @@ def space_view_state(space):
         "ore": _ore(field, here),
         "beams": [[_xy(start), _xy(end), _rgb(color)] for start, end, color, until in fleet.beams
                   if until > clock and _near(start, end, here)],
-        "words": [[text, _rgb(color), _xy(where)] for text, color, where, until in fleet.floating
-                  if until > clock and math.dist(where, here) <= NEAR],
+        "words": _words(space, here),
         "sun": {"pos": _xy(sun.pos), "radius": sun.radius, "heat_radius": sun.heat_radius,
                 "heat": round(sun.heat, 3), "warning": sun.warning()},
     }

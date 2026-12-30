@@ -16,6 +16,7 @@ import pygame
 import art
 from gun_bench import GunBench
 from map_system import Tile
+from trade import HAND_OVER
 
 # ---- Things to tune ----
 PIECE_ROOM = 5             # How much of your ship's hold a piece of furniture takes up, beside your ore.
@@ -49,7 +50,6 @@ class Home:
         self.at_first, self.words = data["at_first"], data["words"]
         self.solid = []            # Walls that stand where furniture is.
         self.bench = GunBench(game)
-        game.space_travel.asteroid_field.other_cargo = self.room
         self.load(None)
 
     def here(self):
@@ -69,7 +69,7 @@ class Home:
                 if (tile.rect.x // TILE, tile.rect.y // TILE) == BARE_PATCH:
                     art.paint(self.game.current_level, tile, "wall_bare_patch", BARE_PATCH_COLOR)
             self.build_walls()
-            if self.aboard and self.ship_here():
+            if self.to_unload():
                 self.say("unload")
 
     def build_walls(self):
@@ -155,13 +155,25 @@ class Home:
 
     def catalogue(self):
         """The furniture that's sold where you are, and who made it, ready for the shop screen."""
-        here = self.game.current_level["name"]
-        return [{"id": piece["id"], "name": piece["name"], "note": f"{piece['note']}. {self.words['made'][piece['made']]}", "price": piece["price"],
-                 "can_afford": self.game.player.credits >= piece["price"], "owned": False}
-                for piece in self.pieces.values() if piece.get("sold_at", STORE) == here and not piece.get("salvage")]
+        here, trade = self.game.current_level["name"], self.game.trade
+
+        def row(piece):
+            return {"id": piece["id"], "name": piece["name"], "note": f"{piece['note']}. {self.words['made'][piece['made']]}", "price": piece["price"],
+                    "owned": False, "home": True}
+        hand_over, shipped = trade.rows(row)
+        rows = [trade.on_shelf(row(piece)) for piece in self.pieces.values() if self.sold_at(piece["id"]) == here and not piece.get("salvage")]
+        rows += [one if one.get("reparations") else trade.on_shelf(one) for one in shipped]
+        return hand_over + [dict(one, can_afford=not one.get("sold_out") and self.game.player.credits >= one["price"]) for one in rows]
+
+    def sold_at(self, piece):
+        return self.pieces[piece].get("sold_at", STORE)
 
     def buy(self, keeper, row):
         """Returns what to tell the player. From the town you live in, it's carried round. From anywhere else, it's up to you and your ship."""
+        if row["id"].startswith(HAND_OVER):
+            return self.game.trade.hand_over(row["id"][len(HAND_OVER):])
+        if row.get("sold_out"):
+            return self.game.trade.words["none_left"]
         if not self.game.homestead.powered:
             return self.words["no_home"]
         near_home = self.game.body_of(self.game.current_level["name"]) == self.game.body_of(HOME)
@@ -172,6 +184,7 @@ class Home:
         if not row["can_afford"]:
             return f"That costs {row['price']} credits."
         self.game.player.credits -= row["price"]
+        self.game.trade.sold(row)
         self.game.factions.award(f"buy:{keeper.id}")
         if not near_home:
             self.load_aboard(row["id"])
@@ -193,6 +206,9 @@ class Home:
 
     def fits(self):
         return self.game.cargo_used + PIECE_ROOM <= self.game.cargo_limit
+
+    def to_unload(self):
+        return self.ship_here() and bool(self.aboard or self.game.trade.hold)
 
     def load_aboard(self, piece):
         self.aboard[piece] = self.aboard.get(piece, 0) + 1
@@ -283,7 +299,7 @@ class Home:
     def put_down(self):
         new = self.ghost()
         if not new:
-            self.say("unload" if self.aboard and self.ship_here() else "nothing_to_place")
+            self.say("unload" if self.to_unload() else "nothing_to_place")
             return
         problem = self.problem(new)
         if problem:
@@ -322,8 +338,9 @@ class Home:
                     items[item.id] = items.get(item.id, 0) + item.quantity
         else:
             ore, items = self.ore, self.items
-        pieces = self.aboard if side == "carried" and self.ship_here() else {}       # Taken out here, they're ready to put down
+        pieces, goods = (self.aboard, self.game.trade.hold) if side == "carried" and self.ship_here() else ({}, {})   # Yours, and crates you picked up
         return [("piece", piece, self.pieces[piece]["name"], count) for piece, count in pieces.items()] + \
+               [("goods", piece, self.pieces[piece]["name"], count) for piece, count in goods.items()] + \
                [("ore", ore_id, ore_id.title(), count) for ore_id, count in ore.items() if count > 0] + \
                [("item", item_id, self.game.shops.items[item_id]["name"], count) for item_id, count in items.items()]
 
@@ -339,19 +356,19 @@ class Home:
             source, target = self.game.collected_resources, self.ore
             limit = LOCKER_ORE
             if not storing:
-                source, target, limit = target, source, self.game.cargo_limit - self.room()
+                source, target, limit = target, source, self.game.cargo_limit - self.room() - self.game.trade.room()
             moved = max(0, min(wanted, limit - sum(target.values())))
             if moved:
                 target[thing] = target.get(thing, 0) + moved
                 source[thing] -= moved
                 if not source[thing]:
                     del source[thing]
-        elif kind == "piece":
+        elif kind in ("piece", "goods"):         # Out of the ship, and ready to put down
             moved = wanted
+            pile = self.aboard if kind == "piece" else self.game.trade.hold
+            for _ in range(moved):
+                self.game.trade.one_less(pile, thing)
             self.owned[thing] = self.owned.get(thing, 0) + moved
-            self.aboard[thing] -= moved
-            if not self.aboard[thing]:
-                del self.aboard[thing]
             self.say("unloaded", name=name)
         else:
             moved = 0
