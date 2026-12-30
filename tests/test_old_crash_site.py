@@ -155,6 +155,43 @@ def test_mining():
     check("it charges", g.awakening.battery > 80 and g.player.credits < 50, g.awakening.battery)
 
 
+def test_the_mining_laser():
+    """In 3D the beam says which vein it's on, and for how long. The ore is counted here."""
+    def burn(vein, seconds, shots=0):
+        spot = [vein.rect.x // TILE, vein.rect.y // TILE]
+        return g.gun_rules.hear({"shots": shots, "hit": [], "guns": ["mining_laser"], "ore": [[*spot, seconds]]})
+
+    out_there()
+    here, ore = site(), g.collected_resources
+    vein = next(tile for tile in g.current_level["objects"] if tile.tile_type == "i")
+    x, z = vein.rect.centerx / TILE, vein.rect.centery / TILE
+    standing(*next((x + a, z + b) for far in (4, 3, 2) for a, b in ((far, 0), (-far, 0), (0, far), (0, -far))
+                   if here.holds(x + a, z + b) and not here.blocked(x + a, z + b)))
+    ore.clear()
+    burn(vein, 3)
+    check("nothing without the laser", not ore and vein not in g.awakening.resting)
+    g.player.inventory.add_item(g.shops.make_item("mining_laser"))
+    check("half the time isn't enough", burn(vein, .5, shots=1) and not ore)
+    battery = g.awakening.battery
+    check("the rest of it is", burn(vein, .5) and ore == {"iron": 2}, ore)
+    check("it rests, and cost what digging costs", vein in g.awakening.resting and vein.look == "vein_empty"
+          and g.awakening.battery == battery - 1)
+    check("a broken one gives nothing", burn(vein, 3) and ore == {"iron": 2}, ore)
+    quiet(seconds, 21)
+    check("until it's back", burn(vein, 1) and ore == {"iron": 4}, ore)
+    quiet(seconds, 21)
+    ore["iron"] = g.cargo_limit
+    check("a full hold says so", burn(vein, 1) and ore == {"iron": g.cargo_limit} and "carry" in g.awakening.notice)
+    ore.clear()
+    far = max((tile for tile in g.current_level["objects"] if tile.tile_type in ORE),
+              key=lambda tile: math.dist(tile.rect.center, g.player.rect.center))
+    burn(far, 3)
+    check("not from across the site", not ore, ore)
+    for wrong in ([[1, 2]], [["a", 2, 1]], [[1, 2, -1]], [[1, 2, 99]], [[1, 2, float("nan")]], "ore", [7]):
+        check(f"nonsense is refused: {wrong}", not g.gun_rules.hear({"shots": 1, "hit": [], "ore": wrong}))
+    check("and so are no shots at nothing", not g.gun_rules.hear({"shots": 0, "hit": []}))
+
+
 def test_the_flag():
     """It's New_Droid's claim, worked like any other ground. The flag only says whose it is."""
     out_there()

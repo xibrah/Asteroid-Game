@@ -43,6 +43,7 @@ GOODBYE = 3                # Seconds you see of being shown out
 SAVE_AFTER = 60            # Nothing is saved while #27 is after you, for this long after your last shot.
 CHASED = ("coming", "warned", "force", "held")
 READ = 7                   # Seconds that what #27 says stays on your visor. Anybody else in security, too.
+MOST_BURNED = 5            # Seconds of a beam on ore that the 3D game can report at once.
 MOST = 60                  # More shots than this in one message is a mistake.
 
 
@@ -184,20 +185,32 @@ class GunRules:
 
     def hear(self, message):
         """You fired: {"shots": how many, "hit": [the ids of whoever you hit], "guns": [with what]}. Returns False if it
-        made no sense."""
-        shots, hit = message.get("shots"), message.get("hit", [])
-        if type(shots) is not int or not 0 < shots <= MOST or not isinstance(hit, list):
+        made no sense. With a beam on ore there's also "ore": [[x, y, seconds since you last said], ...], in tiles, and then
+        "shots" can be 0."""
+        shots, hit, ore = message.get("shots"), message.get("hit", []), message.get("ore", [])
+        if not isinstance(ore, list) or not all(self.on_ore(one) for one in ore):
+            return False
+        if type(shots) is not int or not (0 if ore else 1) <= shots <= MOST or not isinstance(hit, list):
             return False
         rule = self.place().get("rule")
         if not rule:
             return False
         guns = message.get("guns")
         self.fired = guns if isinstance(guns, list) else []
+        if any(self.game.gun_range.guns[gun].get("beam") for gun in self.game.gun_range.arms()["carried"]):
+            for x, y, seconds in ore:
+                self.game.awakening.burn((x, y), seconds)
+        if not shots:
+            return True
         if rule == "ship":
             self.through_the_hull(shots)
         elif rule == "town":
             self.in_town([npc for npc in self.game.floors.everybody() if getattr(npc, "id", None) in hit])
         return True
+
+    def on_ore(self, one):
+        return isinstance(one, list) and len(one) == 3 and type(one[0]) is int and type(one[1]) is int and \
+            type(one[2]) in (int, float) and 0 < one[2] <= MOST_BURNED
 
     # ---- In your ship ----
 

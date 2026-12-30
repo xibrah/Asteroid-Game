@@ -15,6 +15,14 @@ Your saves are safe: the tests save to a temporary folder, and check at the end 
 - `tests/test_*.py`: one file for each part of the game.
 - `tests/fixtures/`: copies of two old saves, to check that old saves still load.
 
+## 2026-12-30: The Mining Laser digs ore
+
+Only in the 3D game, like all shooting. The beam used to do nothing to a vein.
+- The 3D game says which vein the beam is on, and for how long: `"ore": [[x, y, seconds], ...]` beside `"shots"`, to `gun_rules.hear()`. `awakening.burn()` adds it up. A second on a vein digs it, for the same ore and battery as digging by hand, and it rests just the same.
+- `BURN_SECONDS` and `BURN_REACH` in `awakening.py`. How far the beam goes is the laser's range in `items.json`.
+- A shot now goes over a vein that's dug out. That's in the 3D game (`site.js`): in here, you still walk round it.
+- Tests: `test_the_mining_laser` in `tests/test_old_crash_site.py`.
+
 ## 2026-12-25: The settings page
 
 The last tab behind Q: Save, Load and Quit. VR shows the same page on its own panel.

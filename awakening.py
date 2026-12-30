@@ -23,6 +23,8 @@ DIG_BATTERY = 1            # Percent used each time you dig.
 DIG_ORE = 2                # Ore you get each time you dig.
 TOOL_ORE = 1               # And this much more with the Basic Mining Tool.
 VEIN_REST = 20             # Seconds before the same vein can be dug again.
+BURN_SECONDS = 1           # How long the Mining Laser takes to dig a vein, in the 3D game. All its time on it counts.
+BURN_REACH = 16            # Tiles from you to a vein the laser can still be on. How far its beam really goes is in items.json.
 
 TOW_FEE = 25               # Credits you owe if you go dark and have to be carried.
 SPACE_RESCUE_MULTIPLIER = 10    # Going dark while flying costs this many times as much.
@@ -77,6 +79,7 @@ class Awakening:
         self.notice = ""                         # A short line that fades by itself.
         self.notice_time = 0
         self.resting = {}                        # Vein tile -> seconds until it can be dug.
+        self.burned = {}                         # Vein tile -> seconds the Mining Laser has been on it.
         self.last_spot = None                    # Where the player was last frame.
 
     # ---- The state of things ----
@@ -208,7 +211,7 @@ class Awakening:
     def arrive(self):
         """Called whenever a new map has loaded."""
         self.last_spot = None
-        self.resting = {}
+        self.resting, self.burned = {}, {}
         for tile in self.game.floors.objects():
             tile.color = tuple(tile.image.get_at((0, 0)))[:3]
             tile.usual_look = getattr(tile, "look", None)
@@ -297,6 +300,21 @@ class Awakening:
         self.resting[vein] = VEIN_REST
         art.paint(self.game.current_level, vein, "vein_empty", RESTING_COLOR)
         self.say(f"+{amount} {kind} ({self.ore()[kind]} carried)")
+
+    def burn(self, spot, seconds):
+        """The Mining Laser has been on the vein on this tile for so many seconds more. Long enough, and it's dug.
+        Returns False if there's no such vein, or it's too far off."""
+        for tile in self.game.current_level["objects"]:
+            if (tile.rect.x // TILE, tile.rect.y // TILE) == spot and getattr(tile, "tile_type", None) in VEINS:
+                if math.dist(tile.rect.center, self.game.player.rect.center) > BURN_REACH * TILE:
+                    return False
+                if tile not in self.resting:
+                    self.burned[tile] = self.burned.get(tile, 0) + seconds
+                    if self.burned[tile] >= BURN_SECONDS - .01:
+                        del self.burned[tile]
+                        self.dig(tile)
+                return True
+        return False
 
     def needs(self, part):
         if REPAIRS[part] is None:
