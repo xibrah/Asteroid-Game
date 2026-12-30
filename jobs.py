@@ -44,7 +44,9 @@ class Jobs:
             tree.add_node("start", words["nothing"], goodbye)
         else:
             job = self.todays_job()
-            first = "" if self.game.scenes.happened("met_coordinator") else words["first"] + " "
+            first = words["first_stranger" if self.game.residents.strangers() else "first"] + " "
+            if self.game.scenes.happened("met_coordinator"):
+                first = ""
             tree.add_node("start", first + words["offer"].format(**job), [(words["accept"], "accepted")] + goodbye)
             tree.add_node("accepted", words["accepted"].format(**job), goodbye, {"call": lambda: self.accept(job)})
         self.game.shops.remember("met_coordinator")

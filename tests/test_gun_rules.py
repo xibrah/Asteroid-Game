@@ -206,7 +206,7 @@ def test_only_27():
     fire()
     step(gun_rules.PATIENT + 1)
     fire()
-    check("not while the story needs #27", step() == "" and g.gun_rules.tell()["law"] is None)
+    check("before you have a home, too", step() == "coming" and g.gun_rules.tell()["law"]["id"] == "robot_27")
     g.homestead.powered = True
 
 

@@ -88,9 +88,7 @@ def out_and_about():
 
 def test_opening():
     chapter_three()
-    check("nobody new yet", not g.residents.walkers)
-    check("the buildings are shut", not enter("township_store") and g.current_level["name"] == "psyche_township"
-          and "Not open yet" in g.buildings.prompt())
+    check("only strangers yet", {walker.name for walker in g.residents.walkers if not walker.resident.get("worker")} == {"Stranger"})
     finish_home()
     check("the chapter starts", "CHAPTER FOUR" in g.awakening.story[-1])
     read()

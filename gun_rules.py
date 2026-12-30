@@ -104,9 +104,8 @@ class GunRules:
         return found and {"id": name, "faction": found.get("faction"), "who": found["who"], "does": found["does"]}
 
     def law(self):
-        """Who comes for you here, if anybody. Not until your home has power: before that #27 has a part in the story, and
-        nobody sells guns."""
-        return self.securities.get(self.place().get("security")) if self.game.homestead.powered else None
+        """Who comes for you here, if anybody. In every chapter: guns are for sale from the start."""
+        return self.securities.get(self.place().get("security"))
 
     def go(self, step, words=None):
         self.step, self.since = step, 0

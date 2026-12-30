@@ -359,7 +359,7 @@
         "map_number": 1
       },
       "color": [200, 140, 60],
-      "description": "Lars runs the new township general store. Once your home has power, whoever is on shift stands here instead: see shifts.json.",
+      "description": "Lars runs the new township general store. Whoever is on shift stands here instead: see shifts.json.",
       "dialogue": {
         "default": ["Press T to see what I've got."],
         "first_meeting": ["First week open, and I've sold two ration packs, both to my sister. Have a look around (T)."],
@@ -385,7 +385,7 @@
         "map_number": 1
       },
       "color": [170, 90, 150],
-      "description": "Jess runs the township's bar, and rents out the rooms behind it. Once your home has power, whoever is on shift stands here instead: see shifts.json.",
+      "description": "Jess runs the township's bar, and rents out the rooms behind it. Whoever is on shift stands here instead: see shifts.json.",
       "dialogue": {
         "default": ["Drinks, and rooms by the night (T)."],
         "first_meeting": ["Drinks out here, rooms in the back. I've never had a robot stay. There's a socket by the bed, if that's what you do (T)."],
@@ -411,7 +411,7 @@
         "map_number": 1
       },
       "color": [210, 200, 80],
-      "description": "Bob hands out digging jobs. Their words are in chapter_four.json, under jobs. Once your home has power, whoever is on shift stands here instead: see shifts.json.",
+      "description": "Bob hands out digging jobs. Their words are in chapter_four.json, under jobs. Whoever is on shift stands here instead: see shifts.json.",
       "dialogue": {
         "default": ["Come back when you want work."]
       },

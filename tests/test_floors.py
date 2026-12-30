@@ -15,7 +15,7 @@ TOWER = {
                {"map_file": MAPS + "tower_upper.csv", "height": 4, "called": "Upper deck"}],
 }
 CLOSET = {"id": "test_closet", "name": "Test Closet", "called": "the closet", "map_file": MAPS + "tower_closet.csv",
-          "inside": "test_tower", "entrance": "A", "entrance_floor": 2, "always_open": True}
+          "inside": "test_tower", "entrance": "A", "entrance_floor": 2}
 PEOPLE = [("Below", {"map_number": 2, "floor": 0}), ("Above", {"map_number": 2, "floor": 2}),
           ("Hider", {"map_number": 3}), ("Crawler", {"map_number": 4})]
 FALSE_WALL = 7, 4

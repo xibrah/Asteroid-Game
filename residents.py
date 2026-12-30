@@ -1,6 +1,8 @@
 # Asteroid Frontier RPG
-# Residents: the neighbours. A few people who live and work in Psyche Township from chapter four on.
+# Residents: the neighbours. A few people who live and work in Psyche Township.
 #
+# They're there from your first visit, but they're strangers until your home has power: they don't tell you their name,
+# don't count as met, and take no gifts. After that, talking to one the first time is meeting a neighbour.
 # They are made up once, from the lists in assets/dialogues/residents.json, and then saved,
 # so they are the same people every time you load. That file also says where they spend their day.
 # Nobody is solid: you can always walk through them, and they can't block a door.
@@ -70,10 +72,11 @@ class Residents:
     # ---- Who they are ----
 
     def create(self):
-        """Make everybody up. The same home always gets the same neighbours, even before you save."""
+        """Make everybody up. The same game always gets the same neighbours, even before you save."""
         # Counted the old way, so a save that never had neighbours gets the ones it always would have
         old = homestead.OLD_CORNER
-        pick = random.Random(repr([(x + old[0], y + old[1]) for x, y in self.game.homestead.carved]))
+        carved = [(x + old[0], y + old[1]) for x, y in self.game.homestead.carved]
+        pick = random.Random(repr(carved or self.game.save_system.began))
         names = pick.sample(self.lists["names"], HOW_MANY)
         jobs, natures = list(self.lists["jobs"]), list(self.lists["natures"])
         pick.shuffle(jobs)
@@ -116,6 +119,10 @@ class Residents:
     def person_id(self, person):
         """What gifts and friendship are kept under. A worker keeps theirs even if Max renames them."""
         return "resident:" + (person.get("worker") or person["name"])
+
+    def strangers(self):
+        """Nobody knows you yet, until you live here."""
+        return not self.game.homestead.powered
 
     def met(self):
         return sum(person["talks"] > 0 for person in self.people)
@@ -179,15 +186,15 @@ class Residents:
         return tuple(spots[(index + int(clock / STROLL_SECONDS)) % len(spots)])
 
     def arrive(self):
-        """Called whenever a map has loaded. In town, put everybody on it."""
+        """Called whenever a map has loaded. In town, put everybody on it. In a shop, whoever works there."""
         self.game.npcs.remove(*self.walkers)
         self.walkers, self.counter = [], None
-        if not self.game.homestead.powered:
-            return
+        here = self.game.current_level["name"]
+        if here != TOWN and here not in self.counter_in.values():
+            return     # They're made up the first time you come to town, not while the game is still starting
         if not self.people:
             self.create()
         self.add_workers()
-        here = self.game.current_level["name"]
         if here != TOWN:
             self.counter = next((npc for npc in self.game.npcs if self.counter_in.get(getattr(npc, "id", None)) == here),
                                 None)
@@ -195,7 +202,9 @@ class Residents:
             self.staff()
             return
         level = self.game.current_level
-        self.walls = {self.tile(wall.rect.center) for wall in level["walls"]}
+        # Your plot is yours: nobody takes a short cut through it once it's carved
+        self.walls = {self.tile(wall.rect.center) for wall in level["walls"]} | {
+            self.tile(piece.rect.center) for piece in self.game.homestead.plot}
         self.doors = {self.tile(door.rect.center) for door in level["doors"]}
         self.size = (level["width"] // TILE, level["height"] // TILE)
         for person in self.people:
@@ -209,7 +218,8 @@ class Residents:
 
     def become(self, npc, person):
         """Make this sprite this person: their name, looks, tastes and greeting."""
-        npc.resident, npc.name, npc.person_id = person, person["name"], self.person_id(person)
+        npc.resident, npc.person_id = person, self.person_id(person)
+        npc.name = self.unknown(person) if self.strangers() else person["name"]     # It's shown while you talk
         npc.human, npc.likes = True, person["likes"]
         npc.thanks = self.lists["natures"][person["nature"]]["thanks"]
         self.dress(npc, self.people.index(person))
@@ -233,8 +243,13 @@ class Residents:
     def name_label(self, walker):
         """You don't know their name until they've told you. Until then, a worker is their job."""
         person = walker.resident
-        unknown = self.job(person)["title"].capitalize() if person.get("worker") else "Neighbour"
-        walker.shown_name = walker.name if person["talks"] else unknown
+        walker.shown_name = person["name"] if person["talks"] and not self.strangers() else self.unknown(person)
+
+    def unknown(self, person):
+        """What to call somebody whose name you don't know."""
+        if person.get("worker"):
+            return self.job(person)["title"].capitalize()
+        return "Stranger" if self.strangers() else "Neighbour"
 
     def settle(self):
         """Put everybody straight where they belong at this time of day."""
@@ -334,6 +349,8 @@ class Residents:
     def conversation(self, walker):
         """What they say this time. Talking and gifts both warm them to you."""
         person, talks = walker.resident, walker.resident["talks"]
+        if self.strangers():
+            return self.small_talk(walker)
         if walker is self.counter and walker.id == COORDINATOR:     # At work, it's about work
             if talks == 0:
                 self.game.factions.award("meet_neighbour")
@@ -356,13 +373,26 @@ class Residents:
         tree.add_node("start", text, [(self.lists["goodbye"], None)])
         return tree
 
+    def small_talk(self, walker):
+        """What a stranger says. It isn't meeting them, so nothing is counted."""
+        if walker is self.counter:
+            if walker.id == COORDINATOR:
+                return self.game.jobs.conversation(walker)
+            text = self.shifts["stranger"] + " " + self.shifts["trade_hint"]
+        else:
+            lines = self.lists["natures"][walker.resident["nature"]]["stranger"]
+            text = lines[int(self.game.nav.clock / STROLL_SECONDS) % len(lines)]
+        tree = DialogueTree(walker.name)
+        tree.add_node("start", text, [(self.lists["goodbye"], None)])
+        return tree
+
     # ---- Saving ----
 
     def save(self):
         return self.people
 
     def load(self, data):
-        """Older saves have nobody yet. If the home is finished, arrive() makes them up.
+        """Older saves have nobody yet. Then arrive() makes them up.
         Saves from before shifts gain the workers then."""
         self.people = [dict(person) for person in data or []]
         if self.people:
