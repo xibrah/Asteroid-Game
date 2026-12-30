@@ -145,8 +145,9 @@ def test_buying_what_was_shipped_in():
     row = shelf("ceres_port")["toolbox"]
     check("the last one costs more", row["price"] == 70, row["price"])
     keeper = next(npc for npc in g.npcs if npc.id == "ceres_stallholder")
+    g.docked_location = "ceres_port"
     quiet(g.home.buy, keeper, row)
-    check("bought", g.home.owned.get("toolbox") == 1 and g.player.credits == 430, (g.home.owned, g.player.credits))
+    check("bought, and aboard your ship", g.home.aboard.get("toolbox") == 1 and g.player.credits == 430, (g.home.aboard, g.player.credits))
     row = shelf("ceres_port")["toolbox"]
     check("and that was the last", row["sold_out"] and g.home.buy(keeper, row) == g.trade.words["none_left"] and g.player.credits == 430)
 
@@ -175,8 +176,9 @@ def test_a_raid_empties_a_shelf():
     g.player.credits = 500
     row = shelf("the_core_museum")["watch_console"]
     check("and sells it cheaper, as reparations", row["price"] == 145 and row["note"].endswith("Reparations, from Earth"), row)
+    g.docked_location = "pallas_wardenhouse"
     quiet(g.home.buy, next(npc for npc in g.npcs if npc.id == "museum_shopkeeper"), row)
-    check("while it lasts", "watch_console" not in shelf("the_core_museum") and g.home.owned["watch_console"] == 1)
+    check("while it lasts", "watch_console" not in shelf("the_core_museum") and g.home.aboard["watch_console"] == 1)
 
 
 def test_lost_ships_are_replaced_while_you_walk():
@@ -249,11 +251,13 @@ def test_beaten_you_lose_the_crates_too():
     space, fleet, band = pirates.setup(ore=20)
     pirates.bring(space, band)
     band.now = g.nav.clock
-    g.trade.hold = {"toolbox": 2}
+    g.trade.hold, g.home.aboard = {"toolbox": 2}, {"telescope": 1}
     band.rob(band.rules["share"]["asked"], band.ships()[0])
     check("half your ore is only ore", g.trade.hold == {"toolbox": 2})
     band.rob(band.rules["share"]["beaten"], band.ships()[0])
     check("everything is everything", not g.trade.hold and band.ships()[0].goods == {"toolbox": 2})
+    check("but not what you bought yourself", g.home.aboard == {"telescope": 1})
+    g.home.aboard = {}
 
 
 def test_shooting_a_freighter_down():

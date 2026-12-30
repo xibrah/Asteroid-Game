@@ -473,7 +473,7 @@
       "layers": ["body_4", "clothes_driller", "hair_shaved"],
       "description": "New, not from the books. Looks after the junkyard by the spaceport on Luna. Knows Luna and its rubbish, and nothing about the Belt.",
       "dialogue": {
-        "default": ["Dig all you want. If you can lift it, it's yours. If you can't, the freighter can."]
+        "default": ["Dig all you want. If you can get it off the ground, it's yours."]
       },
       "human": true,
       "quests": [],

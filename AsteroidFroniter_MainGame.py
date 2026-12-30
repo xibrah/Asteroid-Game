@@ -163,6 +163,11 @@ class AsteroidFrontier(Screens, Spacewalk, Places, Controls, Flight):
         """How much ore fits in that pile. The Cargo Holds upgrade raises it."""
         return self.space_travel.ship.cargo_capacity
 
+    @property
+    def cargo_used(self):
+        """How much of that is taken: by ore, by furniture you're bringing home, and by crates."""
+        return sum(self.collected_resources.values()) + self.home.room() + self.trade.room()
+
     def load_items(self):
         """Load item data from JSON file"""
         try:

@@ -39,7 +39,8 @@ def _you(space):
         "max_hull": getattr(ship, "max_hull", ship.hull_strength),
         "shield": ship.shield_strength,
         "max_shield": getattr(ship, "max_shield_strength", ship.shield_strength),
-        "cargo": {**space.asteroid_field.get_collected_resources(), **(game.trade.crates() if game else {})},
+        "cargo": {**space.asteroid_field.get_collected_resources(), **(game.trade.crates() if game else {})},       # By kind
+        "cargo_used": sum(space.asteroid_field.collected_resources.values()) + space.asteroid_field.other_cargo(),      # Furniture and crates too
         "cargo_room": ship.cargo_capacity,
         "battery": round(game.awakening.battery, 1) if game else None,
         "near": space.near_location,

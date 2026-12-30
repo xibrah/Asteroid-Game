@@ -205,7 +205,7 @@ class Homestead:
         self.carved.append(self.spot(tile))
         self.game.awakening.battery -= CARVE_BATTERY
         ore = self.game.collected_resources
-        if sum(ore.values()) + CARVE_IRON <= self.game.cargo_limit:
+        if self.game.cargo_used + CARVE_IRON <= self.game.cargo_limit:
             ore["iron"] = self.iron() + CARVE_IRON
         self.show()
         left = len(self.rock())

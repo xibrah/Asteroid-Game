@@ -9,7 +9,8 @@
 # "lands"}. The clock says how far along it is, so it's in the same place whether you're flying or not.
 #
 # Goods that spill can be picked up with your ship. They're in self.hold, and take up room beside your ore. Hand them over
-# at a shop that wants them, or put them in your locker at home and they're yours.
+# at a shop that wants them, or put them in your locker at home and they're yours. What you've bought or found is apart from
+# them, in home.aboard: it's yours already, nobody waits for it, and pirates leave it alone.
 
 import json
 import math
@@ -31,7 +32,7 @@ class Trade:
         self.ports = self.rules["ports"]
         self.pick = random.Random()
         field = game.space_travel.asteroid_field
-        field.other_cargo, field.take_crate = self.room, self.pick_up
+        field.other_cargo, field.take_crate = lambda: self.room() + game.home.room(), self.pick_up
         self.load(None)
 
     @property

@@ -15,6 +15,16 @@ Your saves are safe: the tests save to a temporary folder, and check at the end 
 - `tests/test_*.py`: one file for each part of the game.
 - `tests/fixtures/`: copies of two old saves, to check that old saves still load.
 
+## 2026-12-30: You bring furniture home yourself
+
+- Furniture bought or found away from home goes into your ship's hold: `home.aboard`, 5 of the hold a piece (`PIECE_ROOM`). At home, with your
+  ship docked on Psyche, take it out at the locker. Then it's ready to put down. From the township store it's still carried round to your home.
+- No room, or your ship isn't docked on the world you're on: you're told, and it isn't sold. A find with no room for it stays in its heap.
+- `game.cargo_used` is ore, furniture and freighters' crates (`trade.hold`) together. The tug brings all of it in. Pirates take the ore
+  and the crates, but leave the furniture: it's yours already. For the same reason, no shop offers to take it off you.
+- What an older save has waiting at home stays there.
+- Tests: `tests/test_bringing_home.py`.
+
 ## 2026-12-30: Factions on orders, and goods that come from somewhere
 
 The four factions now play the war game too, and what they mostly fight over is freight.
@@ -82,7 +92,7 @@ When pirates shoot your hull away, the 3D game doesn't call the tug. They lock o
 
 Through a gate at the east edge of the spaceport's apron. It's free: dig through the heaps with E.
 - A heap is `&` on any map, and `salvage.py` looks after it. It costs 3% of battery, and gives scrap metal or, now and then, one of the
-  `"salvage"` pieces in `furniture.json`, which is sent to your home. You get each of them once before any comes twice.
+  `"salvage"` pieces in `furniture.json`, which goes into your ship's hold. You get each of them once before any comes twice.
 - A heap has something new after a day (`REST`). What's in it is settled by when your game began, so loading again changes nothing.
 - Before your home has power there's only scrap. The chances are at the top of `salvage.py`, the words in `assets/data/salvage.json`.
 - Tests: `tests/test_salvage.py`.

@@ -370,7 +370,7 @@ class Screens:
             ship_resources = self.space_travel.asteroid_field.get_collected_resources()
     
         # Calculate current cargo usage
-        current_cargo = sum(ship_resources.values()) if ship_resources else 0
+        current_cargo = self.cargo_used
 
         # Show cargo capacity with usage
         capacity_text = item_font.render(f"Cargo: {current_cargo}/{cargo_capacity}", True, 
@@ -403,7 +403,12 @@ class Screens:
                     self.screen.blit(value_text, (content_rect.x + 300, y_offset))
             
                 y_offset += 25
-        else:
+
+        # Furniture on its way home, and crates: beside the ore
+        for i, (piece, count) in enumerate([*self.home.aboard.items(), *self.trade.hold.items()][:8]):
+            name = self.home.pieces[piece]["name"] + (f" x{count}" if count > 1 else "")
+            self.screen.blit(item_font.render(name, True, (255, 220, 130)), (content_rect.x + 450, divider_y + 50 + i * 25))
+        if not current_cargo:
             no_cargo_text = item_font.render("Cargo hold empty", True, WHITE)
             self.screen.blit(no_cargo_text, (content_rect.x + 20, divider_y + 50))
 

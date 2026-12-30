@@ -3,6 +3,7 @@ import json
 import os
 
 from driver import *
+import home
 import test_chapter_four as chapter_four
 from test_maps import beside, reachable, tiles
 
@@ -59,6 +60,7 @@ def test_buying_far_from_home():
     chapter_four.settled()
     quiet(g.load_location, "ceres_port")
     top_up()
+    g.docked_location = "ceres_port"
     keeper = person("ceres_stallholder")
     g.player.rect.center = keeper.rect.move(0, TILE).center
     g.player.credits = 200
@@ -66,8 +68,15 @@ def test_buying_far_from_home():
     check("the stall has one page", g.game_state == S.MERCHANT and g.merchant_system.tabs == ["furniture"])
     chapter_four.shop("navy_locker")
     key(pygame.K_ESCAPE)
-    check("it's waiting at home", g.home.owned == {"navy_locker": 1} and g.player.credits == 60)
+    check("it's aboard the ship, not at home", g.home.aboard == {"navy_locker": 1} and not g.home.owned and g.player.credits == 60)
+    check("it takes up room in the hold", g.cargo_used == home.PIECE_ROOM)
     quiet(g.load_location, "home")
+    check("your ship is still on Ceres, so there's nothing to unload", not any(row[0] == "piece" for row in g.home.rows("carried")))
+    g.docked_location = "shipyard_station"
+    g.home.side, g.home.index = "carried", 0
+    check("the locker lists it", g.home.rows("carried")[0] == ("piece", "navy_locker", g.home.pieces["navy_locker"]["name"], 1))
+    g.home.move(everything=False)
+    check("and it's ready to put down", g.home.owned == {"navy_locker": 1} and not g.home.aboard and g.cargo_used == 0)
     g.home.ore = {"iron": 7}
     new = {"id": "navy_locker", "x": 15, "y": 11, "flip": False, "facing": 0}
     check("there's room for it", g.home.problem(new) is None)
