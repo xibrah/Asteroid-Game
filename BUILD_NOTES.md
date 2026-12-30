@@ -15,6 +15,24 @@ Your saves are safe: the tests save to a temporary folder, and check at the end 
 - `tests/test_*.py`: one file for each part of the game.
 - `tests/fixtures/`: copies of two old saves, to check that old saves still load.
 
+## 2026-12-30: Turning furniture, local shops, and gun shops on Ceres and Pallas
+
+Furniture at home turns: R turns the ghost a quarter, F flips it.
+- A piece that's been put down has `"facing"`: 0 is front towards you, 90 right, 180 away, 270 left, the same as the 3D game's. Older saves
+  have none, which means 0. `home.size(placed)` is its size the way it stands. Things on a wall only flip.
+- Entries in `_props.json` can say `"facing"` too: `{"furniture": "shelf", "x": 5, "y": 3, "facing": 90}`.
+- The pictures of the sides and backs come from the 3D game's models: `tools/make_turned.py`.
+
+Props from around the worlds are furniture you can own. They have the same id as the prop, use the same picture, and block the same tiles.
+- `"sold_at"` in `assets/data/furniture.json` is the one place that sells a piece. Without it, that's the township store.
+- Ceres Port has a stall, the Core Museum a table of copies, Luna the duty-free counter, and at the Rusty Rocket you ask Ruby.
+
+Two more gun shops, each with its own stock, range and best score.
+- Port Arms, off the main hall of Ceres Port: the pistol and the rifle, and the longest range.
+- The Commons Armory, at the east end of the Pallas Wardenhouse: the mining laser and Ruckus, and a short, busy range.
+- `"counters"` in `guns.json` lists the shops. `gun_range.py` says how to add one. `gun_range.best` is the shop you're in.
+- Tests: `tests/test_local_shops.py`, `tests/test_home.py`.
+
 ## 2026-12-25: The settings page
 
 The last tab behind Q: Save, Load and Quit. VR shows the same page on its own panel.
@@ -388,7 +406,7 @@ Only the rows of tiles on screen are drawn. That halves the time to draw a big m
 - When your home gets power, the plot becomes a green door in the street. Inside is a map of its own, `home.csv`.
   Saves with a finished home get the door when they load.
 - It starts with a storage locker and a charging dock. The store sells more furniture, on its second page (Tab).
-- B at home: move the furniture. Arrows or WASD move the ghost, E puts it down, X picks up, R flips, Tab changes piece.
+- B at home: move the furniture. Arrows or WASD move the ghost, E puts it down, X picks up, R turns, F flips, Tab changes piece.
 - You can't block the door, wall yourself in, or cut off the locker or the dock.
 - The locker holds 1,000 ore and any number of items. All lockers share what's inside.
 - The bare patch of wall by the door is kept free. Nothing can hang there yet.

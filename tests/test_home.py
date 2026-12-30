@@ -4,6 +4,7 @@ import os
 
 from driver import *
 import art
+from home import turned
 from test_chapter_four import go_out, settled, shop
 
 SIZE = 32
@@ -78,7 +79,7 @@ def test_buying_and_placing():
     key(pygame.K_e)
     check("not in front of the door", not placed("table"))
     point_at(15, 12)
-    key(pygame.K_r)
+    key(pygame.K_f)
     key(pygame.K_e)
     check("the table is down, and solid", placed("table") == [(15, 12)] and solid(15, 12) and solid(16, 12)
           and g.home.placed[-1]["flip"])
@@ -109,14 +110,54 @@ def test_buying_and_placing():
     check("furniture is saved", json.dumps(g.home.save()) == before and g.current_level["name"] == "home")
 
 
+def test_turning():
+    at_home()
+    g.home.owned = {"table": 1, "wall_frame": 1, "chair": 1}
+    key(pygame.K_b)
+    check("it starts with its front to you", g.home.ghost()["facing"] == 0)
+    point_at(16, 11)
+    key(pygame.K_r)
+    check("a table turned is one across and two down", g.home.ghost()["facing"] == 270
+          and g.home.footprint(g.home.ghost()) == [(16, 11), (16, 12)])
+    key(pygame.K_e)
+    check("down it goes, solid where it stands", placed("table") == [(16, 11)] and solid(16, 11) and solid(16, 12) and not solid(17, 11))
+    _, place, image = next(drawn for drawn, one in zip(g.home.to_draw(), g.home.placed) if one["id"] == "table")
+    check("its picture stands on those tiles", place.width == SIZE and place.bottomleft == (16 * SIZE, 13 * SIZE))
+    check("the next piece can be turned too", g.home.piece == "wall_frame" and g.home.ghost()["facing"] == 0)
+    key(pygame.K_TAB)
+    looks = set()
+    for _ in range(4):
+        looks.add(g.home.ghost()["facing"])
+        key(pygame.K_r)
+    check("four ways round, and back", looks == {0, 90, 180, 270} and g.home.ghost()["facing"] == 270)
+    point_at(16, 12)
+    key(pygame.K_x)
+    check("picked up from its other tile, and it stays turned", g.home.piece == "table" and g.home.ghost()["facing"] == 270
+          and g.home.cursor == [16, 11] and not solid(16, 12))
+    key(pygame.K_e)
+    key(pygame.K_b)
+    quiet(g.save_system.save_game, "turned")
+    new_game()
+    load("turned.json")
+    check("saved the way it stood", g.home.placed[-1]["facing"] == 270)
+
+    piece = g.home.pieces["bed"]
+    left, right = art.furniture(piece, False, 270), art.furniture(piece, False, 90)
+    same = lambda one, two: pygame.image.tostring(one, "RGBA") == pygame.image.tostring(two, "RGBA")
+    check("each side has its own picture", not same(left, right))
+    check("flipped, you see the other side, mirrored", same(art.furniture(piece, True, 90), pygame.transform.flip(left, True, False)))
+    g.home.load({"placed": [{"id": "table", "x": 15, "y": 12, "flip": False}, {"id": "chair", "x": 14, "y": 12, "flip": False, "facing": 45}]})
+    check("an older save, and nonsense, stand with their front to you", g.home.size(g.home.placed[0]) == [2, 1] and g.home.placed[1]["facing"] == 0)
+
+
 def test_you_cannot_wall_yourself_in():
     at_home()
     g.home.owned = {"shelf": 20, "lamp": 20}
     start = (17, 9)
     for y in range(9, 16):
         for x in range(11, 25):
-            for piece in ("shelf", "lamp"):
-                new = {"id": piece, "x": x, "y": y, "flip": False}
+            for piece, facing in (("shelf", 0), ("shelf", 90), ("lamp", 0)):
+                new = {"id": piece, "x": x, "y": y, "flip": False, "facing": facing}
                 if not g.home.problem(new):
                     g.home.placed.append(new)
                     g.home.build_walls()
@@ -196,9 +237,13 @@ def test_every_picture():
         sheet = art.picture("tiles", name)
         check(f"tile {name}", sheet and sheet.get_width() % SIZE == 0 and sheet.get_height() % SIZE == 0)
     for piece in g.home.pieces.values():
-        image = art.picture("furniture", piece["id"])
-        check(f"furniture {piece['id']}", image and image.get_width() == piece["size"][0] * SIZE
-              and image.get_height() >= piece["size"][1] * SIZE)
+        check(f"furniture {piece['id']} has a picture", art.picture("furniture", piece["id"]) or art.picture("props", piece["id"]))
+        still = piece["on"] == "wall" or piece.get("flat") or piece.get("round")
+        for facing in (0, 90, 180, 270):
+            image, (wide, deep) = art.furniture(piece, False, facing), turned(piece["size"], facing)
+            check(f"furniture {piece['id']} at {facing}", piece["on"] == "wall" or image.get_width() == wide * SIZE
+                  and (image.get_height() >= deep * SIZE or facing == 0), image.get_size())
+            check(f"furniture {piece['id']} is drawn from {facing}", not facing or still or art.picture("furniture", f"{piece['id']}_{facing}"))
     check("neighbours", all(walker.sheet for walker in g.residents.walkers))
     for place in ("psyche_township", "rusty_rocket", "township_store", "township_bar", "mining_office"):
         go_to(place)

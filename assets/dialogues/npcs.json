@@ -160,7 +160,7 @@
       },
       "quests": ["find_zack", "lost_companion"],
       "shop_name": "The Rusty Rocket",
-      "shop_tabs": ["goods", "upgrades", "resources"],
+      "shop_tabs": ["goods", "furniture", "upgrades", "resources"],
       "shop_inventory": ["drink_whiskey", "drink_martian_ale", "room_standard"]
     },
     {
@@ -459,6 +459,8 @@
       },
       "human": true,
       "quests": [],
+      "shop_name": "Duty Free",
+      "shop_tabs": ["furniture"],
       "shop_inventory": []
     },
     {
@@ -1201,6 +1203,152 @@
         "found_zack"
       ],
       "quests": [],
+      "shop_inventory": []
+    },
+    {
+      "id": "ceres_gunsmith",
+      "marker": "goggles",
+      "name": "Imre",
+      "faction": "earth",
+      "position": {
+        "location": "port_arms",
+        "x": 0,
+        "y": 0,
+        "map_number": 1
+      },
+      "color": [
+        90,
+        110,
+        150
+      ],
+      "layers": [
+        "body_3",
+        "clothes_pipe_fitter",
+        "hair_short"
+      ],
+      "description": "New, not from the books. Runs Port Arms, the licensed gun shop in Ceres Port.",
+      "dialogue": {
+        "default": [
+          "Licensed by Earth, inspected by Earth, taxed by Earth. Press T to see what's left."
+        ]
+      },
+      "quests": [],
+      "human": true,
+      "shop_name": "Port Arms",
+      "shop_tabs": [
+        "goods"
+      ],
+      "shop_inventory": [
+        "space_pistol",
+        "sighted_rifle"
+      ]
+    },
+    {
+      "id": "pallas_gunsmith",
+      "marker": "scarf",
+      "name": "Oda",
+      "faction": "pallas",
+      "position": {
+        "location": "commons_armory",
+        "x": 0,
+        "y": 0,
+        "map_number": 1
+      },
+      "color": [
+        170,
+        80,
+        70
+      ],
+      "layers": [
+        "body_4",
+        "clothes_driller",
+        "hair_long"
+      ],
+      "description": "New, not from the books. On shift at the Commons Armory, which belongs to the commons of Pallas and not to anybody in it.",
+      "dialogue": {
+        "default": [
+          "Earth left a lot of these behind. The commons sells them on. Press T."
+        ]
+      },
+      "quests": [],
+      "human": true,
+      "shop_name": "The Commons Armory",
+      "shop_tabs": [
+        "goods"
+      ],
+      "shop_inventory": [
+        "mining_laser",
+        "scattergun"
+      ]
+    },
+    {
+      "id": "ceres_stallholder",
+      "marker": "apron",
+      "name": "Stallholder",
+      "faction": "earth",
+      "position": {
+        "location": "ceres_port",
+        "x": 0,
+        "y": 0,
+        "map_number": 6
+      },
+      "color": [
+        190,
+        130,
+        80
+      ],
+      "layers": [
+        "body_1",
+        "clothes_ore_sorter",
+        "hair_braids"
+      ],
+      "description": "New, not from the books. Sells furniture off a stall in Ceres Port. Some of it was the navy's.",
+      "dialogue": {
+        "default": [
+          "Fell off a navy manifest. Don't ask which. (Press T to trade.)"
+        ]
+      },
+      "quests": [],
+      "human": true,
+      "shop_name": "Port Stall",
+      "shop_tabs": [
+        "furniture"
+      ],
+      "shop_inventory": []
+    },
+    {
+      "id": "museum_shopkeeper",
+      "marker": "apron",
+      "name": "Museum Shopkeeper",
+      "faction": "pallas",
+      "position": {
+        "location": "the_core_museum",
+        "x": 0,
+        "y": 0,
+        "map_number": 4
+      },
+      "color": [
+        180,
+        90,
+        90
+      ],
+      "layers": [
+        "body_2",
+        "clothes_cook",
+        "hair_bun"
+      ],
+      "description": "New, not from the books. Sells copies at a table in the Core Museum. Nothing on show is ever for sale.",
+      "dialogue": {
+        "default": [
+          "Copies, all of them. The originals stay where they belong. (Press T to trade.)"
+        ]
+      },
+      "quests": [],
+      "human": true,
+      "shop_name": "Museum Shop",
+      "shop_tabs": [
+        "furniture"
+      ],
       "shop_inventory": []
     }
   ]

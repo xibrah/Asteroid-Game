@@ -16,6 +16,8 @@ SOLID_HERE = {
     "pallas_wardenhouse.csv": "TC",     # Tables and chairs. Everything else that blocks is a prop
     "ceres_port.csv": "TC",             # The same
     "gun_shop.csv": "TGSX",             # The counters, crates and lamps. The range is on the far side of the long counter
+    "port_arms.csv": "TGSX",            # The same
+    "commons_armory.csv": "TGSX",       # The same
 }
 
 # Letters only a place with floors has (floors.py). Anywhere else they're plain floor, as they always were.

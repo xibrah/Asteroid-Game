@@ -9,9 +9,10 @@
 # Every charger (Z on a map) stands as a kiosk, a prop the maps don't have to list.
 #
 # A map can also stand home furniture as a fixed prop, so a chair looks the same in your home, the bar and
-# the Rocket: {"furniture": "chair", "x": 5, "y": 3, "flip": false}. The name is an id in
+# the Rocket: {"furniture": "chair", "x": 5, "y": 3, "flip": false, "facing": 0}. The name is an id in
 # assets/data/furniture.json. Like every prop, x and y are its bottom-left tile. Its size, picture and whether
-# it's solid come from furniture.json; flip is optional. You can't pick it up or move it.
+# it's solid come from furniture.json. flip and facing are optional, and mean what they do at home (home.py).
+# You can't pick it up or move it.
 #
 # Also here: the edge of a cave ceiling, drawn over you, and a picture far behind the map that moves slowly.
 
@@ -22,6 +23,7 @@ import pygame
 
 import art
 from awakening import CHARGER
+from home import turned
 from map_system import Tile
 
 # ---- Things to tune ----
@@ -76,7 +78,7 @@ class Props:
         if piece is None:
             print(f"Warning: no furniture called {entry['furniture']!r} in furniture.json; leaving it out")
             return None
-        width, height = piece["size"]
+        width, height = turned(piece["size"], entry.get("facing", 0))
         prop = dict(entry, id=FURNITURE + entry["furniture"], piece=piece, size=[width, height],
                     footprint=[(BLOCK if piece["solid"] else NOTHING) * width] * height)
         if piece["on"] == "wall" or piece.get("flat"):
@@ -134,7 +136,7 @@ class Props:
 
     def picture(self, prop):
         if "piece" in prop:          # Furniture looks as it does at home
-            return art.furniture(prop["piece"], prop.get("flip", False))
+            return art.furniture(prop["piece"], prop.get("flip", False), prop.get("facing", 0))
         image = art.picture("props", prop["id"])
         if not image:     # Until there's a picture: an outline of its size, with its name
             width, height = self.size(prop)

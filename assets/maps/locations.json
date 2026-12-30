@@ -144,6 +144,34 @@
       }
     },
     {
+      "id": "port_arms",
+      "name": "Port Arms",
+      "called": "Port Arms",
+      "type": "building",
+      "faction": "earth",
+      "map_file": "port_arms.csv",
+      "description": "The licensed gun shop in Ceres Port. A pistol, a rifle, and a long range to try them on.",
+      "inside": "ceres_port",
+      "entrance": [[33, 12], [33, 13]],
+      "connected_locations": {
+        "ceres_port": 1
+      }
+    },
+    {
+      "id": "commons_armory",
+      "name": "The Commons Armory",
+      "called": "the Commons Armory",
+      "type": "building",
+      "faction": "pallas",
+      "map_file": "commons_armory.csv",
+      "description": "Pallas sells what was left behind, and the commons keeps the money. A short, busy range.",
+      "inside": "pallas_wardenhouse",
+      "entrance": [[35, 15], [35, 16]],
+      "connected_locations": {
+        "pallas_wardenhouse": 1
+      }
+    },
+    {
       "id": "shipyard_station",
       "name": "Psyche Shipyard Station",
       "type": "space_station",

@@ -36,7 +36,7 @@ def talk(npc_id):
 
 def test_every_place_has_a_rule():
     chapter_four.settled()
-    places = {place["id"] for place in g.locations_data} - {"gun_shop", "ship_eva"}
+    places = {place["id"] for place in g.locations_data} - {"ship_eva", *g.gun_range.counters}
     mapped = {name for name in places if os.path.exists(f"assets/maps/{name}.csv")} | {"psyche_surface", "ship_cabin"}
     check("every place with a map has a rule", mapped <= set(g.gun_rules.places), mapped - set(g.gun_rules.places))
     with open("assets/dialogues/npcs.json", encoding="utf-8") as file:

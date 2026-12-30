@@ -5,9 +5,9 @@ from test_maps import reachable, beside
 
 WHO = {
     "ceres_port": {"commander_davis": 1, "major_butler": 2, "ceres_port_admin": 3, "agent_lao": 4,
-                   "ceres_navy_rating": 5},
+                   "ceres_navy_rating": 5, "ceres_stallholder": 6},
     "pallas_wardenhouse": {"volger": 1, "pallas_robot_guard": 2, "pallas_clerk": 3},
-    "the_core_museum": {"core_curator": 1, "core_visitor": 3},
+    "the_core_museum": {"core_curator": 1, "core_visitor": 3, "museum_shopkeeper": 4},
 }
 LANDING = {"ceres": "ceres_port", "pallas": "pallas_wardenhouse"}
 LOOKS = {"commander_davis": "clothes_navy", "major_butler": "clothes_navy", "ceres_navy_rating": "clothes_navy",

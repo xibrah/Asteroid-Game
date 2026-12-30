@@ -1,6 +1,10 @@
 {
-  "_about": "How each gun handles in 3D. Its name, damage and range are its item's, in assets/items/items.json: a scattergun's damage is for each of its pellets. 'counter' is what lies on the gun shop's counter to try. per_second is how fast it can fire; reload, heats_in and cools_in are seconds; spread and kick are degrees. long guns hang over your shoulders and the rest at your hips. help is how many degrees off you can be and still hit, if it isn't the usual. fore is where your other hand steadies a long gun, and scope is one you look through: see scope.js. model is the .vox in the 3D game, and voxels, grip, muzzle and screen belong to it.",
-  "counter": ["space_pistol", "space_pistol", "mining_laser", "scattergun", "sighted_rifle"],
+  "_about": "How each gun handles in 3D. Its name, damage and range are its item's, in assets/items/items.json: a scattergun's damage is for each of its pellets. 'counters' has each gun shop, and what lies on its counter to try, left to right. per_second is how fast it can fire; reload, heats_in and cools_in are seconds; spread and kick are degrees. long guns hang over your shoulders and the rest at your hips. help is how many degrees off you can be and still hit, if it isn't the usual. fore is where your other hand steadies a long gun, and scope is one you look through: see scope.js. model is the .vox in the 3D game, and voxels, grip, muzzle and screen belong to it.",
+  "counters": {
+    "gun_shop": ["space_pistol", "space_pistol", "mining_laser", "scattergun", "sighted_rifle"],
+    "port_arms": ["space_pistol", "sighted_rifle", "sighted_rifle"],
+    "commons_armory": ["mining_laser", "scattergun", "scattergun", "mining_laser"]
+  },
   "guns": {
     "space_pistol": {
       "model": "pistol", "voxels": 90, "grip": [3, 18, 6], "muzzle": [3, 0, 14], "screen": [3, 22.2, 13.5], "per_second": 5,
