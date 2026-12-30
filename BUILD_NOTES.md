@@ -23,7 +23,7 @@ Furniture at home turns: R turns the ghost a quarter, F flips it.
 - Entries in `_props.json` can say `"facing"` too: `{"furniture": "shelf", "x": 5, "y": 3, "facing": 90}`.
 - The pictures of the sides and backs come from the 3D game's models: `tools/make_turned.py`.
 
-Props from around the worlds are furniture you can own. They have the same id as the prop, use the same picture, and block the same tiles.
+Most props from around the worlds are furniture you can own: if it exists and fits in a home, somebody sells it. Buildings, ships, people's own things and parts of the story aren't for sale. They have the same id as the prop, use the same picture, and block the same tiles.
 - `"sold_at"` in `assets/data/furniture.json` is the one place that sells a piece. Without it, that's the township store.
 - Ceres Port has a stall, the Core Museum a table of copies, Luna the duty-free counter, and at the Rusty Rocket you ask Ruby.
 

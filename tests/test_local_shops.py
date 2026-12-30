@@ -12,6 +12,10 @@ GUN_SHOPS = {"port_arms": ("ceres_port", "ceres_gunsmith", {"space_pistol", "sig
              "commons_armory": ("pallas_wardenhouse", "pallas_gunsmith", {"mining_laser", "scattergun"})}
 
 
+# Out in the world, nobody gets behind these or up to them, so their footprints there leave some of them out
+MORE_AT_HOME = {"bandstand", "tow_tractor", "tree_a", "antenna", "dish", "blast_fence"}
+
+
 def person(npc_id):
     return next(npc for npc in g.npcs if npc.id == npc_id)
 
@@ -69,10 +73,28 @@ def test_the_same_out_in_the_world():
             if not piece:
                 continue
             found.add(prop["id"])
+            if prop["id"] in MORE_AT_HOME:
+                continue
             solid = [row.replace(".", "") for row in prop["footprint"] if "#" in row]
             wide, deep = piece["size"]
             check(f"{name}: {prop['id']}", solid == (["#" * wide] * deep if piece["solid"] else []), prop["footprint"])
-    check("most of them stand somewhere", len(found) >= 9, sorted(found))
+    check("most of them stand somewhere", len(found) >= 30, sorted(found))
+
+
+def test_most_props_can_be_yours():
+    """There's a home big enough for each piece, and every side of it has a picture."""
+    chapter_four.settled()
+    quiet(g.load_location, "home")
+    g.home.placed.clear()
+    g.home.build_walls()
+    for piece in g.home.pieces.values():
+        turns = (0,) if piece["on"] == "wall" else (0, 90, 180, 270)
+        for facing in turns:
+            fits = any(not g.home.problem({"id": piece["id"], "x": x, "y": y, "flip": False, "facing": facing})
+                       for y in range(6, 20) for x in range(10, 26))
+            check(f"{piece['id']} fits at home, turned {facing}", fits)
+            if facing and not piece.get("flat") and not piece.get("round"):
+                check(f"{piece['id']} has a picture, turned {facing}", os.path.exists(f"assets/art/furniture/{piece['id']}_{facing}.png"))
 
 
 def test_the_gun_shops():
