@@ -8,6 +8,7 @@
 import json
 import os
 
+from awakening import BACKPACK, SPARE_BATTERY, SPARES
 from company import PRICE as COMPANY_PRICE
 from item_inventory import Item
 from residents import DAY_SECONDS
@@ -96,6 +97,8 @@ class Shops:
         if item_id == ROOM:
             self.sleep(keeper)
             return ""
+        if item_id == BACKPACK:
+            self.game.awakening.spare = SPARES * SPARE_BATTERY       # Its batteries come charged
         return f"Bought: {row['name']}."
 
     def remember(self, fact):
@@ -105,7 +108,7 @@ class Shops:
         """A night in a rented room: a full battery, some time gone by, and a save."""
         self.remember("rented_room")
         company = self.game.company.spend_night(keeper)
-        self.game.awakening.battery = 100
+        self.game.awakening.fill(1000)
         self.game.nav.update(SLEEP_SECONDS)
         self.game.residents.settle()
         self.game.close_shop()

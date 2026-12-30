@@ -335,6 +335,22 @@
       "effects": []
     },
     {
+      "id": "backpack",
+      "name": "Battery Backpack",
+      "type": "tool",
+      "subtype": "power",
+      "description": "Holds two spare batteries for a long walk. Any charger fills them after it fills you.",
+      "lore": "",
+      "icon": "backpack_icon.png",
+      "sprite": "backpack_sprite.png",
+      "value": 150,
+      "weight": 3.0,
+      "stackable": false,
+      "properties": {},
+      "requirements": {},
+      "effects": []
+    },
+    {
       "id": "township_ration_pack",
       "name": "Township Ration Pack",
       "type": "consumable",
