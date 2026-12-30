@@ -36,3 +36,10 @@ Rules that hold until the last step:
 `update_hints`, `check_ship_interactions`, `process_helm_interaction`.
 
 The main file no longer imports `surface` or `gun_range`, so it's `import surface`, not `main.surface`.
+
+## Keys, and what they do, now in controls.py
+
+`handle_events`, `menu_showing`, `open_tab`, `close_menu`, `talk_to_someone`, `talk_across_counter`, `nearest_merchant`, `check_merchant_interaction`,
+`enter_merchant_mode`, `initialize_merchant_system`, `handle_merchant_events`, `close_shop`.
+
+`TALK_RANGE` and `COUNTER_RANGE` went along. `main.COUNTER_RANGE` still works.
