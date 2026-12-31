@@ -118,6 +118,7 @@ class Band:
 
     def go(self, state, words=None, by=None):
         self.state, self.since, self.stopped = state, 0, 0
+        self.hull_then = self.hull()           # Yours, when this began
         if words:
             self.say(words, by)
 
@@ -197,7 +198,7 @@ class Band:
             self.go("done")                    # You got away
         elif self.state in ASKING:
             self.asking(dt, near)
-        elif not self.asked_twice and self.hull() < self.rules["last_chance_hull"]:
+        elif not self.asked_twice and self.since > .5 and self.hull() < min(self.hull_then, self.rules["last_chance_hull"]):     # They've hurt you
             self.asked_twice = True
             self.go("last", "last", near)
 

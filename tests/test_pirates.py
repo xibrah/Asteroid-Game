@@ -280,3 +280,25 @@ def test_a_patrol_says_when_one_runs():
         fleet.notice = None
         fly(space, 1)
         check("once", fleet.notice is None, fleet.notice)
+
+
+def test_a_battered_ship_gets_the_same_two_offers():
+    space, fleet, band = setup(ore=20)
+    space.ship.hull_strength = space.ship.max_hull * .2
+    bring(space, band)
+    fly(space, .1, (0, -3.5))
+    check("half your ore first, however battered you are", band.state == "demand")
+    check("refused, they fight", fly(space, 7, (0, -3.5), until=lambda: band.state == "fight"))
+    hull = space.ship.hull_strength
+    check("and ask again once they've hurt you", fly(space, 10, (0, -3.5), until=lambda: band.state == "last") and space.ship.hull_strength < hull)
+    check("while you can still say yes", space.ship.hull_strength > 0)
+
+
+def test_without_power_at_home_they_leave_you_alone():
+    space, fleet, band = setup(ore=20)
+    space.ship.hull_strength = space.ship.max_hull * .2
+    g.homestead.powered = False
+    bring(space, band)
+    fly(space, 20, (0, -1))
+    g.homestead.powered = True
+    check("not a word, not a shot", band.state == "" and space.ship.hull_strength == space.ship.max_hull * .2)
