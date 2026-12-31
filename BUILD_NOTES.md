@@ -67,6 +67,7 @@ reports, and an umpire that knows the truth carries them out. The four factions 
   has its own backer, mostly themselves. Nothing in the game says who.
 - Shoot one down and its hold spills, with what it took from you if it hasn't sold it. It earns 4 points with Mars, 3 with
   Earth and 3 with Psyche. Martian cutters and Earth yachts shoot at pirates too. A new crew comes after 720 seconds.
+- A pirate that a patrol has shot to half its hull runs. If you can see it, the patrol says so over the radio (`Band.running()`).
 - Numbers and words: `assets/data/pirates.json`. The ship is `pirate` in `space_factions.json`; it flies the privateer's hull
   for now.
 - `space_view_state()` has no new keys. Pirates are ships of kind `pirate`, and what you're told comes in `words`.

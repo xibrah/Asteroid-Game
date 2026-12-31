@@ -31,7 +31,7 @@
     "stopped_seconds": 1.5,
     "share": {"asked": 0.5, "beaten": 1.0},
     "last_chance_hull": 0.35,
-    "give_up_beyond": 1100,
+    "give_up_beyond": 1100, "hear_within": 1100,
     "port_guns": 450,
     "leave_you_seconds": 180,
 
@@ -53,6 +53,7 @@
     "friend": "Pirate: \"Not this one. Let it through.\"",
     "traffic": "Traffic control: pirates reported between {a} and {b}. Fly careful.",
     "spilled": "Its hold is spilling. Some of that is yours.",
+    "running": {"mars": "Martian cutter: \"That one's had enough. It's running.\"", "earth": "Earth patrol: \"Pirate breaking off. Hull's half gone.\""},
     "tug": "The pirates emptied your hold before the tug came."
   }
 }

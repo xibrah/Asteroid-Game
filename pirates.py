@@ -23,6 +23,7 @@ from space_npcs import FactionShip
 DATA = os.path.join("assets", "data", "pirates.json")
 ASKING = ("demand", "last")
 LOOK_SECONDS = 1           # How often they note who's about
+BESIDE_IT = 750            # Within this, you see who says it
 CIRCLE = .6                # How far round you they try to get, in radians, while they fire
 
 
@@ -32,6 +33,7 @@ class Pirate(FactionShip):
     def reset(self):
         super().reset()
         self.hold = {}         # Ore it has taken and not sold yet
+        self.told = False      # Whether you've heard that a patrol has it on the run
         self.goods = {}        # And a freighter's cargo: see trade.py
 
     def post(self, dt, nav):
@@ -178,6 +180,7 @@ class Band:
         if self.looked <= 0:
             self.looked = LOOK_SECONDS
             self.look_about(nav)
+        self.running()
         near = self.nearest()
         away = near.range_to(self.fleet.player) if near else math.inf
         if self.state == "":
@@ -259,6 +262,19 @@ class Band:
 
     def rob_beaten(self, by):
         return self.rob(self.rules["share"]["beaten"], by)
+
+    def running(self):
+        """One of them breaks off from a patrol where you can see it. The patrol tells you, or it's only a ship flying away."""
+        for ship in self.flying():
+            if not ship.fleeing:
+                ship.told = False
+                continue
+            by, you = ship.attacker, self.fleet.player
+            if ship.told or self.after_you() or not isinstance(by, FactionShip) or ship.range_to(you) > self.rules["hear_within"]:
+                continue
+            ship.told = True
+            if by.faction in self.words["running"]:
+                self.fleet.tell_you(self.words["running"][by.faction], by if by.range_to(you) < BESIDE_IT else None)
 
     def shot_at(self, ship, destroyed):
         """You hit one of them."""

@@ -261,3 +261,22 @@ def test_what_vr_sees():
     pirates = [ship for ship in state["ships"] if ship["kind"] == "pirate"]
     check("the pirates are there, and after you", len(pirates) == 2 and all(ship["after_you"] for ship in pirates))
     check("with what they said beside one of them", any(words[0] == band.words["demand"] for words in state["words"]))
+
+
+def test_a_patrol_says_when_one_runs():
+    for kind, faction in (("cutter", "mars"), ("yacht", "earth")):
+        space, fleet, band = setup()
+        bring(space, band, distance=900)
+        ship, patrol = band.ships()[0], next(ship for ship in fleet.ships if ship.kind == kind)
+        band.ships()[1].alive = False
+        patrol.pos, patrol.placed = (ship.pos[0] + 200, ship.pos[1] - 100), True
+        ship.take_hit(1, patrol)
+        fly(space, .1)
+        check("in a fight, nobody says a thing", fleet.notice is None or fleet.notice[0] != band.words["running"][faction], fleet.notice)
+        ship.hull = ship.stats["hull"] * .4
+        fly(space, .2)
+        check("beaten, it runs", ship.fleeing)
+        check("and the patrol says so", fleet.notice and fleet.notice[0] == band.words["running"][faction], fleet.notice)
+        fleet.notice = None
+        fly(space, 1)
+        check("once", fleet.notice is None, fleet.notice)
