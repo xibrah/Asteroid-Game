@@ -1,7 +1,9 @@
 """Faction ships in space: shooting them costs points, angry factions come after you, and they fight each other."""
+import json
 import math
 
 import pygame
+
 from driver import check, frames, g, launch, quiet, working_ship
 import space_npcs
 from space_npcs import FactionShip
@@ -38,7 +40,7 @@ def test_points_for_hits():
     beside_you(space, yacht)
     check("your shot hits the ship in front", shoot(space, fleet, yacht) is not None)
     check("a hit costs 2 Earth points", g.player.reputation["earth"] == -2, g.player.reputation)
-    check("and pleases Pallas by 1", g.player.reputation["pallas"] == 1, g.player.reputation)
+    check("Pallas wasn't there", g.player.reputation["pallas"] == 0, g.player.reputation)
     shoot(space, fleet, yacht)
     check("a second hit at once costs nothing more", g.player.reputation["earth"] == -2, g.player.reputation)
     fleet.clock += 1.0
@@ -47,10 +49,60 @@ def test_points_for_hits():
     check("someone says so on screen", any("Earth -2" in text[0] for text in fleet.floating), fleet.floating)
 
 
+def nobody_near(fleet):
+    for ship in fleet.ships:
+        ship.placed, ship.pos = True, (-9000, -9000)
+
+
+def shoot_down(space, fleet, kind, *watching):
+    """You shoot one down, with these kinds of ship watching. Returns what it says on screen."""
+    g.factions.word = []
+    nobody_near(fleet)
+    ship = first(fleet, kind)
+    beside_you(space, ship)
+    for other in watching:
+        first(fleet, other).pos = (ship.pos[0] + 300, ship.pos[1])
+    ship.shield, ship.hull = 0, 1
+    fleet.floating.clear()
+    shoot(space, fleet, ship)
+    check("shot down", not ship.alive)
+    return [text[0] for text in fleet.floating]
+
+
+def test_secrets():
+    rules = None
+    for watching, now, later, words in (((), 0, 0, "seen_by_nobody"), (("miner",), 0, -15, "seen_by_others"), (("pirate",), 0, 0, "seen_by_nobody"),
+                                        (("freighter", "privateer"), 0, -15, "seen_by_others")):
+        space, fleet = setup()
+        rules = fleet.rules["points"]
+        said = shoot_down(space, fleet, "yacht", *watching)
+        check(f"watched by {watching}: what it costs at once", g.player.reputation["earth"] == now, g.player.reputation)
+        check("what you're told", rules[words] in said, said)
+        g.factions.load(json.loads(json.dumps(g.factions.save())))
+        g.nav.clock += rules["word_travels"] - 1
+        g.factions.update(0)
+        check("word takes time", g.player.reputation["earth"] == now, g.player.reputation)
+        g.nav.clock += 2
+        g.factions.update(0)
+        check("then they know, saved or not", g.player.reputation["earth"] == later, g.player.reputation)
+        check("and you hear that they do", bool(g.factions.notes) == bool(later), g.factions.notes)
+        check("Pallas is pleased if it heard", g.player.reputation["pallas"] == (5 if later else 0), g.player.reputation)
+    space, fleet = setup()
+    nobody_near(fleet)
+    fleet.nav, yacht = g.nav, first(fleet, "yacht")
+    yacht.pos = g.nav.space_position("ceres")
+    check("a port has eyes", "earth" in fleet.witnesses(yacht))
+    yacht.alive = False
+    check("with the ship gone, too", fleet.witnesses(yacht) == {"earth"}, fleet.witnesses(yacht))
+
+
 def test_points_for_kills():
     space, fleet = setup()
     yacht = first(fleet, "yacht")
+    nobody_near(fleet)
     beside_you(space, yacht)
+    for ship in fleet.ships:             # Everybody is watching
+        ship.pos = yacht.pos if ship is yacht else (yacht.pos[0] + 400, yacht.pos[1])
     yacht.shield, yacht.hull = 0, 1
     shoot(space, fleet, yacht)
     check("shot down", not yacht.alive)

@@ -271,7 +271,11 @@ def test_shooting_a_freighter_down():
     freighter.take_hit(5, fleet.player)
     fleet.player_hit(freighter, True)
     check("its cargo is adrift", [bit.piece for bit in crates()][-1] == "dish" and not g.trade.hauls)
-    check("and Earth minds", g.player.reputation["earth"] <= -15, g.player.reputation)
+    yacht = next(ship for ship in fleet.ships if ship.kind == "yacht")
+    yacht.alive = yacht.placed = True
+    yacht.pos = freighter.pos
+    fleet.player_hit(freighter, True)
+    check("and Earth minds, when it sees you do it", g.player.reputation["earth"] <= -15, g.player.reputation)
 
 
 def test_saving():

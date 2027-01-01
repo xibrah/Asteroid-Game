@@ -3,7 +3,8 @@
 #
 # What really happened is told to it once, by whoever could have seen it: a freighter's crew, a patrol, a storekeeper with an
 # empty shelf. Then it travels. CV hears of it when it gets to Ceres, asks around, and tells you what stood up. The
-# neighbours hear it too, the one who lives closest to you first, and pass it on without the details. Nobody hears of it before it could have reached them.
+# neighbours hear it too, the one who lives closest to you first, and pass it on without the details. Gus, Ruby and the Deck
+# Chief each have the part that matters to them. Nobody hears of it before it could have reached them.
 #
 # Only the kinds in assets/data/news.json are ever told. A private letter between two factions is a report to one of them,
 # never to this. To have people talk about something new, give its kind a weight and words there, and call tell().
@@ -15,7 +16,6 @@ from kriegsspiel import Side
 
 DATA = os.path.join("assets", "data", "news.json")
 DAY_SECONDS = 360
-CV = "cv"
 NEIGHBOURS_LIVE_AT = "psyche"
 
 
@@ -47,6 +47,11 @@ class PublicRecord(Side):
         """A patrol says so when it gets one. When it was you, only the silence is news."""
         if route:
             self.tell("pirate_quiet" if yours else "pirate_down", route, now)
+
+    def nobody_saw(self, points):
+        """That last pirate was you, and no faction knows. They will if you tell CV. points: what each makes of it."""
+        if self.reports and self.reports[-1]["what"] == "pirate_quiet":
+            self.reports[-1]["unclaimed"] = points
 
     def look(self, now):
         """Once a turn, the empty shelves: anybody can see those."""
@@ -81,28 +86,37 @@ class PublicRecord(Side):
         return text.format(a=ports[0], b=ports[-1], goods=", ".join(names), piece=names[0] if names else "",
                            ship=self.words["ships"].get(report.get("ship"), ""), when=self.words["when"][max(0, min(days, 2))])
 
-    # ---- CV ----
+    # ---- Whoever you can ask ----
 
     def add_to(self, npc, tree):
-        """Asking CV for the news, just above the goodbye. Each story is told once."""
-        if npc.id != CV:
+        """Asking somebody in "tellers" for the news, just above the goodbye. Each of them tells each story once."""
+        teller = self.rules["tellers"].get(npc.id)
+        if not teller:
             return
-        tree.get_node("start").responses.insert(-1, (self.words["ask"], "news:0"))
-        fresh = [report for report in self.reached(self.rules["cv_lives_at"], slower=self.rules["checks"]) if report["id"] not in self.printed]
-        fresh = fresh[:self.rules["most_at_once"]]
+        words, told = self.words["asking"][npc.id], self.told.setdefault(npc.id, [])
+        thanks = (words["thanks"], None)
+        tree.get_node("start").responses.insert(-1, (words["ask"], "news:0"))
+        fresh = [report for report in self.reached(teller["lives_at"], slower=teller["checks"], times=teller["hears"])
+                 if report["id"] not in told and report["what"] in self.words[npc.id]
+                 and (not teller["own_port_only"] or teller["lives_at"] in report["where"])][:self.rules["most_at_once"]]
         if not fresh:
-            tree.add_node("news:0", self.words["none"], [(self.words["thanks"], None)])
+            tree.add_node("news:0", words["none"], [thanks])
             return
         for n, report in enumerate(fresh):
             last = n == len(fresh) - 1
-            text = self.fill_in(self.version("cv", report), report)
-            answers = [(self.words["thanks"], None)] if last else [(self.words["more"], f"news:{n + 1}"), (self.words["thanks"], None)]
-            tree.add_node(f"news:{n}", text + (" " + self.words["last"] if last else ""), answers,
-                          {"call": lambda story=report["id"]: self.print(story)})
+            text = self.fill_in(self.version(npc.id, report), report)
+            answers = [thanks] if last else [(words["more"], f"news:{n + 1}"), thanks]
+            if report.get("unclaimed") and "claim" in words:
+                answers.insert(0, (words["claim"], f"news:claim:{n}"))
+                tree.add_node(f"news:claim:{n}", words["claimed"], answers[1:], {"call": lambda report=report: self.claim(report)})
+            tree.add_node(f"news:{n}", text + (" " + words["last"] if last else ""), answers,
+                          {"call": lambda story=report["id"]: story in told or told.append(story)})
 
-    def print(self, story):
-        if story not in self.printed:
-            self.printed.append(story)
+    def claim(self, report):
+        """It was you, and now it's on the record. The factions hear of it like any other story."""
+        points = report.pop("unclaimed", None)
+        if points:
+            self.game.factions.hear_later(points, self.rules["hears_after"]["far"])
 
     # ---- The neighbours ----
 
@@ -123,9 +137,11 @@ class PublicRecord(Side):
 
     def save(self):
         kept = {report["id"] for report in self.reports}
-        return {"reports": self.reports, "count": self.count, "printed": [story for story in self.printed if story in kept]}
+        return {"reports": self.reports, "count": self.count, 
+                "told": {teller: [story for story in told if story in kept] for teller, told in self.told.items()}}
 
     def load(self, data):
         """Older saves start with nothing to tell."""
         super().__init__(data)
-        self.count, self.printed = (data or {}).get("count", 0), list((data or {}).get("printed", []))
+        self.count = (data or {}).get("count", 0)
+        self.told = {teller: list(told) for teller, told in (data or {}).get("told", {}).items()}

@@ -6,6 +6,11 @@
     "hit": -2,
     "hit_every_seconds": 1.0,
     "destroy": -15,
+    "_word": "A faction that saw it knows at once. If only somebody else saw it, word gets there word_travels seconds later. If nobody did, it never does. Ships see as far as their sensor, and a port sees port_sees steps.",
+    "word_travels": 240,
+    "port_sees": 900,
+    "seen_by_others": "Somebody saw that",
+    "seen_by_nobody": "Nobody saw that",
     "enemy_bonus": {
       "_about": "Shooting a faction's enemies pleases the other side. These are the only points fighting earns.",
       "_how": "who is pleased: {whose ships you shot: points}",

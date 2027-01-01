@@ -15,6 +15,19 @@ Your saves are safe: the tests save to a temporary folder, and check at the end 
 - `tests/test_*.py`: one file for each part of the game.
 - `tests/fixtures/`: copies of two old saves, to check that old saves still load.
 
+## 2027-01-01: Who saw that
+
+- Shooting a faction's ship in space only counts once that faction knows. A ship of its own within sensor range saw it, or a port of its
+  own within `port_sees`: at once. Only somebody else saw it: `word_travels` seconds later (`factions.hear_later()`). Nobody: never.
+  A ship you hit that still flies has seen you. Pirates don't tell. The same goes for the points its enemies give you.
+- When you shoot one down you read "Somebody saw that" or "Nobody saw that", unless everybody it matters to was there.
+- A pirate nobody saw you get earns nothing, until you tell `CV` "That was me." when the story comes up.
+- Shooting in towns stays as it was: everybody there hears it. So does everything you do face to face.
+- Gus, Ruby and the Deck Chief tell news too: `tellers` in `assets/data/news.json` says where each lives and how soon they hear, and each
+  only tells the kinds they have words for. Gus only tells what touches the township.
+- Saved as `word` under `factions`, and `told` under `news` (which replaces `printed`).
+- Tests: `tests/test_faction_ships.py`, `tests/test_news.py`.
+
 ## 2027-01-01: The public record
 
 - `news.py`: one more side in the war game, which gives no orders and only gets reports. A freighter's crew, a patrol or an empty shelf

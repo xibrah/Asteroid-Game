@@ -3,6 +3,8 @@
 #
 # Faction points are kept in player.reputation, and are saved.
 # What earns them is in assets/data/faction_points.json.
+# Most of it happens in front of somebody. What you do out in space counts once its faction knows: at once if they saw it,
+# later if somebody else did (hear_later), and never if nobody did. Who sees what is in space_npcs.py.
 #
 # The Mars bank: when you're towed and can't pay the whole bill, the bank pays the rest, and you owe it.
 # That's player.mars_debt. Your credits never go below zero, and money you earn doesn't pay it off by itself:
@@ -21,6 +23,7 @@ KNOWN_POINTS = 50          # With this many points, a faction knows you.
 MARS_DEBT_KNOWN = 2500     # Mars also knows anybody who owes this many credits.
 MESSAGE_SECONDS = 3        # How long "+1 Psyche" stays up.
 NOTE_SECONDS = 5           # How long what a quest paid stays up.
+ONE_STORY = 60             # Seconds: what you did within this long of each other, they hear of all at once.
 REPAY_STEP = 100           # Credits paid to the Mars bank with each press of P.
 BANK_COUNTER = "shipyard_station"   # Where you can pay it, at the charger.
 
@@ -57,6 +60,7 @@ class FactionPoints:
         with open(os.path.join("assets", "data", "faction_points.json"), encoding="utf-8") as file:
             data = json.load(file)
         self.actions, self.bank_words = data["actions"], data["mars_bank"]
+        self.word_got_round = data["word_got_round"]
         self.load(None)
 
     def award(self, action):
@@ -76,7 +80,28 @@ class FactionPoints:
         self.message_points += points
         self.message_time = MESSAGE_SECONDS
 
+    def hear_later(self, points, after):
+        """Somebody saw what you did, and will talk. points: {faction: how many}. after: seconds until they hear of it."""
+        due = self.game.nav.clock + after
+        for faction, count in points.items():
+            on_its_way = next((word for word in self.word if word["faction"] == faction and due - word["due"] < ONE_STORY), None)
+            if on_its_way:
+                on_its_way["points"] += count
+            else:
+                self.word.append({"faction": faction, "points": count, "due": due})
+
+    def word_arrives(self):
+        now = self.game.nav.clock
+        heard = [word for word in self.word if word["due"] <= now]
+        if not heard:
+            return
+        self.word = [word for word in self.word if word["due"] > now]
+        for word in heard:
+            self.game.player.reputation[word["faction"]] += word["points"]
+        self.note([self.word_got_round.format(faction=SHORT_NAMES[word["faction"]], points=f"{word['points']:+d}") for word in heard])
+
     def update(self, dt):
+        self.word_arrives()
         self.message_time -= dt
         self.notes_time -= dt
 
@@ -130,10 +155,11 @@ class FactionPoints:
     # ---- Saving ----
 
     def save(self):
-        return {"last_day": self.last_day, "mars_debt": debt(self.game.player)}
+        return {"last_day": self.last_day, "mars_debt": debt(self.game.player), "word": self.word}
 
     def load(self, data):
         self.last_day = dict((data or {}).get("last_day", {}))     # Action -> the day it last earned points
+        self.word = [dict(word) for word in (data or {}).get("word", [])]      # What they will hear of, and when
         self.game.player.mars_debt = (data or {}).get("mars_debt", 0)
         self.message_faction, self.message_points, self.message_time = None, 0, 0
         self.notes, self.notes_time = [], 0

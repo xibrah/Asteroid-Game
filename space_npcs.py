@@ -415,25 +415,35 @@ class Fleet:
         self.floating.append((f"{SHORT_NAMES.get(faction, faction)} {points:+d}", (255, 255, 255), where,
                               self.clock + FLOAT_SECONDS))
 
+    def witnesses(self, ship):
+        """Whose side saw what you did to this ship: itself if it still flies, others near enough, and a port. Pirates don't tell."""
+        saw = {other.faction for other in self.ships if other.alive and other.placed and other.kind != "pirate"
+               and (other is ship or other.range_to(ship) < other.stats["sensor"])}
+        if self.trade and self.nav:
+            saw |= {port["side"] for place, port in self.trade.ports.items()
+                    if math.dist(self.nav.space_position(place), ship.pos) < self.rules["points"]["port_sees"]}
+        return saw
+
     def player_hit(self, ship, destroyed):
-        """You hit a faction ship: it costs points with its faction, and may please its enemies."""
-        points = self.rules["points"]
+        """You hit a faction ship: it costs points with its faction, and may please its enemies, once they know."""
+        rules, changes = self.rules["points"], {}
         if destroyed:
-            self.change_points(ship.faction, points["destroy"], ship.pos)
-        elif self.clock - self.last_hit_points.get(ship.faction, -10 ** 6) >= points["hit_every_seconds"]:
+            changes[ship.faction] = rules["destroy"]
+        elif self.clock - self.last_hit_points.get(ship.faction, -10 ** 6) >= rules["hit_every_seconds"]:
             self.last_hit_points[ship.faction] = self.clock
-            self.change_points(ship.faction, points["hit"], ship.pos)
-        below = 0
-        for pleased, bonus in points["enemy_bonus"].items():
+            changes[ship.faction] = rules["hit"]
+        for pleased, bonus in rules["enemy_bonus"].items():
             if pleased.startswith("_"):
                 continue
             gain = bonus.get(ship.faction, {}).get("destroy" if destroyed else "hit", 0)
-            if gain and (destroyed or self.clock - self.last_hit_points.get(("bonus", pleased), -10 ** 6) >= points["hit_every_seconds"]):
+            if gain and (destroyed or self.clock - self.last_hit_points.get(("bonus", pleased), -10 ** 6) >= rules["hit_every_seconds"]):
                 self.last_hit_points[("bonus", pleased)] = self.clock
-                below += 18
-                self.change_points(pleased, gain, (ship.pos[0], ship.pos[1] + below))
+                changes[pleased] = gain
+        secret = self.let_them_know(ship, destroyed, {who: points for who, points in changes.items() if who in self.reputation()})
         if ship.kind == "pirate":
             self.pirates.shot_at(ship, destroyed)
+            if secret and self.trade:
+                self.trade.game.news.nobody_saw(secret)
             return
         if destroyed and ship.kind == "freighter" and self.trade:
             self.robbed(ship, None)
@@ -445,6 +455,22 @@ class Fleet:
                 friend.provoked = True
         if ship.kind == "miner":
             self.call_for_help(ship)
+
+    def let_them_know(self, ship, destroyed, changes):
+        """Points for the factions that saw it, and later for the others if anybody did. Returns what nobody will hear of."""
+        saw, rules = self.witnesses(ship), self.rules["points"]
+        below = 0
+        for faction in [faction for faction in changes if faction in saw]:
+            self.change_points(faction, changes.pop(faction), (ship.pos[0], ship.pos[1] + below))
+            below += 18
+        if not changes:
+            return {}
+        if saw:
+            self.space.game.factions.hear_later(changes, rules["word_travels"])
+        if destroyed:
+            self.floating.append((rules["seen_by_others" if saw else "seen_by_nobody"], (200, 200, 200),
+                                  (ship.pos[0], ship.pos[1] + below), self.clock + FLOAT_SECONDS))
+        return {} if saw else changes
 
     def call_for_help(self, miner):
         fights = self.rules["fights"]

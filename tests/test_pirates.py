@@ -120,8 +120,8 @@ def test_shoot_one_down():
     for bit in space.asteroid_field.resource_particles:
         spilled[bit.resource_name] = spilled.get(bit.resource_name, 0) + bit.amount
     check("and its hold spills, what it took and what it had", spilled.get("copper") == 7 and spilled.get("iron", 0) >= 3, spilled)
-    check("Mars, Earth and Psyche thank you", (g.player.reputation["mars"], g.player.reputation["earth"],
-                                               g.player.reputation["psyche_township"]) == (4, 3, 3), g.player.reputation)
+    check("nobody saw, so nobody thanks you", not any(g.player.reputation.values()), g.player.reputation)
+    check("unless you tell CV: then Mars, Earth and Psyche do", g.news.reports[-1].get("unclaimed") == {"earth": 3, "mars": 4, "psyche_township": 3}, g.news.reports[-1:])
     check("the frame draws, with what they say", quiet(g.draw) is None)
     fleet.player_shot((second.pos[0], second.pos[1] + 100), 0, 300, 30)
     check("hit one and they don't wait to ask", band.state == "fight", band.state)

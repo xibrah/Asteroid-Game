@@ -5,10 +5,15 @@
     "again_after": 720,
     "_short_after": "How long a shelf is empty, with no freighter on the way, before anybody calls it news.",
     "short_after": 180,
-    "_hears_after": "How long a story takes to somebody: near if it happened there, far if it didn't. CV asks around for checks seconds before telling anybody.",
+    "_hears_after": "How long a story takes to somebody: near if it happened there, far if it didn't.",
     "hears_after": {"near": 45, "far": 240},
-    "checks": 90,
-    "cv_lives_at": "ceres",
+    "_tellers": "Who you can ask, by their id in npcs.json. hears is how many times as long a story takes to them, and checks how many seconds they ask around before telling anybody. With own_port_only they only tell what happened to or from where they live. They tell the kinds they have words for.",
+    "tellers": {
+      "cv": {"lives_at": "ceres", "hears": 1, "checks": 90, "own_port_only": false},
+      "gus": {"lives_at": "psyche", "hears": 0.5, "checks": 0, "own_port_only": true},
+      "ruby": {"lives_at": "ceres", "hears": 0.5, "checks": 0, "own_port_only": false},
+      "deck_chief": {"lives_at": "psyche", "hears": 0.25, "checks": 0, "own_port_only": false}
+    },
     "most_at_once": 3,
     "_sooner": "Who hears everything sooner: this many times as long. closest is whoever lives nearest to you, and the rest are natures.",
     "sooner": {"closest": 0.25, "chatty": 0.5},
@@ -21,11 +26,13 @@
     "_about": "The words have had their lore check. {when} is one of the three below, {a} and {b} are ports, {goods} is a list, {piece} is one of them, {ship} is a or an, and whose freighter.",
     "when": ["Today", "Yesterday", "The day before yesterday"],
     "ships": {"earth": "an Earth freighter", "mars": "a Rodgers freighter"},
-    "ask": "What's the news?",
-    "more": "What else?",
-    "thanks": "Thanks, CV.",
-    "none": "Nothing I can stand behind yet. Ask me again tomorrow.",
-    "last": "That's all I'd put my name to.",
+    "_asking": "What you say to each of them, and what they say when there's nothing (none) and after the last story (last). claim is yours to say when you shot down a pirate and nobody saw: claimed is the answer, and then the factions hear of it.",
+    "asking": {
+      "cv": {"ask": "What's the news?", "more": "What else?", "thanks": "Thanks, CV.", "none": "Nothing I can stand behind yet. Ask me again tomorrow.", "last": "That's all I'd put my name to.", "claim": "That was me.", "claimed": "Was it. Then I have a name to go with the silence. Give it a day, and everybody who flies that route will have it too."},
+      "gus": {"ask": "How's the township holding up?", "more": "Anything else?", "thanks": "Thanks, Gus.", "none": "Lights on, air in, nobody shouting at me. I'll take it.", "last": "That's the list. It's always a list."},
+      "ruby": {"ask": "What do you hear, Ruby?", "more": "And?", "thanks": "Thanks, Ruby.", "none": "Quiet night, honey. Enjoy it. I do.", "last": "And the rest I keep."},
+      "deck_chief": {"ask": "Anything I should know before I fly?", "more": "What else?", "thanks": "Thanks, Chief.", "none": "Sky's clear. Check your seals anyway.", "last": "That's the board. Mind the line."}
+    },
     "cv": {
       "robbed_pirates": ["{when}, pirates took the cargo off {ship}, between {a} and {b}. The crew's fine. What {b} doesn't get: {goods}.", "{when}, {ship} out of {a} came into {b} with an empty hold. Pirates. I asked the crew what was in it, and they read me the list like they'd packed every box themselves: {goods}."],
       "robbed_pallas": ["{when}, Pallas stopped {ship} on its way from {a} to {b}, and kept the cargo: {goods}. Pallas says reparations. Earth says theft. I print both.", "{when}, a Pallas ship relieved {ship} of this, out of {a}: {goods}. I asked both sides for a comment. I got two, and they don't fit on one page."],
@@ -35,6 +42,31 @@
       "found": ["{when}, lost cargo turned up at {a}: {goods}. Somebody just handed it in. They didn't leave a name, and nobody asked. I would have."],
       "late": ["Freight from {a} to {b} is running late. There's nothing wrong with the ships. The crews have heard what happens on that route.", "Nobody wants to fly from {a} to {b} just now. Officially it's maintenance. I've never seen so much maintenance."],
       "short": ["{b} is out of this: {goods}. The order's in. Last I heard, nobody had a ship on it.", "You won't find this at {b}: {goods}. They've ordered it, and they're still waiting for somebody to fly it."]
+    },
+    "gus": {
+      "robbed_pirates": ["{when}, pirates hit {ship} between {a} and {b}. Nobody hurt. I still had to stand up and read out what was on it: {goods}."],
+      "robbed_pallas": ["{when}, Pallas took the cargo off {ship}, between {a} and {b}. I know people on Pallas. I know people who were waiting for that freight, too."],
+      "robbed_you": ["{when}, {ship} was robbed between {a} and {b}, and it wasn't the usual crowd. If it's somebody from here, I want to hear it from them first."],
+      "pirate_down": ["{when}, a patrol got a pirate on the route between {a} and {b}. I don't cheer for patrols. I did sleep."],
+      "pirate_quiet": ["{when}, somebody put a pirate out of business between {a} and {b}. Whoever it was, this town owes them a drink."],
+      "found": ["{when}, somebody handed in lost cargo: {goods}. They could have kept it. I tell that one to everybody who says this place won't last."],
+      "late": ["Freight from {a} to {b} is late, and it's late because people are scared. You can't fix scared with a wrench. I've tried."],
+      "short": ["{b} is out of this: {goods}. I've had four people tell me so. Two of them thought I had some at home."]
+    },
+    "ruby": {
+      "robbed_pirates": ["{when}, pirates emptied {ship}, out of {a}. One of the crew told a friend, and the friend drinks here. Ask CV what was in the hold. Ask me what wasn't on the list. No, honey, don't."],
+      "robbed_pallas": ["{when}, Pallas stopped {ship}, out of {a}. I had an Earth officer at one end of the bar and a Pallas pilot at the other. I know what both of them said. Neither one knows that."],
+      "robbed_you": ["{when}, somebody held up {ship}, between {a} and {b}. CV is going to ask me for a name. I'll tell him I don't have one. You have a good evening, honey."],
+      "pirate_down": ["{when}, a patrol shot down a pirate between {a} and {b}. He still owes me for two bottles. He's alive, before you ask. I don't say where."],
+      "pirate_quiet": ["{when}, a pirate went quiet between {a} and {b}. Everybody at the bar has a theory. I have a good look at who doesn't."]
+    },
+    "deck_chief": {
+      "robbed_pirates": ["{when}, pirates, between {a} and {b}. They emptied {ship}. Fly that one light, or fly it fast."],
+      "robbed_pallas": ["{when}, Pallas stopped {ship} between {a} and {b}. It landed with a clean hull and a clean hold."],
+      "robbed_you": ["{when}, {ship} didn't finish its run from {a} to {b}. The crew got out. It wasn't pirate work. I only log it."],
+      "pirate_down": ["{when}, a patrol got a pirate between {a} and {b}. There's scrap on that route now. Keep your eyes out the window."],
+      "pirate_quiet": ["{when}, a pirate dropped off the board between {a} and {b}. No patrol logged it. Nice shooting, whoever it was."],
+      "late": ["Nobody's signing up for {a} to {b} just now. I've got pilots who'd rather sweep my deck."]
     },
     "gossip": {
       "robbed_pirates": ["Pirates got a freighter. Or two freighters. It was a bad day, anyway.", "You hear about the pirates? Somebody's {piece} is never coming.", "Another freighter came in empty. They say the crew walked home. From where, I said."],
