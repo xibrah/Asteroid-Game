@@ -20,7 +20,7 @@
     "_everybody_from": "A story this weighty is passed on by everybody. Smaller ones only by those who hear things sooner.",
     "everybody_from": 3,
     "_weight": "What gets told first. A kind that isn't here is never told to anybody.",
-    "weight": {"robbed_you": 5, "robbed_pirates": 4, "robbed_pallas": 4, "pirate_quiet": 4, "pirate_down": 3, "found": 2, "late": 2, "short": 1}
+    "weight": {"robbed_you": 5, "claimed": 5, "robbed_pirates": 4, "robbed_pallas": 4, "pirate_quiet": 4, "pirate_down": 3, "found": 2, "late": 2, "short": 1}
   },
   "words": {
     "_about": "The words have had their lore check. {when} is one of the three below, {a} and {b} are ports, {goods} is a list, {piece} is one of them, {ship} is a or an, and whose freighter.",
@@ -34,49 +34,188 @@
       "deck_chief": {"ask": "Anything I should know before I fly?", "more": "What else?", "thanks": "Thanks, Chief.", "none": "Sky's clear. Check your seals anyway.", "last": "That's the board. Mind the line."}
     },
     "cv": {
-      "robbed_pirates": ["{when}, pirates took the cargo off {ship}, between {a} and {b}. The crew's fine. What {b} doesn't get: {goods}.", "{when}, {ship} out of {a} came into {b} with an empty hold. Pirates. I asked the crew what was in it, and they read me the list like they'd packed every box themselves: {goods}."],
-      "robbed_pallas": ["{when}, Pallas stopped {ship} on its way from {a} to {b}, and kept the cargo: {goods}. Pallas says reparations. Earth says theft. I print both.", "{when}, a Pallas ship relieved {ship} of this, out of {a}: {goods}. I asked both sides for a comment. I got two, and they don't fit on one page."],
-      "robbed_you": ["{when}, {ship} lost its cargo between {a} and {b}. The crew says it wasn't pirates, and it wasn't Pallas. They didn't get a name. I'd like one."],
-      "pirate_down": ["{when}, a patrol caught up with a pirate between {a} and {b}. That's one. I've never been told how many there are."],
-      "pirate_quiet": ["{when}, a pirate went quiet between {a} and {b}. No patrol has claimed it. If you meet whoever did that, tell them I have questions."],
-      "found": ["{when}, lost cargo turned up at {a}: {goods}. Somebody just handed it in. They didn't leave a name, and nobody asked. I would have."],
-      "late": ["Freight from {a} to {b} is running late. There's nothing wrong with the ships. The crews have heard what happens on that route.", "Nobody wants to fly from {a} to {b} just now. Officially it's maintenance. I've never seen so much maintenance."],
-      "short": ["{b} is out of this: {goods}. The order's in. Last I heard, nobody had a ship on it.", "You won't find this at {b}: {goods}. They've ordered it, and they're still waiting for somebody to fly it."]
+      "robbed_pirates": [
+        "{when}, pirates took the cargo off {ship}, between {a} and {b}. The crew's fine. What {b} doesn't get: {goods}.",
+        "{when}, {ship} out of {a} came into {b} with an empty hold. Pirates. I asked the crew what was in it. They read me the list like they'd packed every box themselves: {goods}."
+      ],
+      "robbed_pallas": [
+        "{when}, Pallas stopped {ship} on its way from {a} to {b}, and kept the cargo: {goods}. Pallas says reparations. Earth says theft. I print both.",
+        "{when}, a Pallas ship relieved {ship} of this, out of {a}: {goods}. I asked both sides for a comment. I got two, and they don't fit on one page."
+      ],
+      "robbed_you": [
+        "{when}, {ship} went down between {a} and {b}. The crew got out. They say it wasn't pirates, and it wasn't Pallas. They didn't get a name. I'd like one."
+      ],
+      "pirate_down": [
+        "{when}, a patrol caught up with a pirate between {a} and {b}. That's one. I've never been told how many there are.",
+        "{when}, a patrol shot down a pirate between {a} and {b}. The patrol is pleased. The pirate's friends are quiet. Quiet friends are the ones I'd watch."
+      ],
+      "pirate_quiet": [
+        "{when}, a pirate went quiet between {a} and {b}. No patrol has claimed it. If you meet whoever did that, tell them I have questions."
+      ],
+      "found": [
+        "{when}, lost cargo turned up at {a}: {goods}. Somebody just handed it in. They didn't leave a name, and nobody asked. I would have.",
+        "{when}, somebody handed lost cargo in at {a}: {goods}. I checked. It was all there. That's rarer than a pirate."
+      ],
+      "late": [
+        "Freight from {a} to {b} is running late. There's nothing wrong with the ships. The crews have heard what happens on that route.",
+        "Nobody wants to fly from {a} to {b} just now. Officially it's maintenance. I've never seen so much maintenance."
+      ],
+      "short": [
+        "{b} is out of this: {goods}. The order's in. Last I heard, nobody had a ship on it.",
+        "You won't find this at {b}: {goods}. They've ordered it, and they're still waiting for somebody to fly it.",
+        "Still missing at {b}: {goods}. The order's in. The ships aren't. I'll print it when somebody flies it."
+      ]
     },
     "gus": {
-      "robbed_pirates": ["{when}, pirates hit {ship} between {a} and {b}. Nobody hurt. I still had to stand up and read out what was on it: {goods}."],
-      "robbed_pallas": ["{when}, Pallas took the cargo off {ship}, between {a} and {b}. I know people on Pallas. I know people who were waiting for that freight, too."],
-      "robbed_you": ["{when}, {ship} was robbed between {a} and {b}, and it wasn't the usual crowd. If it's somebody from here, I want to hear it from them first."],
-      "pirate_down": ["{when}, a patrol got a pirate on the route between {a} and {b}. I don't cheer for patrols. I did sleep."],
-      "pirate_quiet": ["{when}, somebody put a pirate out of business between {a} and {b}. Whoever it was, this town owes them a drink."],
-      "found": ["{when}, somebody handed in lost cargo: {goods}. They could have kept it. I tell that one to everybody who says this place won't last."],
-      "late": ["Freight from {a} to {b} is late, and it's late because people are scared. You can't fix scared with a wrench. I've tried."],
-      "short": ["{b} is out of this: {goods}. I've had four people tell me so. Two of them thought I had some at home."]
+      "robbed_pirates": [
+        "{when}, pirates hit {ship} between {a} and {b}. Nobody hurt. I still had to stand up and read out what was on it: {goods}.",
+        "{when}, pirates cleaned out {ship} between {a} and {b}. What never arrived: {goods}. I'll be hearing about that all week.",
+        "{when}, pirates again, {a} to {b}. {ship}, emptied. Crew's fine. The list's pinned up by my door, if you want to be depressed: {goods}."
+      ],
+      "robbed_pallas": [
+        "{when}, Pallas took the cargo off {ship}, between {a} and {b}. I know people on Pallas. I know people who were waiting for that freight, too.",
+        "{when}, Pallas stopped {ship} between {a} and {b} and kept this: {goods}. Half this town came from somewhere like Pallas. The other half packed those goods, or ordered them.",
+        "{when}, Pallas took {ship}'s cargo, {a} to {b}. I'm neutral. I'm neutral and out one {piece}."
+      ],
+      "robbed_you": [
+        "{when}, {ship} went down between {a} and {b}, and it wasn't the usual crowd. The crew got out. If it's somebody from here, I want to hear it from them first.",
+        "{when}, somebody shot {ship} down between {a} and {b}. Crew walked away. Not pirates, they say. I'm the mayor, so people think I know who. I don't. I'd like to keep it that way.",
+        "{when}, {ship} came down hard between {a} and {b}. The crew's all right, which is the only part I care about. The rest I'll hear when somebody's drunk enough."
+      ],
+      "pirate_down": [
+        "{when}, a patrol got a pirate on the route between {a} and {b}. I don't cheer for patrols. I did sleep.",
+        "{when}, a patrol got a pirate between {a} and {b}. One less. I'll believe the route's safe when the freight's on time.",
+        "{when}, the patrols got one near {b}. Somebody's going to want a parade. Somebody always wants a parade."
+      ],
+      "pirate_quiet": [
+        "{when}, somebody put a pirate out of business between {a} and {b}. Whoever it was, this town owes them a drink.",
+        "{when}, a pirate went quiet between {a} and {b}, and no patrol's claiming it. If you know who, tell them the drink's on me. Tell them quietly.",
+        "{when}, somebody did the patrols' job between {a} and {b}. I won't ask. I'll just sleep better."
+      ],
+      "found": [
+        "{when}, somebody handed in lost cargo: {goods}. They could have kept it. I tell that one to everybody who says this place won't last.",
+        "{when}, lost cargo turned up at {a}: {goods}. Handed in, just like that. I've been telling that one at every meeting.",
+        "{when}, somebody brought a {piece} back to {a} that they could have kept. That's a neighbour. I'll take ten more."
+      ],
+      "late": [
+        "Freight from {a} to {b} is late, and it's late because people are scared. You can't fix scared with a wrench. I've tried.",
+        "Freight from {a} to {b} is late again. It's not the ships, it's the nerve. Can't blame them. Can't pay them to stop being scared, either.",
+        "{a} to {b} is running slow. Still waiting: {goods}. And I've got a town that doesn't understand the word 'route'."
+      ],
+      "short": [
+        "{b} is out of this: {goods}. I've had four people tell me so. Two of them thought I had some at home.",
+        "{b} is out of this: {goods}. And nobody's flying more. If you've got a spare, I know forty people who'd like to be your friend.",
+        "No {piece} at {b}. I asked. Then I asked again, louder. Didn't help."
+      ],
+      "claimed": [
+        "CV says it was you, with that pirate. Town owes you a drink. Town can't afford it, so I'll buy it."
+      ]
     },
     "ruby": {
-      "robbed_pirates": ["{when}, pirates emptied {ship}, out of {a}. One of the crew told a friend, and the friend drinks here. Ask CV what was in the hold. Ask me what wasn't on the list. No, honey, don't."],
-      "robbed_pallas": ["{when}, Pallas stopped {ship}, out of {a}. I had an Earth officer at one end of the bar and a Pallas pilot at the other. I know what both of them said. Neither one knows that."],
-      "robbed_you": ["{when}, somebody held up {ship}, between {a} and {b}. CV is going to ask me for a name. I'll tell him I don't have one. You have a good evening, honey."],
-      "pirate_down": ["{when}, a patrol shot down a pirate between {a} and {b}. He still owes me for two bottles. He's alive, before you ask. I don't say where."],
-      "pirate_quiet": ["{when}, a pirate went quiet between {a} and {b}. Everybody at the bar has a theory. I have a good look at who doesn't."]
+      "robbed_pirates": [
+        "{when}, pirates emptied {ship}, out of {a}. One of the crew told a friend, and the friend drinks here. Ask CV what was in the hold. Ask me what wasn't on the list. No, honey, don't.",
+        "{when}, pirates had {ship}, out of {a}. One of the crew called in here after. Honey, a man who's just lost a hold tells you things. I don't repeat them.",
+        "{when}, {ship} came in light from {a}. Pirates. I could tell you who's buying what they took. I won't, but I could."
+      ],
+      "robbed_pallas": [
+        "{when}, Pallas stopped {ship}, out of {a}. I had an Earth officer at one end of the bar and a Pallas pilot at the other. I know what both of them said. Neither one knows that.",
+        "{when}, Pallas stopped {ship}, out of {a}. The Pallas pilot tipped well. The Earth officer didn't. Draw your own conclusions.",
+        "{when}, Pallas and {ship} had a disagreement near {b}. Pallas won. I poured for both sides. I always do."
+      ],
+      "robbed_you": [
+        "{when}, somebody put {ship} out of the sky between {a} and {b}. The crew's fine, and drinking. CV is going to ask me for a name. I'll tell him I don't have one. You have a good evening, honey.",
+        "{when}, {ship} went down near {b}. Everybody lived. Everybody's asking who. You look tired, honey. Sit. Don't tell me anything.",
+        "{when}, somebody brought down {ship}, {a} to {b}. No name. That's the only kind of news I like. Keep it that way."
+      ],
+      "pirate_down": [
+        "{when}, a patrol shot down a pirate between {a} and {b}. He still owes me for two bottles. He's alive, before you ask. I don't say where.",
+        "{when}, a patrol got a pirate near {b}. Fine. It was one of my regulars. He'll be back. They always come back, and they always owe me.",
+        "{when}, the patrol had a good day between {a} and {b}. The bar had a quiet night. Those two things go together more than you'd think."
+      ],
+      "pirate_quiet": [
+        "{when}, a pirate went quiet between {a} and {b}. Everybody at the bar has a theory. I have a good look at who doesn't.",
+        "{when}, a pirate went missing between {a} and {b}, and no patrol's boasting. When nobody boasts, honey, somebody's being careful. I like careful.",
+        "{when}, a pirate stopped answering near {b}. Half my bar is pleased. The other half is counting who isn't here tonight."
+      ],
+      "claimed": [
+        "So now you've got a name, honey. Names are heavy. Sit down and let me hold it for a while."
+      ]
     },
     "deck_chief": {
-      "robbed_pirates": ["{when}, pirates, between {a} and {b}. They emptied {ship}. Fly that one light, or fly it fast."],
-      "robbed_pallas": ["{when}, Pallas stopped {ship} between {a} and {b}. It landed with a clean hull and a clean hold."],
-      "robbed_you": ["{when}, {ship} didn't finish its run from {a} to {b}. The crew got out. It wasn't pirate work. I only log it."],
-      "pirate_down": ["{when}, a patrol got a pirate between {a} and {b}. There's scrap on that route now. Keep your eyes out the window."],
-      "pirate_quiet": ["{when}, a pirate dropped off the board between {a} and {b}. No patrol logged it. Nice shooting, whoever it was."],
-      "late": ["Nobody's signing up for {a} to {b} just now. I've got pilots who'd rather sweep my deck."]
+      "robbed_pirates": [
+        "{when}, pirates, between {a} and {b}. They emptied {ship}. Fly that one light, or fly it fast.",
+        "{when}, pirates took {ship} between {a} and {b}. Crew's fine. If you're flying that way, don't fly heavy, and don't fly alone.",
+        "{when}, {a} to {b}, pirates. {ship} came in with nothing aboard. You've been told."
+      ],
+      "robbed_pallas": [
+        "{when}, Pallas stopped {ship} between {a} and {b}. It landed with a clean hull and a clean hold.",
+        "{when}, Pallas boarded {ship} near {b}. Not a mark on the hull. They're polite about it. Doesn't make the hold any fuller.",
+        "{when}, Pallas stopped {ship}, {a} to {b}. If you're carrying Earth freight, know who's watching."
+      ],
+      "robbed_you": [
+        "{when}, {ship} didn't finish its run from {a} to {b}. The crew got out. It wasn't pirate work. I only log it.",
+        "{when}, {ship} went down between {a} and {b}. Crew's out. No pirate beacon, no Pallas colours. I write it up as 'unknown'. I hate writing that.",
+        "{when}, lost {ship} on the {a} to {b} board. Everybody got out. Whoever did it was tidy. Tidy worries me."
+      ],
+      "pirate_down": [
+        "{when}, a patrol got a pirate between {a} and {b}. There's scrap on that route now. Keep your eyes out the window.",
+        "{when}, a patrol got one between {a} and {b}. Debris on that lane. Slow down and keep your eyes open.",
+        "{when}, patrol kill near {b}. Fewer of them, and more scrap. Fly it slow."
+      ],
+      "pirate_quiet": [
+        "{when}, a pirate dropped off the board between {a} and {b}. No patrol logged it. Nice shooting, whoever it was.",
+        "{when}, a pirate went off my board near {b}. No patrol claimed it. If that was you, I didn't see it, and nice work.",
+        "{when}, one less pirate between {a} and {b}, and no paperwork. I like no paperwork."
+      ],
+      "late": [
+        "Nobody's signing up for {a} to {b} just now. I've got pilots who'd rather sweep my deck.",
+        "{a} to {b}'s gone quiet. Pilots are finding reasons to stay on my deck. Can't say I blame them.",
+        "Nobody's filed for {a} to {b} today. When pilots get superstitious, I listen."
+      ],
+      "claimed": [
+        "Saw your name on CV's sheet. Don't let it go to your head. Check your seals."
+      ]
     },
     "gossip": {
-      "robbed_pirates": ["Pirates got a freighter. Or two freighters. It was a bad day, anyway.", "You hear about the pirates? Somebody's {piece} is never coming.", "Another freighter came in empty. They say the crew walked home. From where, I said."],
-      "robbed_pallas": ["Pallas took something off an Earth ship again. I don't ask what.", "Somebody says Pallas has a whole freighter now. Somebody always says that.", "An Earth freighter came up short. Pallas, they say. Nobody here looked very surprised."],
-      "robbed_you": ["A freighter got held up, and nobody will say who did it. Which means somebody knows.", "They're saying it wasn't even pirates, that last one. Who else is there?"],
-      "pirate_down": ["They got a pirate, I heard. Or they scared one. One of those.", "The patrols had a good day. About time."],
-      "pirate_quiet": ["Somebody shot down a pirate, and it wasn't a patrol. I hope they live near me.", "There's a pirate missing. I heard it was one ship against ten. Probably two."],
-      "found": ["Somebody brought back a lost crate. Just handed it in! Would you have?", "That {piece} turned up after all, I heard. Fell off a freighter, somebody said."],
-      "late": ["Everything's late again. They say it's the route. It's always something.", "My cousin's order was due days ago. Nobody wants to fly it."],
-      "short": ["No {piece} to be had at {b}, they say. Or anywhere. I forget which.", "I know somebody who's been waiting on a {piece} for a month. Well, days."]
+      "robbed_pirates": [
+        "Pirates got a freighter. Or two freighters. It was a bad day, anyway.",
+        "You hear about the pirates? Somebody's {piece} is never coming.",
+        "Another freighter came in empty. They say the crew walked home. From where, I said.",
+        "Pirates, again. My neighbour says it was twelve ships. My other neighbour says twelve pirates. I say nobody counted."
+      ],
+      "robbed_pallas": [
+        "Pallas took something off an Earth ship again. I don't ask what.",
+        "Somebody says Pallas has a whole freighter now. Somebody always says that.",
+        "An Earth freighter came up short. Pallas, they say. Nobody here looked very surprised.",
+        "Pallas took an Earth ship's whole hold. Or the whole ship. Depends who's buying the drinks."
+      ],
+      "robbed_you": [
+        "A freighter got shot down, and nobody will say who did it. Which means somebody knows.",
+        "They're saying it wasn't even pirates, that last one. Who else is there?",
+        "A freighter went down, and it wasn't pirates. So who was it? Don't look at me. I can't even fix my door."
+      ],
+      "pirate_down": [
+        "They got a pirate, I heard. Or they scared one. One of those.",
+        "The patrols had a good day. About time."
+      ],
+      "pirate_quiet": [
+        "Somebody shot down a pirate, and it wasn't a patrol. I hope they live near me.",
+        "There's a pirate missing. I heard it was one ship against ten. Probably two.",
+        "Somebody got a pirate, and won't say. If it was me, I'd say. I'd never stop saying."
+      ],
+      "found": [
+        "Somebody brought back a lost crate. Just handed it in! Would you have?",
+        "That {piece} turned up after all, I heard. Fell off a freighter, somebody said.",
+        "Somebody handed in a whole crate! I'd have at least looked inside first."
+      ],
+      "late": [
+        "Everything's late again. They say it's the route. It's always something.",
+        "My cousin's order was due days ago. Nobody wants to fly it."
+      ],
+      "short": [
+        "No {piece} to be had at {b}, they say. Or anywhere. I forget which.",
+        "I know somebody who's been waiting on a {piece} for a month. Well, days."
+      ]
     }
   }
 }

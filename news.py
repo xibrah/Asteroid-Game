@@ -11,11 +11,13 @@
 
 import json
 import os
+import re
 
 from kriegsspiel import Side
 
 DATA = os.path.join("assets", "data", "news.json")
 DAY_SECONDS = 360
+CV = "cv"
 NEIGHBOURS_LIVE_AT = "psyche"
 
 
@@ -83,8 +85,11 @@ class PublicRecord(Side):
         names = [self.game.home.pieces[piece]["name"].lower() for piece in report.get("goods", []) if piece in self.game.home.pieces]
         ports = [self.game.nav.locations[place].name for place in report["where"]]
         days = int(self.game.nav.clock // DAY_SECONDS) - int(report["seen"] // DAY_SECONDS)
-        return text.format(a=ports[0], b=ports[-1], goods=", ".join(names), piece=names[0] if names else "",
+        if names and names[0][0] in "aeiou":
+            text = text.replace("a {piece}", "an {piece}")
+        text = text.format(a=ports[0], b=ports[-1], goods=", ".join(names), piece=names[0] if names else "",
                            ship=self.words["ships"].get(report.get("ship"), ""), when=self.words["when"][max(0, min(days, 2))])
+        return re.sub(r"([.!?] )([a-z])", lambda start: start[1] + start[2].upper(), text)      # "an Earth freighter" can start a sentence
 
     # ---- Whoever you can ask ----
 
@@ -98,7 +103,7 @@ class PublicRecord(Side):
         tree.get_node("start").responses.insert(-1, (words["ask"], "news:0"))
         fresh = [report for report in self.reached(teller["lives_at"], slower=teller["checks"], times=teller["hears"])
                  if report["id"] not in told and report["what"] in self.words[npc.id]
-                 and (not teller["own_port_only"] or teller["lives_at"] in report["where"])][:self.rules["most_at_once"]]
+                 and (not teller["own_port_only"] or teller["lives_at"] in report["where"] or report["what"] == "claimed")][:self.rules["most_at_once"]]
         if not fresh:
             tree.add_node("news:0", words["none"], [thanks])
             return
@@ -117,6 +122,7 @@ class PublicRecord(Side):
         points = report.pop("unclaimed", None)
         if points:
             self.game.factions.hear_later(points, self.rules["hears_after"]["far"])
+            self.tell("claimed", [self.rules["tellers"][CV]["lives_at"]], self.game.nav.clock)
 
     # ---- The neighbours ----
 
@@ -127,7 +133,7 @@ class PublicRecord(Side):
         sooner = self.rules["sooner"]
         times = sooner["closest"] if person is self.game.residents.closest() else sooner.get(person.get("nature"), 1)
         for report in self.reached(NEIGHBOURS_LIVE_AT, times=times):
-            if report["id"] not in heard and (times < 1 or self.rules["weight"][report["what"]] >= self.rules["everybody_from"]):
+            if report["id"] not in heard and report["what"] in self.words["gossip"] and (times < 1 or self.rules["weight"][report["what"]] >= self.rules["everybody_from"]):
                 kept = {one["id"] for one in self.reports}
                 person["heard"] = [story for story in heard if story in kept] + [report["id"]]
                 return self.fill_in(self.version("gossip", report, sum(map(ord, person.get("name", "")))), report)

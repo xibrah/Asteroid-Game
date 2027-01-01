@@ -22,6 +22,7 @@ Your saves are safe: the tests save to a temporary folder, and check at the end 
   A ship you hit that still flies has seen you. Pirates don't tell. The same goes for the points its enemies give you.
 - When you shoot one down you read "Somebody saw that" or "Nobody saw that", unless everybody it matters to was there.
 - A pirate nobody saw you get earns nothing, until you tell `CV` "That was me." when the story comes up.
+  After that Gus, Ruby and the Deck Chief know it was you, and say so once (`claimed`).
 - Shooting in towns stays as it was: everybody there hears it. So does everything you do face to face.
 - Gus, Ruby and the Deck Chief tell news too: `tellers` in `assets/data/news.json` says where each lives and how soon they hear, and each
   only tells the kinds they have words for. Gus only tells what touches the township.

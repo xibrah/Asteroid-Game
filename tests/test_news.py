@@ -127,7 +127,7 @@ def test_gus_ruby_and_the_deck_chief():
     quiet(g.nav.update, 61)
     check("the Deck Chief hears first", "pirates" in ask("deck_chief") and ask("cv") == words["cv"]["none"])
     check("and says it once", ask("deck_chief") == words["deck_chief"]["none"])
-    check("Ruby hears it before CV", "emptied" in ask("ruby"))
+    check("Ruby hears it before CV", ask("ruby") != words["ruby"]["none"])
     quiet(g.nav.update, 300)
     check("Gus only minds the township's", ask("gus") == words["gus"]["none"])
     check("CV has it on its own", "Luna" in ask("cv"))
@@ -147,6 +147,10 @@ def test_only_you_can_claim_it():
         quiet(g.nav.update, news.rules["hears_after"]["far"] + 1)
         g.factions.update(0)
         check("the factions hear of it if you tell CV", points["mars"] - before == (4 if claimed else 0), points)
+    for teller in ("gus", "ruby", "deck_chief"):
+        check(f"{teller} has heard it was you", news.words[teller]["claimed"][0] in ask(teller))
+    told = [news.gossip(person) for person in g.residents.people for _ in range(4)]
+    check("the neighbours don't have that one", not any("{" in line for line in told if line) and len(news.reports) == 3, news.reports)
     news.tell("pirate_quiet", ["ceres", "mars"], g.nav.clock)
     quiet(g.nav.update, 200)
     try:
@@ -198,7 +202,7 @@ def test_private_letters_stay_private():
 
 def test_every_kind_has_words():
     words, weight = g.news.words, g.news.rules["weight"]
-    check("for CV and for the neighbours", set(words["cv"]) == set(words["gossip"]) == set(weight))
+    check("for CV and for the neighbours", set(words["cv"]) == set(words["gossip"]) == set(weight) - {"claimed"})
     tellers = g.news.rules["tellers"]
     check("the others tell some of them", all(words[teller] and set(words[teller]) <= set(weight) for teller in tellers))
     check("and everybody can be asked", set(words["asking"]) == set(tellers) and all({"ask", "more", "thanks", "none", "last"} <= set(words["asking"][teller]) for teller in tellers))
@@ -208,6 +212,13 @@ def test_every_kind_has_words():
             report = {"id": 1, "what": kind, "where": where, "seen": g.nav.clock, "goods": ["toolbox"], "ship": "earth"}
             for text in [text for teller in (*tellers, "gossip") for text in words[teller].get(kind, [])]:
                 check("filled in", "{" not in g.news.fill_in(text, report))
+    teardown()
+
+
+def test_lines_read_right():
+    setup()
+    report = {"id": 1, "what": "robbed_pirates", "where": ["luna", "psyche"], "seen": g.nav.clock, "goods": ["antenna"], "ship": "earth"}
+    check("a or an, and capitals", g.news.fill_in("Gone. {ship}, and a {piece}.", report) == "Gone. An Earth freighter, and an antenna.", g.news.fill_in("Gone. {ship}, and a {piece}.", report))
     teardown()
 
 
