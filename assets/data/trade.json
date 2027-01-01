@@ -46,7 +46,6 @@
     "waiting": "It's what they were waiting for. Pays {pay}",
     "handed_over": "Handed over. They pay you {pay} credits.",
     "crate": "Cargo aboard: {name}. Somebody's waiting for that.",
-    "radio": {"pirates": "Freighter: \"Pirates have our cargo!\"", "pallas": "Freighter: \"Pallas has our cargo!\""},
-    "gossip": {"pirates": "Pirates got the freighter from {place}. No {name} until the next one.", "pallas": "Pallas took an Earth freighter's cargo, out of {place}. Reparations, they call it."}
+    "radio": {"pirates": "Freighter: \"Pirates have our cargo!\"", "pallas": "Freighter: \"Pallas has our cargo!\""}
   }
 }

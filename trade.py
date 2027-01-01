@@ -121,20 +121,10 @@ class Trade:
         if taker == "pallas":
             for piece, count in taken.items():
                 self.reparations[piece] = self.reparations.get(piece, 0) + count
-        if taker in self.words["gossip"]:
-            self.news = {"at": now, "by": taker, "from": haul["from"], "piece": sorted(taken)[0]}
+        self.game.news.robbed(haul, taker, taken, now)
         if not haul["goods"]:
             self.hauls.remove(haul)
         return taken
-
-    def gossip(self, person):
-        """What a neighbour has heard, once each, or None."""
-        news = self.news
-        if not news or person.get("heard") == news["at"] or not 0 <= self.game.nav.clock - news["at"] < self.rules["news_seconds"]:
-            return None
-        person["heard"] = news["at"]
-        return self.words["gossip"][news["by"]].format(place=self.game.nav.locations[news["from"]].name,
-                                                       name=self.pieces[news["piece"]]["name"].lower())
 
     # ---- Cargo you've picked up ----
 
@@ -226,6 +216,7 @@ class Trade:
             return self.words["none_left"]
         self.take_out(piece)
         self.put_on_shelf(port, piece)
+        self.game.news.tell("found", [port], self.game.nav.clock, goods=[piece])
         self.game.player.credits += pay
         self.game.factions.award("hand_over:" + self.ports[port]["side"])
         return self.words["handed_over"].format(pay=pay)
@@ -241,7 +232,7 @@ class Trade:
     # ---- Saving ----
 
     def save(self):
-        return {key: getattr(self, key) for key in ("stock", "hauls", "asked", "robbed", "reparations", "hold", "news")}
+        return {key: getattr(self, key) for key in ("stock", "hauls", "asked", "robbed", "reparations", "hold")}
 
     def load(self, data):
         """Older saves start with every shelf full."""
@@ -252,4 +243,3 @@ class Trade:
         self.hauls = [dict(haul, goods=dict(haul["goods"])) for haul in data.get("hauls", [])]
         self.asked, self.robbed = dict(data.get("asked", {})), dict(data.get("robbed", {}))
         self.reparations, self.hold = dict(data.get("reparations", {})), dict(data.get("hold", {}))
-        self.news = data.get("news")

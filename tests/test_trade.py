@@ -163,9 +163,7 @@ def test_a_raid_empties_a_shelf():
     umpire().settle(g.nav.clock)
     check("pirates have it", not g.trade.hauls and umpire().news["route"] == ["psyche", "mars"], g.trade.hauls)
     check("the store knows", shelf("township_store")["charging_dock"]["note"] == g.trade.words["robbed"]["pirates"])
-    person = {"heard": None}
-    words = g.trade.gossip(person)
-    check("a neighbour tells you, once", "Mars" in words and "charging dock" in words and not g.trade.gossip(person), words)
+    check("it's on the public record", g.news.reports[-1]["what"] == "robbed_pirates" and g.news.reports[-1]["goods"] == ["charging_dock"], g.news.reports)
     for side in umpire().sides.values():
         check("every side will hear of it", any(report["what"] == "raid" and report["arrives"] > g.nav.clock for report in side.reports), (side.reports, g.nav.clock))
     hauling({"watch_console": 1, "toolbox": 1}, "luna", "ceres")

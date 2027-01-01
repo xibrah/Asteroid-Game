@@ -185,6 +185,17 @@ class Residents:
         spots = self.lists["places"][place]
         return tuple(spots[(index + int(clock / STROLL_SECONDS)) % len(spots)])
 
+    def lives_at(self, person):
+        """Where on the terraces somebody's home is."""
+        homes = self.lists["places"]["home"]
+        return tuple(homes[self.people.index(person) % len(homes)])
+
+    def closest(self):
+        """Your nearest neighbour: whoever lives closest to your front door. None if nobody has moved in."""
+        home = self.game.homestead
+        door = home.where(next(spot for spot in home.shape if spot[2] == "l"))
+        return min(self.people, key=lambda person: math.dist(self.lives_at(person), door), default=None)
+
     def arrive(self):
         """Called whenever a map has loaded. In town, put everybody on it. In a shop, whoever works there."""
         self.game.npcs.remove(*self.walkers)
@@ -362,7 +373,7 @@ class Residents:
         greeting = nature["first" if talks == 0 else "friend" if warmth >= FRIEND else
                           "known" if warmth >= KNOWS_YOU else "again"]
         lines = job["lines"] + nature["lines"]
-        heard = self.game.trade.gossip(person) if talks else None
+        heard = self.game.news.gossip(person) if talks else None
         text = greeting.format(name=person["name"], job=job["title"]) + " " + (heard or lines[talks % len(lines)])
         if walker is self.counter and getattr(walker, "shop_tabs", None):
             text += " " + self.shifts["trade_hint"]

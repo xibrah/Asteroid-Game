@@ -299,6 +299,7 @@ class Band:
         self.fleet.spill(ship.pos, spill)
         if self.fleet.trade:
             self.fleet.trade.spill(ship.pos, ship.goods)
+            self.fleet.trade.game.news.pirate_lost(route, self.now, yours)
         ship.hold, ship.goods = {}, {}
         if not self.flying():
             self.backer = None                 # The next crew has a backer of its own

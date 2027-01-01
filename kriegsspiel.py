@@ -218,6 +218,7 @@ class Umpire:
         for haul in trade.hauls[before:]:
             self.leaving(haul, now)
         fleet.carry_out({faction: side.orders for faction, side in self.sides.items()}, rules)
+        trade.game.news.look(now)              # A side without orders: see news.py
 
     def leaving(self, haul, now):
         """Somebody on the dock may talk."""
@@ -257,6 +258,8 @@ class Umpire:
         elif roll < dice["raid"] + dice["lost"]:
             self.band.lose_one()
             self.pirates.tell("lost", orders["route"], now)
+            if self.trade:
+                self.trade.game.news.pirate_lost(orders["route"], now, yours=False)
 
     # ---- What everybody hears ----
 

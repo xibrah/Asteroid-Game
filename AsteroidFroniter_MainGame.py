@@ -33,6 +33,7 @@ from salvage import Salvage
 from gun_rules import GunRules
 from boarding import Boarding
 from trade import Trade
+from news import PublicRecord
 import art
 from screens import Screens, FPS, SCREEN_HEIGHT, SCREEN_WIDTH, TILE_SIZE
 from spacewalk import Spacewalk
@@ -115,6 +116,7 @@ class AsteroidFrontier(Screens, Spacewalk, Places, Controls, Flight):
         self.gun_range = GunRange(self)
         self.gun_rules = GunRules(self)
         self.boarding = Boarding(self)
+        self.news = PublicRecord(self)
         self.trade = Trade(self)
         self.people_artist = art.PeopleArtist()
         art.dress_player(self.player)

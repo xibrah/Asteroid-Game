@@ -1,0 +1,50 @@
+{
+  "_about": "The public record: what people out here get to hear of what really happened. Read by news.py. Times are seconds (a township day is 360).",
+  "rules": {
+    "keep_seconds": 1080,
+    "again_after": 720,
+    "_short_after": "How long a shelf is empty, with no freighter on the way, before anybody calls it news.",
+    "short_after": 180,
+    "_hears_after": "How long a story takes to somebody: near if it happened there, far if it didn't. CV asks around for checks seconds before telling anybody.",
+    "hears_after": {"near": 45, "far": 240},
+    "checks": 90,
+    "cv_lives_at": "ceres",
+    "most_at_once": 3,
+    "_sooner": "Who hears everything sooner: this many times as long. closest is whoever lives nearest to you, and the rest are natures.",
+    "sooner": {"closest": 0.25, "chatty": 0.5},
+    "_everybody_from": "A story this weighty is passed on by everybody. Smaller ones only by those who hear things sooner.",
+    "everybody_from": 3,
+    "_weight": "What gets told first. A kind that isn't here is never told to anybody.",
+    "weight": {"robbed_you": 5, "robbed_pirates": 4, "robbed_pallas": 4, "pirate_quiet": 4, "pirate_down": 3, "found": 2, "late": 2, "short": 1}
+  },
+  "words": {
+    "_about": "PLACEHOLDERS, for the author to rewrite. {when} is one of the three below, {a} and {b} are ports, {goods} is a list, {piece} is one of them, {ship} is a or an, and whose freighter.",
+    "when": ["Today", "Yesterday", "The day before yesterday"],
+    "ships": {"earth": "an Earth freighter", "mars": "a Rodgers freighter"},
+    "ask": "What's the news?",
+    "more": "What else?",
+    "thanks": "Thanks, CV.",
+    "none": "Nothing I can stand behind yet. Ask me again tomorrow.",
+    "last": "That's all I'd put my name to.",
+    "cv": {
+      "robbed_pirates": ["{when}, pirates took the cargo off {ship}, between {a} and {b}. The crew's fine. What {b} doesn't get: {goods}.", "{when}, {ship} out of {a} came into {b} with an empty hold. Pirates. I asked the crew what was in it, and they read me the list like a name on a wall: {goods}."],
+      "robbed_pallas": ["{when}, Pallas stopped {ship} on its way from {a} to {b}, and kept the cargo: {goods}. Pallas says reparations. Earth says theft. I print both.", "{when}, a Pallas ship relieved {ship} of this, out of {a}: {goods}. I asked both sides for a comment. I got two, and they don't fit on one page."],
+      "robbed_you": ["{when}, {ship} lost its cargo between {a} and {b}. The crew says it wasn't pirates, and it wasn't Pallas. They didn't get a name. I'd like one."],
+      "pirate_down": ["{when}, a patrol caught up with a pirate between {a} and {b}. That's one. I've never been told how many there are."],
+      "pirate_quiet": ["{when}, a pirate went quiet between {a} and {b}. No patrol has claimed it. If you meet whoever did that, tell them I have questions."],
+      "found": ["{when}, lost cargo turned up at {a}: {goods}. Somebody just handed it in. They didn't leave a name, and nobody asked. I would have."],
+      "late": ["Freight from {a} to {b} is running late. There's nothing wrong with the ships. The crews have heard what happens on that route.", "Nobody wants to fly from {a} to {b} just now. Officially it's maintenance. I've never seen so much maintenance."],
+      "short": ["{b} is out of this: {goods}. The order's in. Last I heard, nobody had a ship on it.", "You won't find this on {b}: {goods}. They've ordered it, and they're still waiting for somebody to fly it."]
+    },
+    "gossip": {
+      "robbed_pirates": ["Pirates got a freighter. Or two freighters. It was a bad day, anyway.", "You hear about the pirates? Somebody's {piece} is never coming.", "Another freighter came in empty. They say the crew walked home. From where, I said."],
+      "robbed_pallas": ["Pallas took something off an Earth ship again. I don't ask what.", "Somebody says Pallas has a whole freighter now. Somebody always says that.", "An Earth freighter came up short. Pallas, they say. Nobody here looked very surprised."],
+      "robbed_you": ["A freighter got held up, and nobody will say who did it. Which means somebody knows.", "They're saying it wasn't even pirates, that last one. Who else is there?"],
+      "pirate_down": ["They got a pirate, I heard. Or they scared one. One of those.", "The patrols had a good day. About time."],
+      "pirate_quiet": ["Somebody shot down a pirate, and it wasn't a patrol. I hope they live near me.", "There's a pirate missing. I heard it was one ship against ten. Probably two."],
+      "found": ["Somebody brought back a lost crate. Just handed it in! Would you have?", "That {piece} turned up after all, I heard. Fell off a freighter, somebody said."],
+      "late": ["Everything's late again. They say it's the route. It's always something.", "My cousin's order was due days ago. Nobody wants to fly it."],
+      "short": ["No {piece} to be had on {b}, they say. Or anywhere. I forget which.", "I know somebody who's been waiting on a {piece} for a month. Well, days."]
+    }
+  }
+}

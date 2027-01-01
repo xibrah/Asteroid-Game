@@ -15,6 +15,20 @@ Your saves are safe: the tests save to a temporary folder, and check at the end 
 - `tests/test_*.py`: one file for each part of the game.
 - `tests/fixtures/`: copies of two old saves, to check that old saves still load.
 
+## 2027-01-01: The public record
+
+- `news.py`: one more side in the war game, which gives no orders and only gets reports. A freighter's crew, a patrol or an empty shelf
+  tells it what really happened. `CV` at the Rusty Rocket tells you, three stories a visit, each once: "What's the news?"
+- Nobody hears of anything before it could have reached them: soon if it happened where they live, later if it didn't. CV asks around
+  first, so CV is later still. After three days it isn't news.
+- Neighbours pass the same stories on, without the details. The one who lives closest to your front door (`residents.closest()`) hears
+  first, then the chatty ones, and only those bother with small news. This replaces `trade.gossip()`.
+- If you held up the freighter, or shot the pirate, the record only knows that nobody knows who did.
+- Only the kinds in `assets/data/news.json` are ever told. What's reported to one faction never gets here.
+- To have people talk about something new, give its kind a `weight` and words there, and call `game.news.tell()`. The heaviest comes first.
+- Saved under `news`. Older saves start with nothing to tell.
+- Tests: `tests/test_news.py`.
+
 ## 2026-12-30: You bring furniture home yourself
 
 - Furniture bought or found away from home goes into your ship's hold: `home.aboard`, 5 of the hold a piece (`PIECE_ROOM`). At home, with your
