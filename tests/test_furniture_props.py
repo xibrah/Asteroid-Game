@@ -22,6 +22,7 @@ def test_furniture_as_props():
                    {"furniture": "table", "x": 22, "y": ROW, "flip": True},
                    {"furniture": "bed", "x": 25, "y": ROW},
                    {"furniture": "rug", "x": 27, "y": ROW},
+                   {"furniture": "shelf", "x": 33, "y": ROW, "facing": 90},
                    {"furniture": "no_such_thing", "x": 30, "y": ROW},
                    {"id": "headgear", "x": 31, "y": ROW + 3}]          # An ordinary prop still works beside them
         props.MAPS = folder
@@ -39,6 +40,8 @@ def test_furniture_as_props():
         check("a chair stands on its one tile", tiles("furniture:chair") == [(20, ROW)])
         check("a table on two", tiles("furniture:table") == [(22, ROW), (23, ROW)])
         check("a bed on two, going up from its bottom row", tiles("furniture:bed") == [(25, ROW - 1), (25, ROW)])
+
+        check("a shelf turned stands on two the other way", tiles("furniture:shelf") == [(33, ROW - 1), (33, ROW)])
 
         solid = {(wall.rect.x // TILE, wall.rect.y // TILE) for wall in g.current_level["walls"]}
         check("solid furniture blocks", {(22, ROW), (23, ROW), (25, ROW - 1), (25, ROW)} <= solid)

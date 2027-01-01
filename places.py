@@ -8,7 +8,6 @@ import os
 import math
 import json
 import surface
-import gun_range
 import art
 
 from game_structure import GameState
@@ -172,11 +171,13 @@ class Places:
             self.awakening.arrive()
             self.residents.arrive()
             self.home.arrive()
+            self.salvage.arrive()
             if location_id == surface.NAME:
                 self.surface.arrive()
-            if location_id == gun_range.NAME:
+            if location_id in self.gun_range.counters:
                 self.gun_range.arrive()
             self.gun_rules.arrive()
+            self.boarding.arrive()
 
             return True
 
@@ -283,6 +284,8 @@ class Places:
     
         # Special handling for ship cabin
         if current_location_id == "ship_cabin":
+            if self.boarding.active:
+                return valid_destinations      # There are pirates in the airlock
             # If docked, player can disembark to the docked location
             if hasattr(self, 'docked_location') and self.docked_location:
                 # Some worlds have more than one place to land, once your ship flies
@@ -445,6 +448,9 @@ class Places:
     def process_ship_cabin_exit(self):
         """Handle exits from the ship cabin"""
         print("Processing ship cabin exit")
+        if self.boarding.active:
+            self.boarding.say("held")
+            return True
         # Always show travel menu when exiting ship cabin
         self.show_travel_options()
         return True
@@ -467,6 +473,9 @@ class Places:
             return any(getattr(tile, "tile_type", None) == kind and
                        math.dist(tile.rect.center, self.player.rect.center) < TILE_SIZE * 1.5
                        for tile in self.current_level["objects"])
+        if self.boarding.active:
+            self.near_exit = self.near_helm = False
+            return
         self.near_exit = close("exit")
         self.near_helm = self.current_level["name"] == "ship_cabin" and close("helm")
 
@@ -533,6 +542,9 @@ class Places:
 
     def process_helm_interaction(self):
         """Handle player interaction with the ship's helm"""
+        if self.boarding.active:
+            self.boarding.say("held")
+            return False
         print("Interacting with ship helm")
     
         # Check if we're docked

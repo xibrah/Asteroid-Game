@@ -13,9 +13,12 @@ SOLID_HERE = {
     "shipyard_station.csv": "VGXTCBMS", # Windows, the fountain, palms, and all the furniture
     "high_bay.csv": "VTCBMS",           # The lounge's windows, and everything standing on the floor
     "luna_spaceport.csv": "PVGXSBTMC",  # The locked back room, windows, regolith jars, thumb-scan pillars, and the furniture
+    "luna_junkyard.csv": "S",           # Crates
     "pallas_wardenhouse.csv": "TC",     # Tables and chairs. Everything else that blocks is a prop
     "ceres_port.csv": "TC",             # The same
     "gun_shop.csv": "TGSX",             # The counters, crates and lamps. The range is on the far side of the long counter
+    "port_arms.csv": "TGSX",            # The same
+    "commons_armory.csv": "TGSX",       # The same
 }
 
 # Letters only a place with floors has (floors.py). Anywhere else they're plain floor, as they always were.
@@ -83,6 +86,7 @@ class Map:
             'K': (126, 112, 88),   # Rock you can carve into a home - Raw metal
             'L': (126, 112, 88),   # Rock where the home's door goes
             'O': (90, 80, 40),     # The home's power meter - Dull brass
+            '&': (110, 100, 95),   # A heap of scrap: salvage.py digs through it
             '~': (0, 0, 0)         # Void: nothing there. A backdrop shows through, if the place has one
         }
         
@@ -167,6 +171,12 @@ class Map:
             self.walls.add(entrance)
             self.objects.add(entrance)
             self.all_sprites.add(entrance)
+            
+        elif char == '&':  # A heap of scrap: solid, and salvage.py digs through it with E
+            heap = Tile(self.create_placeholder_tile(self.tile_colors['&']), pos_x, pos_y, 'heap')
+            self.walls.add(heap)
+            self.objects.add(heap)
+            self.all_sprites.add(heap)
             
         elif char == 'D':  # Door
             door = Tile(self.create_placeholder_tile(self.tile_colors['D']), pos_x, pos_y, 'door')

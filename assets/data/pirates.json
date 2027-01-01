@@ -1,0 +1,59 @@
+{
+  "_about": "The pirates: where they wait, what they take and what they say. Read by pirates.py and kriegsspiel.py. The ship itself is \"pirate\" in space_factions.json. Times are seconds (a township day is 360), distances are steps.",
+  "rules": {
+    "_routes": "The captain picks one of these to wait on. ambush_along is how far along it, from 0 to 1, and outside_port how far out they wait for somebody who has to leave.",
+    "routes": [["mars", "ceres"], ["psyche", "ceres"], ["psyche", "mars"], ["psyche", "pallas"], ["psyche", "luna"], ["ceres", "luna"]],
+    "ambush_along": [0.35, 0.65],
+    "outside_port": 0.2,
+    "route_width": 700,
+    "_hideout": "How far from the Sun, and which way in degrees.",
+    "hideout": [4900, 120],
+
+    "_captain": "What reports are worth. Each counts less as it gets older, and nothing after memory_seconds.",
+    "memory_seconds": 720,
+    "prey_draws": 4,
+    "patrol_scares": 1.5,
+    "lie_low_seconds": {"lost": 360, "loot": 90},
+    "news_travels": 45,
+    "loaded": 10,
+
+    "_dice": "For each turn you were on foot, the chance that an ambush paid off, and that a patrol got one of them.",
+    "dice": {"raid": 0.25, "lost": 0.1},
+    "news_seconds": 360,
+
+    "_you": "How they deal with you. When answer_seconds are up, a ship under slowing_speed gets slowing_seconds more to stop. Your top speed is about 4.4 before engine upgrades.",
+    "ask_within": 700,
+    "answer_seconds": 5,
+    "think_seconds": 3,
+    "slowing_speed": 2.0,
+    "slowing_seconds": 3,
+    "stopped_speed": 0.5,
+    "stopped_seconds": 1.5,
+    "share": {"asked": 0.5, "beaten": 1.0},
+    "last_chance_hull": 0.35,
+    "give_up_beyond": 1100, "hear_within": 1100,
+    "port_guns": 450,
+    "leave_you_seconds": 180,
+
+    "_backers": "Who a crew works for, and how likely. Nobody tells you. A backer you have this many points with calls them off.",
+    "backers": {"themselves": 60, "pallas": 20, "mars": 15, "earth": 5},
+    "backer_likes": 25,
+
+    "_carries": "What one of them spills when you shoot it down, besides what it took: at least, and at most.",
+    "carries": {"iron": [3, 6], "titanium": [1, 3]}
+  },
+  "words": {
+    "_about": "The words have had their lore check.",
+    "demand": "Pirate: \"Cut your engines. Half your ore and you fly home.\"",
+    "last": "Pirate: \"Last chance. Engines off, and the hold is ours.\"",
+    "refused": "Pirate: \"Have it your way.\"",
+    "took_half": "Pirate: \"Pleasure doing business.\"",
+    "took_all": "Pirate: \"Smart. Late, but smart.\"",
+    "empty": "Pirate: \"Nothing? Buy yourself a drill.\"",
+    "friend": "Pirate: \"Not this one. Let it through.\"",
+    "traffic": "Traffic control: pirates reported between {a} and {b}. Fly careful.",
+    "spilled": "Its hold is spilling. Some of that is yours.",
+    "running": {"mars": "Martian cutter: \"That one's had enough. It's running.\"", "earth": "Earth patrol: \"Pirate breaking off. Hull's half gone.\""},
+    "tug": "The pirates emptied your hold before the tug came."
+  }
+}

@@ -571,6 +571,10 @@ class MerchantSystem:
             screen.blit(self.font_small.render(row["note"], True, (200, 200, 200)), (content_rect.x + 10, row_y + 25))
             if row["owned"]:
                 price_text = self.font.render("You have one", True, (150, 150, 150))
+            elif row.get("sold_out"):
+                price_text = self.font.render("Sold out", True, (150, 150, 150))
+            elif row.get("pays"):
+                price_text = self.font.render(f"+{row['pays']} credits", True, (255, 220, 130))
             else:
                 price_text = self.font.render(f"{row['price']} credits", True,
                                               (0, 255, 0) if row["can_afford"] else (255, 0, 0))

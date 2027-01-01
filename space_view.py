@@ -39,7 +39,8 @@ def _you(space):
         "max_hull": getattr(ship, "max_hull", ship.hull_strength),
         "shield": ship.shield_strength,
         "max_shield": getattr(ship, "max_shield_strength", ship.shield_strength),
-        "cargo": dict(space.asteroid_field.get_collected_resources()),
+        "cargo": {**space.asteroid_field.get_collected_resources(), **(game.trade.crates() if game else {})},       # By kind
+        "cargo_used": sum(space.asteroid_field.collected_resources.values()) + space.asteroid_field.other_cargo(),      # Furniture and crates too
         "cargo_room": ship.cargo_capacity,
         "battery": round(game.awakening.battery, 1) if game else None,
         "near": space.near_location,
@@ -80,8 +81,21 @@ def _rocks(field, here):
 
 def _ore(field, here):
     return [{"id": bit.id, "pos": _xy((bit.x, bit.y)), "resource": bit.resource_name, "color": _rgb(bit.color),
-             "amount": bit.amount}
+             "amount": bit.amount, "crate": getattr(bit, "piece", None)}
             for bit in field.resource_particles if not bit.collected and math.dist((bit.x, bit.y), here) <= NEAR]
+
+
+def _words(space, here):
+    """What floats beside ships, and what you're being told: that stays beside whoever says it, or ahead of you."""
+    fleet = space.fleet
+    words = [[text, _rgb(color), _xy(where)] for text, color, where, until in fleet.floating
+             if until > fleet.clock and math.dist(where, here) <= NEAR]
+    if fleet.notice and fleet.notice[2] > fleet.clock:
+        text, by, _ = fleet.notice
+        a = math.radians(space.ship_angle)
+        where = (by.pos[0], by.pos[1] - 40) if by else (here[0] + 250 * math.sin(a), here[1] - 250 * math.cos(a))
+        words.append([text, [255, 235, 200], _xy(where)])
+    return words
 
 
 def _near(a, b, here):
@@ -101,8 +115,7 @@ def space_view_state(space):
         "ore": _ore(field, here),
         "beams": [[_xy(start), _xy(end), _rgb(color)] for start, end, color, until in fleet.beams
                   if until > clock and _near(start, end, here)],
-        "words": [[text, _rgb(color), _xy(where)] for text, color, where, until in fleet.floating
-                  if until > clock and math.dist(where, here) <= NEAR],
+        "words": _words(space, here),
         "sun": {"pos": _xy(sun.pos), "radius": sun.radius, "heat_radius": sun.heat_radius,
                 "heat": round(sun.heat, 3), "warning": sun.warning()},
     }

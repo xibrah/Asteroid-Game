@@ -97,7 +97,10 @@ def test_shot_ships_fire_back_until_you_leave():
     cutter = first(fleet, "cutter")
     beside_you(space, cutter, 200)
     shoot(space, fleet, cutter)
-    fly(fleet, 4)
+    for _ in range(10):                      # It can miss a few times
+        fly(fleet, 2)
+        if space.ship.hull_strength < 10 ** 6:
+            break
     check("it fires back", cutter.target is fleet.player and space.ship.hull_strength < 10 ** 6, cutter.target)
     space.ship_pos = [cutter.pos[0] + 5000, cutter.pos[1]]
     fly(fleet, .1)

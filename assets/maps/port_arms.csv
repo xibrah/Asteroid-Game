@@ -1,0 +1,46 @@
+# Port Arms, the licensed gun shop in Ceres Port: tidy, and with the longest range there is, for rifles.
+# The shop is at the bottom, and its shooting range runs north from the long counter. One letter is a metre in 3D.
+# Legend:
+# W = Rock
+# T = Counter
+# G = Counter with a gun to try on it (which gun: "counters" in assets/data/guns.json, left to right)
+# S = Crates
+# X = Lamp
+# E = Exit (to Ceres Port)
+# @ = Player starting position
+# 1 = Imre, who runs it
+# The small letters are the range. Only the 3D game uses them, and the flat one shows floor:
+# s = shelf with three cans   p = hanging plate   u = pop-up, behind a low box   r = a target that slides along its row
+# o = throws lumps of ore   t = the START sign   d = the MARK sign, for the aiming dot   n = the score board
+
+WWWWWWWWWWWWWWW
+WWW    n    WWW
+WW           WW
+W  p p   p p  W
+W             W
+W r           W
+W             W
+W   u  u  u   W
+W             W
+W             W
+W           r W
+W             W
+W  p       p  W
+W             W
+W             W
+W  u       u  W
+W             W
+W    sssss    W
+W             W
+W             W
+W t         d W
+WX           XW
+W             W
+W             W
+WTTTGTTGTTGTTTW
+W             W
+E @        T  W
+E          T1 W
+W          T  W
+WX         TSSW
+WWWWWWWWWWWWWWW

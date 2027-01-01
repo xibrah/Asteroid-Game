@@ -17,7 +17,8 @@
     "pallas_wardenhouse": {"rule": "town", "security": "wardenhouse"},
     "the_core_museum": {"rule": "town", "security": "museum"},
     "ceres_port": {"rule": "town", "security": "ceres", "guard": "ceres_navy_rating"},
-    "luna_spaceport": {"rule": "town", "security": "luna", "guard": "luna_customs"}
+    "luna_spaceport": {"rule": "town", "security": "luna", "guard": "luna_customs"},
+    "luna_junkyard": {"rule": "town", "security": "luna"}
   },
   "security": {
     "psyche": {"faction": "psyche_township", "does": "kill", "cause": "unit_27", "who": {"id": "robot_27", "name": "#27", "kit": "robot_27"}, "words": {

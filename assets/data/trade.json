@@ -1,0 +1,52 @@
+{
+  "_about": "Goods that come from somewhere: which ports want what, how freighters carry it, and what you're told. Read by trade.py. What's made where is in furniture.json (\"made\", and \"trade\" for what's worth shipping). Times are seconds (a township day is 360), distances are steps.",
+  "rules": {
+    "_leaves_from": "The port a maker's goods leave from. Earth's own, and the navy's surplus, go through Luna.",
+    "leaves_from": {"psyche": "psyche", "luna": "luna", "mars": "mars", "pallas": "pallas", "earth": "luna", "navy": "luna"},
+
+    "_ports": "Who gives the orders there, the place whose shop has the goods (Mars has none you can walk to), and how many of each the port likes to have. Anything not listed here never runs out where it's sold.",
+    "ports": {
+      "psyche": {"side": "psyche_township", "shop": "township_store", "wants": {"bed": 3, "charging_dock": 2, "fuel_tank": 1, "antenna": 1, "dish": 1}},
+      "ceres": {"side": "earth", "shop": "ceres_port", "wants": {"watch_console": 1, "toolbox": 3, "crate": 3, "mine_cart": 1, "plant": 2, "work_lamp": 2}},
+      "luna": {"side": "earth", "shop": "luna_spaceport", "wants": {"toolbox": 3, "locker": 2, "weld_cart": 1, "boiler": 1, "tree_a": 1}},
+      "pallas": {"side": "pallas", "shop": "the_core_museum", "wants": {"toolbox": 2, "crate": 2, "tool_chest": 1, "sun_lamp": 1}},
+      "mars": {"side": "mars", "shop": null, "wants": {"plant": 2, "flower_bed": 2, "tree_a": 1, "boiler": 1, "locker": 2}}
+    },
+    "_sold": "Each turn, the chance that somebody buys something a port had shipped in.",
+    "sold": 0.35,
+
+    "freighter_speed": 25,
+    "most_aboard": 6,
+    "_told": "The chance that somebody on the dock tells the pirates, or Pallas, that a freighter is leaving.",
+    "told": 0.6,
+    "_raid": "For each turn you were on foot, the chance that an ambush on a freighter's route gets its cargo.",
+    "raid": {"alone": 0.6, "escorted": 0.2},
+    "_gives_up_at": "How much of its hull a freighter has left when it lets the cargo go, while you fly.",
+    "gives_up_at": 0.5,
+
+    "price": {"shipped_in": 1.3, "last_one": 1.2, "reparations": 0.7, "hand_over": 0.5},
+    "room": 5,
+    "news_seconds": 360,
+
+    "_commanders": "How the four sides weigh things. A route somebody was robbed on is trouble, less so as it gets older. A freighter is held back above hold_back, but no longer than patience.",
+    "hold_back": 0.8,
+    "patience": 360,
+    "patrol_above": 0.7,
+    "patrol_speed": 130,
+    "raid_speed": 110
+  },
+  "words": {
+    "_about": "The words have had their lore check.",
+    "sold_out": "Sold out until a freighter brings more",
+    "on_its_way": "Sold out. The next one's on its way",
+    "robbed": {"pirates": "Sold out. Pirates got the last shipment", "pallas": "Sold out. Pallas took the last shipment"},
+    "none_left": "There's none left to buy.",
+    "reparations": "Reparations, from Earth",
+    "hand_over": "Hand over: {name}",
+    "waiting": "It's what they were waiting for. Pays {pay}",
+    "handed_over": "Handed over. They pay you {pay} credits.",
+    "crate": "Cargo aboard: {name}. Somebody's waiting for that.",
+    "radio": {"pirates": "Freighter: \"Pirates have our cargo!\"", "pallas": "Freighter: \"Pallas has our cargo!\""},
+    "gossip": {"pirates": "Pirates got the freighter from {place}. No {name} until the next one.", "pallas": "Pallas took an Earth freighter's cargo, out of {place}. Reparations, they call it."}
+  }
+}

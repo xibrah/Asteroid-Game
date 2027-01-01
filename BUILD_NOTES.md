@@ -15,6 +15,110 @@ Your saves are safe: the tests save to a temporary folder, and check at the end 
 - `tests/test_*.py`: one file for each part of the game.
 - `tests/fixtures/`: copies of two old saves, to check that old saves still load.
 
+## 2026-12-30: You bring furniture home yourself
+
+- Furniture bought or found away from home goes into your ship's hold: `home.aboard`, 5 of the hold a piece (`PIECE_ROOM`). At home, with your
+  ship docked on Psyche, take it out at the locker. Then it's ready to put down. From the township store it's still carried round to your home.
+- No room, or your ship isn't docked on the world you're on: you're told, and it isn't sold. A find with no room for it stays in its heap.
+- `game.cargo_used` is ore, furniture and freighters' crates (`trade.hold`) together. The tug brings all of it in. Pirates who
+  take the whole hold take all three. Half your ore is still only ore. Shoot them down and it spills, to be picked up. Shops only
+  offer to take the crates off you, never your own furniture.
+- What an older save has waiting at home stays there.
+- Tests: `tests/test_bringing_home.py`.
+
+## 2026-12-30: Factions on orders, and goods that come from somewhere
+
+The four factions now play the war game too, and what they mostly fight over is freight.
+- `kriegsspiel.py`: a commander each for Earth, Mars, Pallas and Psyche. They get reports and choices, never the game. Earth
+  and Mars send freighters, and hold them back from a route after a raid, for up to a day. Earth's yacht from Luna patrols
+  the worst route. Pallas sends a privateer after Earth's goods when somebody on the dock talks. Psyche's miners stay close
+  to home while there's trouble nearby. News takes 45 seconds to reach them.
+- The umpire's turns (90 seconds) now go by while you walk about too, not only when you launch. Not while your ship is adrift.
+- `trade.py`: each port wants some of what the others make (`assets/data/trade.json`). When it runs low it orders more, a
+  freighter brings it, and it's on the shelf when it lands. A haul's place in space comes from the clock.
+- Two Earth freighters are new. Earth flies any trip to or from its own ports (Ceres and Luna), and the Rodgers freighter, with
+  its cutters, the rest. Pirates rob anybody. Pallas only takes what Earth made, off Earth's ships, and leaves Mars's alone.
+- Robbed while you watch: a freighter under half its hull lets the cargo go. Shoot the pirate down and the crates spill. Fly
+  over them to pick them up; each takes 5 of your hold. Shooting the freighter down yourself works too, and costs you.
+- Crates: hand them over at a shop whose port wants them (half the price, and 2 points), or put them in your locker at home
+  and they're yours. Pirates who beat you take them, as they take everything.
+- Shops: goods shipped in cost 1.3 times the price where they're made, and the last one 1.2 times that. An empty shelf says
+  why. What Pallas took is for sale at the Core Museum, cheaper. Everything not listed in `trade.json` never runs out.
+- Neighbours mention a raid, once each, for a day.
+- For the 3D client: crates come in `space_view_state()["ore"]`, with the piece's name as the resource and its id as "crate". Rows of
+  `home.catalogue()` can have `sold_out`, and `pays` on a row that hands something over (its price is 0).
+- Saved under `trade`, and the factions' reports under `pirates`. Older saves start with full shelves.
+- Tests: `tests/test_trade.py`.
+
+## 2026-12-29: Pirates, and the war game behind them
+
+Pirates in space, commanded the way the old Kriegsspiel was played: a captain gives orders knowing only what's in the
+reports, and an umpire that knows the truth carries them out. The four factions came after: see the section above.
+- `kriegsspiel.py`: the umpire, a side's reports and orders, and `pirate_captain()`. A turn is 90 seconds of `nav.clock`. The
+  captain picks a route to ambush: sightings of prey draw them, patrols put them off, and both fade as they get older. After
+  losing a ship, or getting loot to sell, they lie low. Commanders are only ever given reports and choices, never the game.
+- Come into port with 10 ore or more aboard, and 45 seconds later the pirates know which port. They wait just outside it.
+- Turns that go by while you're on foot are settled as they come, with dice for raids and losses. Traffic control warns you
+  of the last raid it heard of, for a day.
+- `pirates.py`: two ships. Within 700 steps they ask for half your ore. Stop your engines and they take it without firing.
+  Keep going or shoot, and they circle you and fire. Below 35% hull they ask once more: stop, and they take everything but
+  leave you flying. Fight to the end and it's the usual tug, with your hold empty.
+- They leave you alone near ports, until your home has power, and if you have 25 points with whoever backs them. Each crew
+  has its own backer, mostly themselves. Nothing in the game says who.
+- Shoot one down and its hold spills, with what it took from you if it hasn't sold it. It earns 4 points with Mars, 3 with
+  Earth and 3 with Psyche. Martian cutters and Earth yachts shoot at pirates too. A new crew comes after 720 seconds.
+- A pirate that a patrol has shot to half its hull runs. If you can see it, the patrol says so over the radio (`Band.running()`).
+- Numbers and words: `assets/data/pirates.json`. The ship is `pirate` in `space_factions.json`; it flies the privateer's hull
+  for now.
+- `space_view_state()` has no new keys. Pirates are ships of kind `pirate`, and what you're told comes in `words`.
+- What the pirates know and hold is saved under `pirates`. Older saves start without it.
+- Tests: `tests/test_pirates.py`.
+
+### They come aboard
+
+When pirates shoot your hull away, the 3D game doesn't call the tug. They lock on, and three or four of them come into your cabin.
+- `boarding.py` decides what they want and how it ends, and `boarding_leader()` in `kriegsspiel.py` what they do next, going by what
+  somebody standing there could see. Numbers and words: `assets/data/boarding.json`.
+- Your gun away, or no gun: they empty the hold in 14 seconds and go. A gun in your hand, or a shot, and it's a fight. Put it away
+  at any time and they stop. When you're down to 35% health they ask once more.
+- Nobody bleeds. One who has had enough gives up and runs for the airlock. When 60% have, the rest go too: you keep your ore, and
+  each one who gave up drops 30 credits. Fight until your health is gone and that's a game over, as for anything else (`dying.py`).
+- You can't fly, leave or save while they're aboard. Your hull is left at 10%, with the patches to mend outside.
+- Each crew is seven people, the same ones until both their ships are lost. The ones who stayed behind come next time.
+- For the 3D client: set `game.boarding.client = True`, or none of this happens. `boarding.tell()` is who's aboard and how far it has
+  gone, or None. `boarding.hear({"boarding": "event", ...})` takes who you hit, who hit you, and who is back out.
+- Their pictures are `pirate_0.png` to `pirate_11.png`.
+- Tests: `tests/test_boarding.py`.
+
+## 2026-12-30: The junkyard on Luna
+
+Through a gate at the east edge of the spaceport's apron. It's free: dig through the heaps with E.
+- A heap is `&` on any map, and `salvage.py` looks after it. It costs 3% of battery, and gives scrap metal or, now and then, one of the
+  `"salvage"` pieces in `furniture.json`, which goes into your ship's hold. You get each of them once before any comes twice.
+- A heap has something new after a day (`REST`). What's in it is settled by when your game began, so loading again changes nothing.
+- Before your home has power there's only scrap. The chances are at the top of `salvage.py`, the words in `assets/data/salvage.json`.
+- Tests: `tests/test_salvage.py`.
+
+## 2026-12-30: Turning furniture, local shops, and gun shops on Ceres and Pallas
+
+Furniture at home turns: R turns the ghost a quarter, F flips it.
+- A piece that's been put down has `"facing"`: 0 is front towards you, 90 right, 180 away, 270 left, the same as the 3D game's. Older saves
+  have none, which means 0. `home.size(placed)` is its size the way it stands. Things on a wall only flip.
+- Entries in `_props.json` can say `"facing"` too: `{"furniture": "shelf", "x": 5, "y": 3, "facing": 90}`.
+- The pictures of the sides and backs come from the 3D game's models: `tools/make_turned.py`.
+
+Most props from around the worlds are furniture you can own: if it exists and fits in a home, somebody sells it. Buildings, ships, people's own things and parts of the story aren't for sale. They have the same id as the prop, use the same picture, and block the same tiles.
+- `"sold_at"` in `assets/data/furniture.json` is the one place that sells a piece. Without it, that's the township store.
+- Everything comes from somewhere: `"made"` is who made it, and the shop says so. `"trade"` marks goods worth shipping between
+  factions, for the faction trade to use. `"salvage"` pieces are in no shop: they turn up in the junkyard.
+- Ceres Port has a stall, the Core Museum a table of copies, Luna the duty-free counter, and at the Rusty Rocket you ask Ruby.
+
+Two more gun shops, each with its own stock, range and best score.
+- Port Arms, off the main hall of Ceres Port: the pistol and the rifle, and the longest range.
+- The Commons Armory, at the east end of the Pallas Wardenhouse: the mining laser and Ruckus, and a short, busy range.
+- `"counters"` in `guns.json` lists the shops. `gun_range.py` says how to add one. `gun_range.best` is the shop you're in.
+- Tests: `tests/test_local_shops.py`, `tests/test_home.py`.
+
 ## 2026-12-30: A backpack with spare batteries
 
 For the long walk to the old crash site: about 520 m from the township, or 90% of a battery, each way. The rover uses none of yours.
@@ -417,7 +521,7 @@ Only the rows of tiles on screen are drawn. That halves the time to draw a big m
 - When your home gets power, the plot becomes a green door in the street. Inside is a map of its own, `home.csv`.
   Saves with a finished home get the door when they load.
 - It starts with a storage locker and a charging dock. The store sells more furniture, on its second page (Tab).
-- B at home: move the furniture. Arrows or WASD move the ghost, E puts it down, X picks up, R flips, Tab changes piece.
+- B at home: move the furniture. Arrows or WASD move the ghost, E puts it down, X picks up, R turns, F flips, Tab changes piece.
 - You can't block the door, wall yourself in, or cut off the locker or the dock.
 - The locker holds 1,000 ore and any number of items. All lockers share what's inside.
 - The bare patch of wall by the door is kept free. Nothing can hang there yet.

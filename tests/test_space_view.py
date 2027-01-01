@@ -90,6 +90,8 @@ def fly(ask):
     space.fleet.pick.seed(7)
     for ship in space.fleet.ships:     # Their first cooldowns were drawn then too
         ship.cooldown = space.fleet.pick.uniform(0, ship.stats["cooldown"])
+    space.fleet.trade.pick.seed(7)
+    space.fleet.pirates.carry_out({"do": "lie_low"})      # Their captain chose where to wait back then, too
     busy_sky(space)
     import pygame
     held = {pygame.K_UP, pygame.K_RIGHT}

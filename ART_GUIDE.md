@@ -55,7 +55,14 @@ The Shipyard's pictures have their own tools: `python tools/make_plaza.py assets
 ## Furniture: assets/art/furniture/<name>.png
 
 As wide as the floor it covers. It can be taller than the floor it covers: it stands on the bottom edge, and you can
-walk behind the rest. Leave the background transparent. The player can flip it left to right.
+walk behind the rest. Leave the background transparent. The player can flip it left to right, and turn it.
+
+Its other sides are `<name>_90.png` (its front faces right), `<name>_180.png` (away from you) and `<name>_270.png` (left).
+A piece that covers 2 x 1 covers 1 x 2 from the side, so those pictures are 32 wide. `tools/make_turned.py` draws them from the
+3D game's models. Flat pieces, things on a wall and anything `"round"` in `furniture.json` don't need them, and a missing one
+uses the front.
+
+A piece that's also a prop out in the world uses the prop's picture, `assets/art/props/<name>.png`, if it has none here.
 
 | Name | Floor it covers | Picture size |
 |---|---|---|

@@ -156,6 +156,12 @@ def test_ships_go_round():
             break
     check("a ship sent across the Sun goes round its heat", nearest > keep, (nearest, keep))
     check("and gets there", math.dist(freighter.pos, goal) < 50, freighter.pos)
+    # Sent to wait right by it, pirates wait outside the heat
+    pirates = fleet.pirates.ships()
+    for ship in pirates:
+        ship.path, ship.placed = ["hide", 40, 120], False
+    fleet.update(1 / 30, g.nav)
+    check("nobody is sent to wait in the heat", all(sun.distance(ship.pos) > keep for ship in pirates), [sun.distance(ship.pos) for ship in pirates])
     # And in the game: nobody ever flies into the heat
     space.ship_pos = [10 ** 7, 10 ** 7]
     worst = 10 ** 9

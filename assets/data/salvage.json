@@ -1,0 +1,11 @@
+{
+  "how_this_works": "What digging through a heap says. How it works is in salvage.py.",
+  "words": {
+    "dig": "Press E to dig through the heap",
+    "picked": "This heap has nothing new today.",
+    "found": "Found: {name}. It's aboard your ship.",
+    "no_room": "Found: {name}. No room aboard, so it goes back on the heap.",
+    "scrap": "Only scrap. +{amount} {kind}",
+    "full": "You can't carry any more."
+  }
+}

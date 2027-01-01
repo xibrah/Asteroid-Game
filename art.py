@@ -23,7 +23,7 @@ TILE_NAMES = {
     "t": "table", "c": "chair", "b": "counter", "y": "bed", "s": "storage", "m": "machinery", "g": "glass",
     "p": "cell", "v": "window", "helm": "helm", "x": "exhibit", "r": "worker_robot",
     "i": "vein_iron", "u": "vein_copper", "n": "vein_titanium", "j": "hull_breach", "q": "power_coupling",
-    "k": "claim_rock", "l": "claim_rock", "o": "power_meter",
+    "k": "claim_rock", "l": "claim_rock", "o": "power_meter", "heap": "scrap_heap",
     "crawlway": "floor", "passage": "floor",
 }
 # The same letter means something else in these places.
@@ -135,10 +135,17 @@ def text_on_strip(screen, label, place):
 
 # ---- Furniture ----
 
-def furniture(piece, flip=False):
-    """A piece's picture. It can be taller than the floor it stands on."""
+def furniture(piece, flip=False, facing=0):
+    """A piece's picture, with its front towards you (0), right (90), away (180) or left (270). It can be taller than
+    the floor it stands on. The same thing out in the world is a prop, so that picture does as well."""
     width, height = piece["size"][0] * TILE, piece["size"][1] * TILE
-    image = picture("furniture", piece["id"])
+    if flip and facing % 180:
+        facing = 360 - facing     # A mirrored piece shows its left side where the other shows its right
+    image = picture("furniture", piece["id"]) or picture("props", piece["id"])
+    if facing and not piece.get("flat"):
+        side = picture("furniture", f"{piece['id']}_{facing}")
+        if side:
+            image, facing = side, 0
     if not image:
         image = pygame.Surface((width, height), pygame.SRCALPHA)
         box = image.get_rect().inflate(-6, -6)
@@ -156,6 +163,8 @@ def furniture(piece, flip=False):
             pygame.draw.rect(image, OUTLINE, box, border_radius=3)
             pygame.draw.rect(image, piece["color"], box.inflate(-4, -4), border_radius=2)
             pygame.draw.line(image, light, (box.x + 4, box.y + 8), (box.right - 5, box.y + 8), 3)
+    if facing and piece.get("flat") or facing % 180 and piece["size"][0] != piece["size"][1]:
+        image = pygame.transform.rotate(image, facing)     # Seen from above, or there's no picture of its side
     return pygame.transform.flip(image, True, False) if flip else image
 
 
