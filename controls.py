@@ -291,6 +291,11 @@ class Controls:
                     if self.factions.pay_bank():
                         return True
 
+                # CV's camera
+                if event.key == pygame.K_c and self.game_state == GameState.OVERWORLD:
+                    if self.freelance.photograph():
+                        return True
+
                 # Merchant interaction with T key
                 if event.key == pygame.K_t and self.game_state == GameState.OVERWORLD:
                     if self.check_merchant_interaction():

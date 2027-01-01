@@ -20,10 +20,10 @@
     "_everybody_from": "A story this weighty is passed on by everybody. Smaller ones only by those who hear things sooner.",
     "everybody_from": 3,
     "_weight": "What gets told first. A kind that isn't here is never told to anybody.",
-    "weight": {"robbed_you": 5, "claimed": 5, "robbed_pirates": 4, "robbed_pallas": 4, "pirate_quiet": 4, "pirate_down": 3, "found": 2, "late": 2, "short": 1}
+    "weight": {"robbed_you": 5, "claimed": 5, "robbed_pirates": 4, "robbed_pallas": 4, "pirate_quiet": 4, "printed": 3, "pirate_down": 3, "found": 2, "late": 2, "short": 1}
   },
   "words": {
-    "_about": "The words have had their lore check. {when} is one of the three below, {a} and {b} are ports, {goods} is a list, {piece} is one of them, {ship} is a or an, and whose freighter.",
+    "_about": "The words have had their lore check. {when} is one of the three below, {a} and {b} are ports, {goods} is a list, {piece} is one of them, {ship} is a or an, and whose freighter, {headline} is what CV printed (freelance.json).",
     "when": ["Today", "Yesterday", "The day before yesterday"],
     "ships": {"earth": "an Earth freighter", "mars": "a Rodgers freighter"},
     "_asking": "What you say to each of them, and what they say when there's nothing (none) and after the last story (last). claim is yours to say when you shot down a pirate and nobody saw: claimed is the answer, and then the factions hear of it.",
@@ -177,6 +177,10 @@
       ]
     },
     "gossip": {
+      "printed": [
+        "Did you see CV's latest? {headline}.",
+        "Everybody's talking about CV's piece, {headline}. Well, three people. That's everybody."
+      ],
       "robbed_pirates": [
         "Pirates got a freighter. Or two freighters. It was a bad day, anyway.",
         "You hear about the pirates? Somebody's {piece} is never coming.",

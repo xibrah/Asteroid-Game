@@ -88,7 +88,7 @@ class PublicRecord(Side):
         if names and names[0][0] in "aeiou":
             text = text.replace("a {piece}", "an {piece}")
         text = text.format(a=ports[0], b=ports[-1], goods=", ".join(names), piece=names[0] if names else "",
-                           ship=self.words["ships"].get(report.get("ship"), ""), when=self.words["when"][max(0, min(days, 2))])
+                           ship=self.words["ships"].get(report.get("ship"), ""), headline=report.get("headline", ""), when=self.words["when"][max(0, min(days, 2))])
         return re.sub(r"([.!?] )([a-z])", lambda start: start[1] + start[2].upper(), text)      # "an Earth freighter" can start a sentence
 
     # ---- Whoever you can ask ----

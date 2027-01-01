@@ -15,6 +15,23 @@ Your saves are safe: the tests save to a temporary folder, and check at the end 
 - `tests/test_*.py`: one file for each part of the game.
 - `tests/fixtures/`: copies of two old saves, to check that old saves still load.
 
+## 2027-01-01: Freelancing for CV
+
+- `freelance.py`: small reporter jobs for `CV` at the Rusty Rocket, from the end of chapter two (`opens_after`). Four so far, in order, with no
+  hurry: a photo, two quotes, the docking log, and the old quest `the_truth_behind_news`, which uses all three and gives the press pass.
+- The jobs and every word are in `assets/data/freelance.json`. A new job of the same three kinds needs only an entry and words there, and a
+  step in `story_quests.json`.
+- Photo: you have CV's old camera (C). You have to be near enough, face it, and have no wall between: `in_picture()`.
+- Quote: people say it bluntly first. Print that, and CV pays more. Let them put it their own way, and it earns points (`fair_quote:...`).
+- The docking log is live: what's ordered and hasn't left, and what's under way, from `trade.py`.
+- The last story can have your name under it. Signed, its points (Pallas up, Earth down) arrive once they've read it, and Earth knows your
+  pass: the `earth_flagged_pass` story fact. Unsigned, nobody hears. That quest no longer gives XP.
+- The press pass is the `press_pass` story fact (`freelance.has_pass()`), and an item. With it a few people talk on the record: `press`.
+- Whatever is printed is news, kind `printed`: the neighbours bring it up.
+- For the 3D game: `freelance.tell()` says what's wanted here and where it is, and `hear({"photo": [x, z]})` takes a picture that way.
+- Saved under `freelance`. Finished jobs are story facts.
+- Tests: `tests/test_freelance.py`.
+
 ## 2027-01-01: Who saw that
 
 - Shooting a faction's ship in space only counts once that faction knows. A ship of its own within sensor range saw it, or a port of its

@@ -94,7 +94,7 @@ class QuestLog:
             return f" ({self.game.residents.met()}/{len(self.game.residents.people)})"
         if step == "connect" and home.door:
             return f" ({credits}/{HOOKUP_PRICE} credits)"
-        return ""
+        return self.game.freelance.goal(step)
 
     def finished(self, quest):
         return all(self.step_done(step["id"]) for step in quest["steps"])
@@ -106,6 +106,8 @@ class QuestLog:
             return self.game.scenes.happened("ruby_asked")
         if quest["id"] == "settling_in":
             return self.game.homestead.powered
+        if quest["id"] == "freelance":
+            return self.game.freelance.started()
         if quest["id"] == "find_zack":
             return self.game.scenes.happened("heard_about_zack")
         return True
@@ -128,7 +130,7 @@ class QuestLog:
             if not (ready_to_talk and self.game.scenes.goal()):
                 return self.quests[0]
         for quest in self.visible()[1:]:
-            if not self.finished(quest) and not quest.get("open"):     # Open ones never ask for attention
+            if not self.finished(quest) and not quest.get("open") and not quest.get("quiet"):     # These never ask for attention
                 return quest
         return None
 
@@ -282,6 +284,8 @@ class QuestLog:
         else:
             step = self.next_step(quest)
             now = self.game.awakening.goal() if quest is self.current() else step["text"]
+            if quest["id"] == "freelance" and self.game.freelance.missing():
+                now += ". Still missing: " + self.game.freelance.left() + "."
             lines.append(("Next", font, NOW_COLOR))
             lines += [(text, font, WHITE) for text in wrap(now, font, box.width)]
 

@@ -1,0 +1,158 @@
+{
+  "_about": "Freelancing for CV: small reporter jobs, in order, and the press pass at the end. Read by freelance.py. A job's tasks are a photo (of a prop in a place), a quote (from somebody in npcs.json) or a record (read from somebody, or from a prop).",
+  "rules": {
+    "_opens_after": "The story fact after which CV has work for you.",
+    "opens_after": "ruby_asked",
+    "_photo": "How far the camera sees, in tiles, and how far off the middle of the picture something can be, in degrees.",
+    "photo": {"reach": 10, "half_angle": 30},
+    "_blunt_pay": "What CV adds for each quote printed just as it was said. Letting them put it their own way earns points instead: fair_quote:... in faction_points.json.",
+    "blunt_pay": 25,
+    "_log_lines": "The most lines the docking log shows.",
+    "log_lines": 5,
+    "_byline_heard": "How many seconds until the factions read your name under the big story.",
+    "byline_heard": 240
+  },
+  "jobs": [
+    {"id": "green", "done": "cv_green", "pay": 80, "tasks": [
+      {"id": "tree", "kind": "photo", "place": "psyche_township", "props": ["tree_a", "tree_b"], "at": [[29, 51], [20, 54], [27, 54], [10, 57], [31, 57], [21, 59]]}
+    ]},
+    {"id": "shelf", "done": "cv_shelf", "pay": 80, "need": 2, "tasks": [
+      {"id": "gus", "kind": "quote", "who": "gus", "fair": "psyche_township"},
+      {"id": "deck_chief", "kind": "quote", "who": "deck_chief", "fair": "psyche_township"},
+      {"id": "ceres_stallholder", "kind": "quote", "who": "ceres_stallholder", "fair": "earth"}
+    ]},
+    {"id": "log", "done": "cv_log", "pay": 100, "tasks": [
+      {"id": "docking_log", "kind": "record", "who": "ceres_port_admin"}
+    ]},
+    {"id": "held", "done": "cv_held", "quest": "the_truth_behind_news", "tasks": [
+      {"id": "commander_davis", "kind": "quote", "who": "commander_davis"},
+      {"id": "hold_list", "kind": "record", "place": "ceres_port", "props": ["navy_locker"], "at": [[32, 17]]},
+      {"id": "crates", "kind": "photo", "place": "ceres_port", "props": ["cargo_stack"], "at": [[1, 17], [5, 17], [9, 17], [1, 21], [5, 21], [9, 21], [1, 25], [5, 25], [9, 25]]}
+    ]}
+  ],
+  "words": {
+    "_about": "The words have had their lore check. 'asks' is yours to say, the rest is theirs. {left} is what's still missing, {a} and {b} are ports.",
+    "desk": {
+      "hint": "I could use somebody with legs and a face nobody knows yet. If you're looking for work.",
+      "ask": "Got any work for me?",
+      "ask_again": "About that job.",
+      "accept": "I'll do it.",
+      "not_now": "Not today.",
+      "thanks": "Thanks, CV.",
+      "waiting": "Still missing: {left}.",
+      "none": "Nothing on the desk today. A quiet day on Ceres is a day somebody's being careful.",
+      "paid": "CV pays you {pay} credits."
+    },
+    "jobs": {
+      "green": {
+        "offer": "Earth's channels call Psyche Township a mining camp. I hear it has a park. Take my old backup camera, it went through the war with me, and bring me a tree.",
+        "accepted": "Get close enough to see leaves. Nobody believes a smudge.",
+        "done": "Look at that. Leaves. I'll run it with no caption at all, and let Earth explain it.",
+        "headline": "a tree growing in a \"mining camp\""
+      },
+      "shelf": {
+        "offer": "Shelves go empty out here. I know what's missing. I don't know what it's like. Ask two people who'd know: Gus, the Deck Chief, or the stallholder at the port.",
+        "accepted": "People say the true thing first and the careful thing second. You choose which one comes back to me.",
+        "done": "Good. They sound like themselves, and they'll still talk to you tomorrow.",
+        "done_blunt": "That'll sell. I hope they meant it, because they read me too.",
+        "headline": "what an empty shelf costs"
+      },
+      "log": {
+        "offer": "The port keeps a docking log. It's public, and nobody has ever asked to see it. Ask the Port Administrator. Copy what it says, not what you think it means.",
+        "accepted": "It's the dullest document on Ceres. That's why I want it.",
+        "done": "Ordered. Not sent. Somebody decides that. I'd like to know who.",
+        "headline": "the docking log nobody reads"
+      },
+      "held": {
+        "offer": "Earth says freight is late because of pirates and Pallas. Some of it is. I think some is late because the navy is sitting on it. I need three things: Commander Davis on the record, the quartermaster's hold list from the navy lockers, and a picture of what's waiting in the cargo hall.",
+        "accepted": "The people at the other end of this one would rather you didn't. Be polite. Be quick. If anyone asks, you're lost.",
+        "done": "That's it. What she said, what they wrote down, and what's sitting there. One question left, and it's yours: whose name goes under it?",
+        "sign": "Put my name on it.",
+        "signed": "Then it's ours. Pallas will like you for it, and Earth won't forget it. Here's a press pass. It says you ask questions for me.",
+        "unsign": "Leave my name out.",
+        "unsigned": "A source, then. I've protected better and worse. Here's a press pass all the same. It says you ask questions for me.",
+        "headline": "the navy has been sitting on the freight"
+      }
+    },
+    "tasks": {
+      "tree": {
+        "left": "a picture of a tree in Victory Park",
+        "name": "a tree in Victory Park",
+        "got": "Leaves and all. CV will like this."
+      },
+      "gus": {
+        "left": "a quote from Gus",
+        "asks": "CV's asking: what does an empty shelf cost you?",
+        "blunt": "Honestly? It costs me the argument. Every time a ship doesn't come, somebody asks what a mayor is for.",
+        "fair": "Put it this way: the township shares what it has. We've had practice.",
+        "printed": "You'll print that? Fine. I said it, I'll wear it. Spell my name right."
+      },
+      "deck_chief": {
+        "left": "a quote from the Deck Chief",
+        "asks": "CV's asking: what does an empty shelf cost you?",
+        "blunt": "I light a pad for a ship that isn't coming. Then I stand there in my good vest till the shift ends.",
+        "fair": "Say this: the deck is ready whenever they are. Day or night.",
+        "printed": "Raw? Leave out the vest, then. No. Leave it in. It's true."
+      },
+      "ceres_stallholder": {
+        "left": "a quote from the stallholder at Ceres port",
+        "asks": "CV's asking: what does an empty shelf cost you?",
+        "blunt": "Cost me? I charge more for the last one. Don't look at me like that. So does everyone.",
+        "fair": "Say this: my prices are posted, and I'd rather be selling than waiting.",
+        "printed": "Print it, then. Maybe the navy reads CV. Maybe a ship turns up."
+      },
+      "docking_log": {
+        "left": "the docking log from the Port Administrator",
+        "asks": "Can I see the docking log?",
+        "text": "The docking log? It's public. You're the first to ask in years. Here. Don't smudge it.",
+        "got": "Copied."
+      },
+      "commander_davis": {
+        "left": "Commander Davis, on the record",
+        "asks": "Commander, why is the freight late?",
+        "blunt": "Because I decide when a route is safe, and I'm not explaining my convoys to a blog.",
+        "fair": "You may write this: the navy holds a route when it must, and for as short a time as it can.",
+        "printed": "Then print it. I'd say it to the Admiralty too. I have."
+      },
+      "hold_list": {
+        "left": "the hold list from the quartermaster's locker",
+        "prompt": "Press E to copy the hold list",
+        "text": "HELD PENDING ESCORT, by order of the quartermaster. Two pages. Every line on it is somebody's order."
+      },
+      "crates": {
+        "left": "a picture of the crates in the cargo hall",
+        "name": "the crates in the cargo hall",
+        "got": "Address labels and all. CV will want this."
+      }
+    },
+    "quote": {
+      "print": "I'll print it like that.",
+      "ask_fair": "How would you like to put it?",
+      "thanks": "Thank you."
+    },
+    "log": {
+      "coming": "{a} to {b}: under way.",
+      "waiting": "{a} to {b}: ordered, not sent.",
+      "empty": "Nothing ordered, nothing under way. Every line before today is signed off."
+    },
+    "camera": {
+      "prompt": "Press C to take the picture: {name}",
+      "nothing": "A nice picture. Nobody asked for it.",
+      "key": "C: Photo"
+    },
+    "press": {
+      "ask": "I'm with the press. On the record?",
+      "thanks": "Thank you.",
+      "lines": {
+        "gus": "For CV? Then sit. On the record: we built this place with our hands, and we're not going anywhere.",
+        "deck_chief": "On the record: my deck, my rules, and nobody's been hurt on it this year.",
+        "ceres_port_admin": "The press may see the log whenever it likes. I'd frame it, if anybody ever came.",
+        "volger": "Press, from the inner system. Pallas has no comment, and all the time in the world.",
+        "commander_davis": "The navy's position is posted by the door. It's shorter than your questions."
+      },
+      "flagged": {
+        "commander_davis": "I know whose card that is. I've read your work. We're finished here."
+      }
+    }
+  }
+}

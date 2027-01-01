@@ -271,7 +271,7 @@ class Awakening:
         tile = self.nearest()
         if not tile:
             return self.game.homestead.prompt() or self.game.home.prompt() or self.game.residents.prompt() or \
-                self.game.closed_ways.prompt() or self.game.floors.prompt()
+                self.game.closed_ways.prompt() or self.game.floors.prompt() or self.game.freelance.prompt()
         if tile.tile_type == CHARGER:
             bank = self.game.factions.bank_prompt()
             return f"Press E to charge ({self.price():g} cr per 1%)" + (f". {bank}" if bank else "")
@@ -288,7 +288,7 @@ class Awakening:
         """E was pressed. Returns True if there was something here to use."""
         tile = self.nearest()
         if not tile:
-            return self.game.homestead.use() or self.game.home.use() or self.game.floors.use()
+            return self.game.homestead.use() or self.game.home.use() or self.game.floors.use() or self.game.freelance.use()
         self.touch(tile)
         return True
 

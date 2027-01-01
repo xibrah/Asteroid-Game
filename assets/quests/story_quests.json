@@ -1,5 +1,5 @@
 {
-  "how_this_works": "The quest log, in story order. 'about' is what the right-hand pane says. 'steps' are the sub-points, in order: 'id' ties a step to the game (see quest_log.py), 'text' is yours to rewrite. 'surprise': true hides the steps that are still to come. 'open': true means the steps can be done in any order, and none of them is shown as a banner.",
+  "how_this_works": "The quest log, in story order. 'about' is what the right-hand pane says. 'steps' are the sub-points, in order: 'id' ties a step to the game (see quest_log.py), 'text' is yours to rewrite. 'surprise': true hides the steps that are still to come. 'quiet': true means it's never a banner, but its steps come in order. 'open': true means the steps can be done in any order, and none of them is shown as a banner.",
   "quests": [
     {
       "id": "awakening",
@@ -50,6 +50,19 @@
         {"id": "decorated", "text": "Put some furniture in your home"},
         {"id": "rented_room", "text": "Rent a room for the night"},
         {"id": "heard_about_zack", "text": "Look in on Ruby at the Rusty Rocket"}
+      ]
+    },
+    {
+      "id": "freelance",
+      "title": "Stringer",
+      "about": "CV needs someone to go where his face is known and yours isn't.",
+      "surprise": true,
+      "quiet": true,
+      "steps": [
+        {"id": "cv_green", "text": "Bring CV a picture of something green"},
+        {"id": "cv_shelf", "text": "Ask two people what an empty shelf costs"},
+        {"id": "cv_log", "text": "Copy the docking log at Ceres port"},
+        {"id": "cv_held", "text": "Find out who's holding the freight"}
       ]
     },
     {

@@ -237,6 +237,8 @@ class Screens:
 
         # Controls hint
         here = "B: Decorate" if self.home.here() else "T: Trade"
+        if self.freelance.holding():
+            here += " | " + self.freelance.words["camera"]["key"]
         controls = font.render(f"Q: Menu | E: Interact | {here}", True, WHITE)
         art.text_on_strip(self.screen, controls, (SCREEN_WIDTH//2 - controls.get_width()//2, SCREEN_HEIGHT - 30))
         self.home.draw(self.screen)

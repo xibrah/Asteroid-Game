@@ -19,8 +19,9 @@ def quest(game, quest_id):
     return manager.quests.get(quest_id)
 
 
-def finish(game, quest_id):
-    """Pay this quest's rewards, if it hasn't been paid before. Returns the lines shown, or [] if nothing was paid."""
+def finish(game, quest_id, points=True):
+    """Pay this quest's rewards, if it hasn't been paid before. Returns the lines shown, or [] if nothing was paid.
+    points=False leaves out the faction points, for when nobody knows it was you, or they only hear of it later."""
     player, found = game.player, quest(game, quest_id)
     done = player.__dict__.setdefault("quests_done", [])
     if found is None or quest_id in done:
@@ -38,7 +39,7 @@ def finish(game, quest_id):
         item = game.shops.make_item(item_id)
         if item is not None and player.inventory.add_item(item) is not False:
             lines.append(f"Got: {item.name}")
-    for faction, change in found.reputation_changes.items():
+    for faction, change in found.reputation_changes.items() if points else ():
         if faction in player.reputation and change:
             player.reputation[faction] += change
             lines.append(f"{change:+d} {factions.SHORT_NAMES.get(faction, faction)}")

@@ -134,6 +134,9 @@ class SaveSystem:
             # What's on the public record, and what CV has told you
             "news": self.game.news.save(),
 
+            # The job you're on for CV, and what you have for it
+            "freelance": self.game.freelance.save(),
+
             # Who's in the crew that boards you
             "boarding": self.game.boarding.save(),
 
@@ -231,6 +234,7 @@ class SaveSystem:
         self.game.gun_rules.load(save_data.get("gun_rules"))
         self.game.trade.load(save_data.get("trade"))
         self.game.news.load(save_data.get("news"))
+        self.game.freelance.load(save_data.get("freelance"))
         self.game.space_travel.fleet.pirates.load(save_data.get("pirates"))
         self.game.boarding.load(save_data.get("boarding"))
         self.game.dialogue_manager.game_flags = dict(save_data.get("story_flags", {}))

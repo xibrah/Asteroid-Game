@@ -283,19 +283,19 @@
       "long_description": "The perpetual journalist CV is working on an exposé about how Earth's official news channels misrepresent the situation in the Belt, particularly regarding Pallas. He needs someone to gather evidence from the Earth garrison on Ceres, which requires discretion and potentially some risk.",
       "objectives": [
         {
-          "description": "Record conversation at the Officers Club",
+          "description": "Get Commander Davis on the record",
           "target": 1,
           "location": "ceres_port",
           "type": "espionage"
         },
         {
-          "description": "Copy data from a military terminal",
+          "description": "Copy the quartermaster's hold list",
           "target": 1,
           "location": "ceres_port",
           "type": "hack"
         },
         {
-          "description": "Photograph classified Earth documents",
+          "description": "Photograph the crates in the cargo hall",
           "target": 1,
           "location": "ceres_port",
           "type": "espionage"
@@ -309,7 +309,7 @@
       ],
       "rewards": {
         "credits": 300,
-        "xp": 150,
+        "xp": 0,
         "items": ["encryption_device", "press_pass"],
         "reputation": {
           "pallas": 10,

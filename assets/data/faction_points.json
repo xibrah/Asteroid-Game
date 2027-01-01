@@ -10,6 +10,8 @@
     "hand_over:earth": {"faction": "earth", "points": 2},
     "hand_over:pallas": {"faction": "pallas", "points": 2},
     "meet_neighbour": {"faction": "psyche_township", "points": 2},
+    "fair_quote:psyche_township": {"faction": "psyche_township", "points": 2},
+    "fair_quote:earth": {"faction": "earth", "points": 2},
     "gift": {"faction": "psyche_township", "points": 1},
     "gift_liked": {"faction": "psyche_township", "points": 2},
     "shots_fired:psyche_township": {"faction": "psyche_township", "points": -2},
