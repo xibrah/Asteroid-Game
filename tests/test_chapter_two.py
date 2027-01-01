@@ -39,7 +39,10 @@ def test_the_words():
                 if to is None:
                     endings.append(known)
                 else:
-                    stack.append((to, known))
+                    # The name itself is chosen in naming.py (test_naming.py), and ends at the "written" node
+                    stack.append((scene["naming"]["written"] if to.startswith("name:") else to, known))
+                    if to + "_named" in nodes:
+                        stack.append((to + "_named", known))
         check(f"{who}: every line can be reached", {at for at, _ in seen} == set(nodes))
         check(f"{who}: every ending finishes the scene", endings and all(scene["done"] in known for known in endings))
         check(f"{who} is on a map", who in HOMES)

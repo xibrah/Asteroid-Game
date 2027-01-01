@@ -124,7 +124,17 @@ class Freelance:
             tree.add_node("work", words["waiting"].format(left=self.left()), thanks)
         elif job.get("quest"):
             tree.add_node("work", said["done"], [(said["sign"], "work:signed"), (said["unsign"], "work:unsigned")])
-            tree.add_node("work:signed", said["signed"], thanks, {"call": lambda: self.finish(signed=True)})
+            naming = self.game.naming
+            signed, sign = said["signed"], lambda: self.finish(signed=True)
+            if naming.name:
+                tree.add_node("work:signed", naming.with_name(signed), thanks, {"call": sign})
+            else:                                # CV is the first to need it: you choose it here
+                byline, maker = naming.words["byline"], naming.words["maker"]
+                tree.add_node("work:signed", byline["ask"],
+                              naming.answers() + [(byline["as_is"], "work:as_is"), (said["unsign"], "work:unsigned")])
+                tree.add_node("work:as_is", naming.with_name(signed, maker), thanks,
+                              {"call": lambda: (naming.take(maker), sign())})
+                naming.offer(tree, CV, "work:signed", signed, thanks, sign)
             tree.add_node("work:unsigned", said["unsigned"], thanks, {"call": self.finish})
         else:
             text = said["done_blunt"] if "done_blunt" in said and self.blunt() else said["done"]
@@ -155,7 +165,8 @@ class Freelance:
             game.player.credits += pay
             game.factions.note([self.words["desk"]["paid"].format(pay=pay)])
         game.shops.remember(job["done"])
-        game.news.tell("printed", ["ceres", "psyche"], game.nav.clock, headline=self.words["jobs"][job["id"]]["headline"])
+        byline = {"by": game.naming.name} if signed else {}
+        game.news.tell("printed", ["ceres", "psyche"], game.nav.clock, headline=self.words["jobs"][job["id"]]["headline"], **byline)
         self.load(None)
 
     def quote(self, task, start, tree):

@@ -202,9 +202,9 @@ def test_private_letters_stay_private():
 
 def test_every_kind_has_words():
     words, weight = g.news.words, g.news.rules["weight"]
-    check("for CV and for the neighbours", set(words["cv"]) | {"printed"} == set(words["gossip"]) == set(weight) - {"claimed"})
+    check("for CV and for the neighbours", set(words["cv"]) | {"printed"} == set(words["gossip"]) - {"printed_signed"} == set(weight) - {"claimed"})
     tellers = g.news.rules["tellers"]
-    check("the others tell some of them", all(words[teller] and set(words[teller]) <= set(weight) for teller in tellers))
+    check("the others tell some of them", all(words[teller] and {kind.removesuffix("_named") for kind in words[teller]} <= set(weight) for teller in tellers))
     check("and everybody can be asked", set(words["asking"]) == set(tellers) and all({"ask", "more", "thanks", "none", "last"} <= set(words["asking"][teller]) for teller in tellers))
     setup()
     for kind in weight:

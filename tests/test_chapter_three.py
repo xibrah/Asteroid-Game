@@ -85,7 +85,7 @@ def test_claim_to_home():
     check("the rock is solid", not g.player.rect.colliderect(door))
     top_up()
     check("Gus's scene starts", talk("Mayor Gus"))
-    answer_all(first)
+    answer_all(lambda node: next((n for n, (_, to) in enumerate(node.responses) if to == "named"), 0))
     check("the claim is offered", flags().get("gus_offered_claim") and flags().get("signed_new_droid"))
     top_up()
     check("the goal is to save up", "0/300" in goal(), goal())

@@ -157,7 +157,9 @@ def test_signed():
     the_big_story()
     said, before = WORDS["jobs"]["held"], dict(g.player.reputation)
     credits = g.player.credits
-    check("CV asks whose name", said["signed"] in cv(DESK["ask_again"], said["sign"]))
+    g.naming.take("Ada")
+    heard = cv(DESK["ask_again"], said["sign"])
+    check("CV asks whose name", said["signed"].replace("{you}", "Ada") in heard, heard)
     check("the pass is yours", g.freelance.has_pass() and g.player.inventory.has_item("press_pass") and g.player.credits == credits + 300)
     check("nobody has read it yet", g.player.reputation == before)
     quiet(g.nav.update, 241)

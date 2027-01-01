@@ -163,6 +163,10 @@ class Controls:
         
             # Regular event handling for game when menu is not open
             if event.type == pygame.KEYDOWN:
+                # Writing your name: the letters go there. Not return: quick typing puts several keys in one frame
+                if self.naming.key(event):
+                    continue
+
                 # Handle merchant events if in merchant mode
                 if self.game_state == GameState.MERCHANT:
                     if self.handle_merchant_events(event):

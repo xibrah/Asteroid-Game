@@ -1,10 +1,11 @@
 {
-  "how_this_works": "'scenes' work just like chapter_two.json, and follow on from them. 'homestead' holds everything else: each entry is a list of pages, and \\n starts a new line.",
+  "how_this_works": "'scenes' work just like chapter_two.json, and follow on from them. A node called something_named takes the place of something once you have a name ({you}), 'name' sets it, and 'naming' is for naming.py. 'homestead' holds everything else: each entry is a list of pages, and \\n starts a new line.",
   "scenes": [
     {
       "who": "Mayor Gus",
       "done": "gus_offered_claim",
       "needs_ship": true,
+      "naming": {"who": "gus", "asked_in": "form", "written": "written"},
       "goal": "Somewhere to come back to... Ask Mayor Gus about a plot in Psyche Township (E)",
       "nodes": {
         "start": {
@@ -29,15 +30,31 @@
         },
         "form": {
           "text": "There's a form. There's always a form. Name of claimant?",
-          "answers": [["New_Droid. It's the only one I've got.", "named"], ["Can I leave it blank for now?", "blank"]]
+          "answers": [["I'll write one in.", "name:write"], ["Could you suggest one?", "name:0"], ["New_Droid. It's the only one I've got.", "named"], ["Can I leave it blank for now?", "blank"]]
+        },
+        "form_named": {
+          "text": "There's a form. There's always a form. Name of claimant? I read CV, so I've already put {you}. Did I spell it right?",
+          "answers": [["That's me.", "known"], ["I'd rather write another.", "name:write"], ["Could you suggest another?", "name:0"]]
+        },
+        "known": {
+          "remember": ["gus_offered_claim", "signed_named"],
+          "text": "{you} it is. First one on this form who's been in the news. West wall, up past the boulder homes. Bring your credits, and mind your fingers.",
+          "answers": [["Thank you, Mayor.", null]]
+        },
+        "written": {
+          "remember": ["gus_offered_claim", "signed_named"],
+          "text": "{you}. Good. That's you now, on paper, in ink. West wall, up past the boulder homes. Bring your credits, and mind your fingers.",
+          "answers": [["Thank you, Mayor.", null]]
         },
         "named": {
           "remember": ["gus_offered_claim", "signed_new_droid"],
+          "name": "New_Droid",
           "text": "New_Droid. Looks better on paper than you'd think. West wall, up past the boulder homes. Bring your credits, and mind your fingers.",
           "answers": [["Thank you, Mayor.", null]]
         },
         "blank": {
           "remember": ["gus_offered_claim", "signed_blank"],
+          "name": "",
           "text": "Blank it is. I'll pencil in 'the neighbour'. West wall, up past the boulder homes. Bring your credits, and mind your fingers.",
           "answers": [["Thank you, Mayor.", null]]
         }
@@ -55,6 +72,9 @@
     },
     "claimed": [
       "CLAIM REGISTERED.\nIt is a wall. It is a wall with your mark on it."
+    ],
+    "claimed_named": [
+      "CLAIM REGISTERED: {you}.\nIt is a wall. It is a wall with your name on it."
     ],
     "carved": [
       "The last piece comes away.\nYou are standing inside something that was not here before you were."

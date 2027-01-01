@@ -430,7 +430,7 @@ class Screens:
         # Display stats like health, level, experience
         stats_y += 40
         stats = [
-            "Name: unknown",
+            f"Name: {self.naming.name or 'unknown'}",
             f"Battery: {self.awakening.battery:.0f}%" + (f", and {self.awakening.spare:.0f}% spare" if self.awakening.spare else ""),
             f"Health: {self.player.health}/{self.player.max_health}",
             f"Level: {getattr(self.player, 'level', 1)}",

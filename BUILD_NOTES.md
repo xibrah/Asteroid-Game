@@ -15,6 +15,19 @@ Your saves are safe: the tests save to a temporary folder, and check at the end 
 - `tests/test_*.py`: one file for each part of the game.
 - `tests/fixtures/`: copies of two old saves, to check that old saves still load.
 
+## 2027-01-01: Choosing your own name
+
+- `naming.py`: whoever first needs it in writing asks: Gus for the claim form, or CV for a byline if you sign the big story first. You write
+  one, take one of three suggestions (and three others, as often as you like), keep New_Droid, or leave it blank. Gus changes it any time.
+- The names to suggest, and most of the words, are in `assets/data/names.json`. Leo asks first, in chapter two, and you haven't got one.
+- To use it in a line: `{you}`. Beside a usual line, one with `_named` after its key is for when you have a name (`naming.pick()`).
+  A blank name keeps the usual lines. Neighbours, news, a signed story, the claim page and the Self page use it so far.
+- To have somebody else ask, `naming.offer()` adds the writing and the suggestions to any talk.
+- Names have at most 16 letters, digits, spaces and ' - _ . and nothing else, whoever sends them: `clean()`.
+- For the 3D game: `naming.tell()` is the name being written, or None, and `hear({"name": "the whole name so far"})` replaces it.
+- Saved under `naming`. Older saves have New_Droid or a blank, whichever they signed.
+- Tests: `tests/test_naming.py`.
+
 ## 2027-01-01: Freelancing for CV
 
 - `freelance.py`: small reporter jobs for `CV` at the Rusty Rocket, from the end of chapter two (`opens_after`). Four so far, in order, with no

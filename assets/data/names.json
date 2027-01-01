@@ -1,0 +1,49 @@
+{
+  "_about": "Choosing your own name: whoever asks first gives you the choice. Read by naming.py. {you} is the name you chose.",
+  "most_letters": 16,
+  "_maker": "The name you wake up with.",
+  "maker": "New_Droid",
+  "_pool": "What gets suggested, three at a time. Nobody in the game may have the same one: tests/test_naming.py checks.",
+  "pool": [
+    "Ada", "Almanac", "Ansel", "Barnaby", "Beacon", "Bolt", "Bramble", "Brass", "Calla", "Cinder", "Cobalt", "Copper",
+    "Cricket", "Dapple", "Domino", "Ember", "Fennel", "Fig", "Flint", "Gimlet", "Halley", "Hopper", "Indigo", "Ivo",
+    "Jasper", "Juniper", "Kestrel", "Lantern", "Ledger", "Linden", "Magpie", "Marigold", "Marlow", "Mica", "Moth", "Nettle",
+    "Nib", "Orrin", "Osprey", "Pascal", "Pebble", "Pepper", "Piper", "Quill", "Rivet", "Rook", "Rowan", "Sable",
+    "Sextant", "Skiff", "Sorrel", "Sparrow", "Sprocket", "Tally", "Tansy", "Thimble", "Tinker", "Umber", "Vesper", "Wick",
+    "Wren"
+  ],
+  "_asking": "What you say, and what each of them says: suggest offers {a}, {b} and {c}, each line for another three. write is while you're writing it.",
+  "asking": {
+    "write": "I'll write one in.",
+    "suggest": "Could you suggest one?",
+    "more": "Any others?",
+    "done": "That's it.",
+    "back": "Let me think again.",
+    "gus": {
+      "write": "Here's the pen. Take your time. It's a short line, but it's a long time on paper.",
+      "suggest": ["I've named a lot of pumps. {a}? {b}? {c}?", "All right. {a}, {b}, or {c}. Don't tell anyone I'm sentimental.", "Last ones before I start naming you after drill bits: {a}, {b}, {c}."]
+    },
+    "cv": {
+      "write": "Write it the way you want it read.",
+      "suggest": ["I've signed a few things in my time. {a}, {b}, {c}.", "Say them out loud. {a}. {b}. {c}. One will sound like you.", "{a}, {b} or {c}. Any of them fits under a headline."]
+    }
+  },
+  "_byline": "CV asks this when you sign a story and haven't got a name yet. as_is is yours to say.",
+  "byline": {
+    "ask": "Which name? It goes under the headline, so pick one you'll answer to. People will use it.",
+    "as_is": "New_Droid. It's the only one I've got."
+  },
+  "_change": "With Gus, any time after the form.",
+  "change": {
+    "ask": "About the name on my form.",
+    "blank": "Still blank. I've been writing 'the neighbour' on everything, and the water people are starting to ask. What shall I put?",
+    "named": "It says {you}. Forms have a back, if you've changed your mind. What shall I put?",
+    "done": "{you}. Done. I'll tell the water people, and they'll tell everybody else.",
+    "keep": "Leave it as it is.",
+    "thanks": "Thanks, Gus."
+  },
+  "_notices": "What somebody says the first time you talk after you've chosen a name, by their id in npcs.json. Anybody can be added.",
+  "notices": {
+    "leo": "{you}. I heard it at the bar before I heard it from you. Suits you better than 'kid'. What can I do for you, {you}?"
+  }
+}

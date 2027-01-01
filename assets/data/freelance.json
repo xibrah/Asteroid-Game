@@ -68,7 +68,7 @@
         "accepted": "The people at the other end of this one would rather you didn't. Be polite. Be quick. If anyone asks, you're lost.",
         "done": "That's it. What she said, what they wrote down, and what's sitting there. One question left, and it's yours: whose name goes under it?",
         "sign": "Put my name on it.",
-        "signed": "Then it's ours. Pallas will like you for it, and Earth won't forget it. Here's a press pass. It says you ask questions for me.",
+        "signed": "{you}. Then it's ours, {you}. Pallas will like you for it, and Earth won't forget it. Here's a press pass. It says you ask questions for me.",
         "unsign": "Leave my name out.",
         "unsigned": "A source, then. I've protected better and worse. Here's a press pass all the same. It says you ask questions for me.",
         "headline": "the navy has been sitting on the freight"

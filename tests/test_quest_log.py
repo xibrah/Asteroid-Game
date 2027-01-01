@@ -1,6 +1,6 @@
 """The quest log's ticks, and the banner that fades."""
 import pygame
-from driver import (S, answer_all, chapter_three, check, first, flags, g, go, held, key, launch, load, new_game,
+from driver import (S, answer_all, chapter_three, check, flags, g, go, held, key, last, launch, load, new_game,
                     quiet, read, seconds, talk, top_up)
 
 
@@ -69,7 +69,7 @@ def test_banner_fades():
     age = log.banner_age
     quiet(seconds, 2)
     check("talking doesn't count", log.banner_age == age)
-    answer_all(first)
+    answer_all(last)
     quiet(seconds, .1)
     check("it comes back for the next step", log.banner_strength() == 1)
 

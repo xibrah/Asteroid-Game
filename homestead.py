@@ -199,7 +199,7 @@ class Homestead:
     def claim(self):
         if self.pay(CLAIM_PRICE):
             self.claimed = True
-            self.tell("claimed")
+            self.tell("claimed_named" if self.game.naming.name else "claimed")
 
     def carve(self, tile):
         self.carved.append(self.spot(tile))
@@ -248,7 +248,7 @@ class Homestead:
 
     def tell(self, words):
         self.game.awakening.notice_time = 0
-        self.game.awakening.story += self.words[words]
+        self.game.awakening.story += [self.game.naming.with_name(page) for page in self.words[words]]
 
     # ---- Saving ----
 

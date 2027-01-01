@@ -1,5 +1,5 @@
 {
-  "how_this_works": "PLACEHOLDERS, for Max to rewrite. Each neighbour gets a name, a job, a nature and a favourite gift ('likes', ids from items.json) from these lists, once, and is then saved. 'thanks' is for gifts that aren't their favourite. Until your home has power they're strangers, and only say one of their nature's 'stranger' lines. After that they say a greeting from their nature, then one line from their job or nature. {name} and {job} are filled in. 'bodies' and 'hair' are picture names (see ART_GUIDE.md), and 'marker' is what's on their head until there are pictures. 'places' are map tiles (across, down, counting from 0) on psyche_township.csv, where they spend each third of the day: keep them off walls, doors, exits and the charger, with at least as many in 'park' and 'home' as there are people, counter workers included (10 now).",
+  "how_this_works": "PLACEHOLDERS, for Max to rewrite. Each neighbour gets a name, a job, a nature and a favourite gift ('likes', ids from items.json) from these lists, once, and is then saved. 'thanks' is for gifts that aren't their favourite. Until your home has power they're strangers, and only say one of their nature's 'stranger' lines. After that they say a greeting from their nature, then one line from their job or nature. {name} and {job} are filled in, and {you}, your own name, in the lines ending in _named. Those are for when you have one, and don't have to exist. 'bodies' and 'hair' are picture names (see ART_GUIDE.md), and 'marker' is what's on their head until there are pictures. 'places' are map tiles (across, down, counting from 0) on psyche_township.csv, where they spend each third of the day: keep them off walls, doors, exits and the charger, with at least as many in 'park' and 'home' as there are people, counter workers included (10 now).",
   "names": ["Anneke", "Bo", "Cass", "Dov", "Esme", "Farid", "Greta", "Hollis", "Imre", "Juno", "Kofi", "Lise"],
   "jobs": {
     "driller": {
@@ -34,6 +34,7 @@
       "first": "Oh, a new neighbour! I'm {name}. I'm a {job}, for my sins.",
       "again": "There you are again!",
       "known": "Neighbour! I was hoping you'd walk past.",
+      "known_named": "{you}! I was hoping you'd walk past. Have you heard?",
       "friend": "My favourite neighbour. Don't tell the others.",
       "lines": ["I talk when I'm tired. I'm always tired."],
       "thanks": "For me? You can't even have any, and you thought of me. Sit down. Well, stand down."
@@ -44,6 +45,7 @@
       "again": "You again.",
       "known": "Hm. Morning, or whatever it is.",
       "friend": "Good. It's you.",
+      "friend_named": "{you}. Good.",
       "lines": ["I didn't vote for robots. Didn't vote against you, though."],
       "thanks": "Hm. I don't take charity. I'll take this, though."
     },
@@ -53,6 +55,7 @@
       "again": "Hello again.",
       "known": "Oh, good, it's only you.",
       "friend": "I saved you a spot. Over here, where it's quiet.",
+      "friend_named": "{you}. I saved you a spot. Over here, where it's quiet.",
       "lines": ["I like it when the shift changes. Nobody's anywhere for a minute."],
       "thanks": "You didn't have to do that. Thank you. Really."
     },
@@ -62,6 +65,7 @@
       "again": "Good to see you!",
       "known": "Look who it is! How's the house?",
       "friend": "There's my neighbour! The day just got better.",
+      "friend_named": "{you}! The day just got better.",
       "lines": ["Every new door in this town is a good one."],
       "thanks": "{item}! I'm going to share it, you know. That's how it starts."
     },
@@ -70,6 +74,7 @@
       "first": "You startled me. I'm {name}. I'm a {job}.",
       "again": "Oh, it's you. That's all right, then.",
       "known": "Is your door holding up? I think about doors a lot.",
+      "friend_named": "Oh, {you}, it's only you. I feel better when you're around. You'd hear a leak before any of us.",
       "friend": "I feel better when you're around. You'd hear a leak before any of us.",
       "lines": ["I count the lights on my way home. All there today."],
       "thanks": "Are you sure? What if you need it? No, you wouldn't. Thank you."

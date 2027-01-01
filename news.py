@@ -78,7 +78,8 @@ class PublicRecord(Side):
 
     def version(self, teller, report, who=0):
         """One of the ways to tell it: always the same one for the same story and the same person."""
-        versions = self.words[teller][report["what"]]
+        words, what = self.words[teller], report["what"]
+        versions = words[what + "_signed"] if report.get("by") and what + "_signed" in words else self.game.naming.pick(words, what)
         return versions[(report["id"] + who) % len(versions)]
 
     def fill_in(self, text, report):
@@ -88,7 +89,8 @@ class PublicRecord(Side):
         if names and names[0][0] in "aeiou":
             text = text.replace("a {piece}", "an {piece}")
         text = text.format(a=ports[0], b=ports[-1], goods=", ".join(names), piece=names[0] if names else "",
-                           ship=self.words["ships"].get(report.get("ship"), ""), headline=report.get("headline", ""), when=self.words["when"][max(0, min(days, 2))])
+                           ship=self.words["ships"].get(report.get("ship"), ""), headline=report.get("headline", ""), you=report.get("by") or self.game.naming.name,
+                           when=self.words["when"][max(0, min(days, 2))])
         return re.sub(r"([.!?] )([a-z])", lambda start: start[1] + start[2].upper(), text)      # "an Earth freighter" can start a sentence
 
     # ---- Whoever you can ask ----
@@ -113,7 +115,7 @@ class PublicRecord(Side):
             answers = [thanks] if last else [(words["more"], f"news:{n + 1}"), thanks]
             if report.get("unclaimed") and "claim" in words:
                 answers.insert(0, (words["claim"], f"news:claim:{n}"))
-                tree.add_node(f"news:claim:{n}", words["claimed"], answers[1:], {"call": lambda report=report: self.claim(report)})
+                tree.add_node(f"news:claim:{n}", self.game.naming.with_name(self.game.naming.pick(words, "claimed")), answers[1:], {"call": lambda report=report: self.claim(report)})
             tree.add_node(f"news:{n}", text + (" " + words["last"] if last else ""), answers,
                           {"call": lambda story=report["id"]: story in told or told.append(story)})
 

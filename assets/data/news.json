@@ -109,6 +109,9 @@
       ],
       "claimed": [
         "CV says it was you, with that pirate. Town owes you a drink. Town can't afford it, so I'll buy it."
+      ],
+      "claimed_named": [
+        "{you}, it says. In CV's own type. Town owes you a drink for that pirate. Town can't afford it, so I'll buy it."
       ]
     },
     "ruby": {
@@ -174,12 +177,19 @@
       ],
       "claimed": [
         "Saw your name on CV's sheet. Don't let it go to your head. Check your seals."
+      ],
+      "claimed_named": [
+        "Saw it on CV's sheet: {you}, one pirate. Don't let it go to your head. Check your seals."
       ]
     },
     "gossip": {
       "printed": [
         "Did you see CV's latest? {headline}.",
         "Everybody's talking about CV's piece, {headline}. Well, three people. That's everybody."
+      ],
+      "printed_signed": [
+        "Did you see CV's latest? {headline}. By {you}, it says. That's you!",
+        "You're in the paper! {headline}, by {you}. I read it out at breakfast, twice."
       ],
       "robbed_pirates": [
         "Pirates got a freighter. Or two freighters. It was a bad day, anyway.",

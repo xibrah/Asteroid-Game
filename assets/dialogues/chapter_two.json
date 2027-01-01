@@ -34,7 +34,19 @@
         "stella": {
           "remember": "leo_looked",
           "text": "Stella Vega, the governor. Go and see her before somebody else tells her about you. She hates surprises. And come back if anything squeaks. I'm short on parts, everything's late this month, but I'll manage.",
-          "answers": [["Thank you, Leo.", null]]
+          "answers": [["Thank you, Leo.", "name"]]
+        },
+        "name": {
+          "text": "Hold on. I've been talking at you all this time and never asked. What do I call you?",
+          "answers": [["I don't know. Nobody's called me anything yet.", "no_name"], ["It says New_Droid on the inside of my arm.", "label"]]
+        },
+        "label": {
+          "text": "That's not a name, that's a sticker. Everybody gets that one. I'll call you kid till you've got something better.",
+          "answers": [["Kid will do.", null]]
+        },
+        "no_name": {
+          "text": "No? Well, no hurry. Somebody will want it on a form sooner or later. Out here, somebody always does. Till then, you're kid.",
+          "answers": [["Kid will do.", null]]
         }
       }
     },

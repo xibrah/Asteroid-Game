@@ -63,7 +63,17 @@ class StoryScenes:
         if not scene:
             return None
         tree = DialogueTree(npc.name)
-        for node_id, node in scene["nodes"].items():
-            flags = {"set_flag": node["remember"]} if "remember" in node else {}
-            tree.add_node(node_id, node["text"], node["answers"], flags)
+        naming = self.game.naming
+        nodes = dict(scene["nodes"])
+        if naming.name:                 # Somebody else asked first: a node can have another version for that
+            nodes.update({node_id[:-len("_named")]: node for node_id, node in nodes.items() if node_id.endswith("_named")})
+        for node_id, node in nodes.items():
+            actions = {"set_flag": node["remember"]} if "remember" in node else {}
+            if "name" in node:
+                actions["call"] = lambda name=node["name"]: naming.take(name)
+            tree.add_node(node_id, naming.with_name(node["text"]), node["answers"], actions)
+        if "naming" in scene:
+            written = scene["nodes"][scene["naming"]["written"]]
+            naming.offer(tree, scene["naming"]["who"], scene["naming"]["asked_in"], written["text"], written["answers"],
+                         flags=written["remember"])
         return tree
